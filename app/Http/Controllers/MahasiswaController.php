@@ -78,8 +78,20 @@ class MahasiswaController extends Controller
 
     public function detail(int $id): Response
     {
+        $m = Mahasiswa::with([
+            'keluarga',
+            'akademik' => fn ($q) => $q->orderBy('semester'),
+            'beasiswa' => fn ($q) => $q->latest(),
+            'luaran' => fn ($q) => $q->latest(),
+            'jadwal' => fn ($q) => $q->orderByDesc('semester'),
+            'milestone' => fn ($q) => $q->latest(),
+            'permohonanSurat' => fn ($q) => $q->latest(),
+            'tracerTerbaru',
+            'akun.aktivitas' => fn ($q) => $q->latest()->take(50),
+        ])->findOrFail($id);
+
         return Inertia::render('Admin/Mahasiswa/Detail', [
-            'm' => Mahasiswa::with(['keluarga', 'akademik', 'beasiswa', 'luaran', 'jadwal', 'tracerTerbaru'])->findOrFail($id),
+            'm' => $m,
         ]);
     }
 

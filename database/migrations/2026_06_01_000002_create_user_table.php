@@ -12,7 +12,7 @@ return new class extends Migration
             $table->increments('idUser');
             $table->string('username', 50)->nullable()->unique();
             $table->string('password', 255)->nullable();
-            $table->enum('role', ['admin', 'ketua', 'staff', 'staff_serang', 'mahasiswa'])->nullable();
+            $table->enum('role', ['admin', 'ketua', 'staff', 'staff_serang', 'mahasiswa', 'alumni'])->nullable();
             $table->unsignedInteger('idMahasiswa')->nullable();
             $table->enum('status', ['aktif', 'nonaktif'])->default('aktif');
             // TANPA timestamps (sesuai SQL lama)

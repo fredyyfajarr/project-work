@@ -36,6 +36,8 @@ const ADMIN_MENU_GROUPS = [
         category: 'MONITORING & LAYANAN',
         items: [
             { label: 'Monitoring Akademik', icon: 'bi-bar-chart', href: '/admin/monitoring', match: (p) => p === '/admin/monitoring' || p.startsWith('/admin/monitoring/'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
+            { label: 'Milestone Mahasiswa', icon: 'bi-mortarboard', href: '/admin/milestone', match: (p) => p.startsWith('/admin/milestone'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
+            { label: 'Permohonan Surat', icon: 'bi-envelope-paper', href: '/admin/permohonan-surat', match: (p) => p.startsWith('/admin/permohonan-surat'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
             { label: 'Monitoring Jadwal', icon: 'bi-calendar-week', href: '/admin/monitoring-jadwal', match: (p) => p.startsWith('/admin/monitoring-jadwal'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
             { label: 'Monitoring Aspirasi', icon: 'bi-chat-left-text', href: '/admin/monitoring-aspirasi', match: (p) => p.startsWith('/admin/monitoring-aspirasi'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
             { label: 'Nomor Surat', icon: 'bi-envelope', href: '/admin/nomor-surat', match: (p) => p.startsWith('/admin/nomor-surat'), roles: ['admin'] },
@@ -63,6 +65,7 @@ const MHS_MENU_GROUPS = [
         category: 'AKADEMIK & KEGIATAN',
         items: [
             { label: 'Akademik', icon: 'bi-graph-up-arrow', href: '/mahasiswa/akademik' },
+            { label: 'Tahapan (Sempro/Sidang)', icon: 'bi-mortarboard-fill', href: '/mahasiswa/milestone' },
             { label: 'Luaran', icon: 'bi-award-fill', href: '/mahasiswa/luaran' },
             { label: 'Kelola Jadwal', icon: 'bi-calendar-week-fill', href: '/mahasiswa/jadwal' },
         ]
@@ -70,6 +73,7 @@ const MHS_MENU_GROUPS = [
     {
         category: 'LAYANAN & AKUN',
         items: [
+            { label: 'Permohonan Surat', icon: 'bi-envelope-paper-fill', href: '/mahasiswa/surat' },
             { label: 'Beasiswa', icon: 'bi-cash-coin', href: '/mahasiswa/beasiswa' },
             { label: 'Aspirasi', icon: 'bi-chat-left-text-fill', href: '/mahasiswa/aspirasi' },
             { label: 'Profil', icon: 'bi-person-badge-fill', href: '/mahasiswa/profil' },

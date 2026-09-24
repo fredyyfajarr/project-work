@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import Badge from '../../Components/Badge';
 
@@ -15,6 +15,19 @@ export default function Profil({ mahasiswa = {} }) {
         current_password: '',
         password: '',
         password_confirmation: '',
+    });
+
+    const documentForm = useForm({
+        fileKtp: null,
+        fileKk: null,
+        fileSuratKerja: null,
+        fileIdCard: null,
+    });
+
+    const toeflForm = useForm({
+        skorToefl: m.skorToefl || '',
+        tanggalToefl: m.tanggalToefl ? m.tanggalToefl.substring(0, 10) : '',
+        fileSertifikatToefl: null,
     });
 
     const [showCurrent, setShowCurrent] = useState(false);
@@ -33,6 +46,29 @@ export default function Profil({ mahasiswa = {} }) {
             preserveScroll: true,
             onSuccess: () => passwordForm.reset(),
         });
+    };
+
+    const submitDocuments = (e) => {
+        e.preventDefault();
+        documentForm.post('/mahasiswa/dokumen', {
+            preserveScroll: true,
+            forceFormData: true,
+            onSuccess: () => documentForm.reset(),
+        });
+    };
+
+    const submitToefl = (e) => {
+        e.preventDefault();
+        toeflForm.post('/mahasiswa/toefl', {
+            preserveScroll: true,
+            forceFormData: true,
+        });
+    };
+
+    const hapusDokumen = (field) => {
+        if (confirm('Yakin ingin menghapus berkas ini?')) {
+            router.delete(`/mahasiswa/dokumen/${field}`, { preserveScroll: true });
+        }
     };
 
     const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15';
@@ -148,6 +184,175 @@ export default function Profil({ mahasiswa = {} }) {
                             </button>
                         </form>
                     </div>
+                </div>
+
+                {/* Berkas Identitas & Dokumen */}
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 md:p-6 shadow-xs">
+                    <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
+                        <i className="bi bi-folder2-open text-[#2196f3] text-lg" />
+                        <div>
+                            <h3 className="font-bold text-slate-800">Berkas Identitas & Dokumen</h3>
+                            <p className="text-xs text-slate-500">Upload KTP, Kartu Keluarga, dan Surat Keterangan Kerja Anda.</p>
+                        </div>
+                    </div>
+
+                    {/* Status Dokumen Saat Ini */}
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        {[
+                            { key: 'fileKtp', label: 'Kartu Tanda Penduduk (KTP)', icon: 'bi-person-badge' },
+                            { key: 'fileKk', label: 'Kartu Keluarga (KK)', icon: 'bi-people' },
+                            { key: 'fileSuratKerja', label: 'Surat Keterangan Kerja', icon: 'bi-briefcase' },
+                            { key: 'fileIdCard', label: 'ID Card / KTM Mahasiswa', icon: 'bi-card-heading' },
+                        ].map((doc) => (
+                            <div key={doc.key} className={`rounded-xl border p-4 ${m[doc.key] ? 'border-emerald-200 bg-emerald-50/60' : 'border-slate-100 bg-slate-50'}`}>
+                                <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                                    <i className={`bi ${doc.icon} text-base ${m[doc.key] ? 'text-emerald-600' : 'text-slate-400'}`} />
+                                    {doc.label}
+                                </div>
+                                {m[doc.key] ? (
+                                    <div className="mt-2 flex items-center gap-3">
+                                        <a href={`/storage/${m[doc.key]}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563eb] hover:underline">
+                                            <i className="bi bi-file-earmark-check" /> Lihat Berkas
+                                        </a>
+                                        <button onClick={() => hapusDokumen(doc.key)} className="text-xs font-medium text-red-500 hover:text-red-700 hover:underline cursor-pointer">
+                                            <i className="bi bi-trash" /> Hapus
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <span className="mt-2 flex items-center gap-1 text-xs text-slate-400">
+                                        <i className="bi bi-x-circle" /> Belum diunggah
+                                    </span>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Form Upload Dokumen */}
+                    <form onSubmit={submitDocuments} className="mt-5 border-t border-slate-100 pt-4">
+                        <p className="text-xs text-slate-500 mb-3">
+                            Pilih berkas yang ingin diunggah. Format: PDF, JPG, PNG (maks 5MB per file).
+                        </p>
+                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">Upload KTP</label>
+                                <input
+                                    type="file"
+                                    accept=".pdf,.jpg,.jpeg,.png"
+                                    onChange={(e) => documentForm.setData('fileKtp', e.target.files[0])}
+                                    className="w-full rounded-xl border border-slate-200 px-2 py-2 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-blue-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-[#2563eb] hover:file:bg-blue-100"
+                                />
+                                {documentForm.errors.fileKtp && <p className="mt-1 text-xs text-rose-500">{documentForm.errors.fileKtp}</p>}
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">Upload KK</label>
+                                <input
+                                    type="file"
+                                    accept=".pdf,.jpg,.jpeg,.png"
+                                    onChange={(e) => documentForm.setData('fileKk', e.target.files[0])}
+                                    className="w-full rounded-xl border border-slate-200 px-2 py-2 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-blue-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-[#2563eb] hover:file:bg-blue-100"
+                                />
+                                {documentForm.errors.fileKk && <p className="mt-1 text-xs text-rose-500">{documentForm.errors.fileKk}</p>}
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">Upload Surat Kerja</label>
+                                <input
+                                    type="file"
+                                    accept=".pdf,.jpg,.jpeg,.png"
+                                    onChange={(e) => documentForm.setData('fileSuratKerja', e.target.files[0])}
+                                    className="w-full rounded-xl border border-slate-200 px-2 py-2 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-blue-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-[#2563eb] hover:file:bg-blue-100"
+                                />
+                                {documentForm.errors.fileSuratKerja && <p className="mt-1 text-xs text-rose-500">{documentForm.errors.fileSuratKerja}</p>}
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">Upload ID Card / KTM</label>
+                                <input
+                                    type="file"
+                                    accept=".pdf,.jpg,.jpeg,.png"
+                                    onChange={(e) => documentForm.setData('fileIdCard', e.target.files[0])}
+                                    className="w-full rounded-xl border border-slate-200 px-2 py-2 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-blue-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-[#2563eb] hover:file:bg-blue-100"
+                                />
+                                {documentForm.errors.fileIdCard && <p className="mt-1 text-xs text-rose-500">{documentForm.errors.fileIdCard}</p>}
+                            </div>
+                        </div>
+                        <button
+                            type="submit"
+                            disabled={documentForm.processing}
+                            className="mt-4 w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition disabled:opacity-50 cursor-pointer"
+                        >
+                            <i className="bi bi-cloud-arrow-up" />
+                            <span>{documentForm.processing ? 'Mengunggah...' : 'Upload Dokumen'}</span>
+                        </button>
+                    </form>
+                </div>
+
+                {/* Tracking & Upload Sertifikat TOEFL */}
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 md:p-6 shadow-xs">
+                    <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
+                        <i className="bi bi-award text-[#2196f3] text-lg" />
+                        <div>
+                            <h3 className="font-bold text-slate-800">Data & Skor TOEFL</h3>
+                            <p className="text-xs text-slate-500">Kelola skor tes TOEFL Anda (wajib untuk mahasiswa beasiswa & syarat kelulusan).</p>
+                        </div>
+                    </div>
+
+                    <form onSubmit={submitToefl} className="mt-4 grid gap-4 sm:grid-cols-3 max-w-3xl">
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700">Skor TOEFL</label>
+                            <input
+                                type="number"
+                                min="300"
+                                max="677"
+                                value={toeflForm.data.skorToefl}
+                                onChange={(e) => toeflForm.setData('skorToefl', e.target.value)}
+                                placeholder="Contoh: 450"
+                                className={`mt-1.5 ${inputClass}`}
+                            />
+                            {toeflForm.errors.skorToefl && <p className="mt-1 text-xs text-rose-500">{toeflForm.errors.skorToefl}</p>}
+                        </div>
+
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700">Tanggal Tes</label>
+                            <input
+                                type="date"
+                                value={toeflForm.data.tanggalToefl}
+                                onChange={(e) => toeflForm.setData('tanggalToefl', e.target.value)}
+                                className={`mt-1.5 ${inputClass}`}
+                            />
+                            {toeflForm.errors.tanggalToefl && <p className="mt-1 text-xs text-rose-500">{toeflForm.errors.tanggalToefl}</p>}
+                        </div>
+
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700">Upload Sertifikat</label>
+                            <input
+                                type="file"
+                                accept=".pdf,.jpg,.jpeg,.png"
+                                onChange={(e) => toeflForm.setData('fileSertifikatToefl', e.target.files[0])}
+                                className="mt-1.5 w-full rounded-xl border border-slate-200 px-2 py-2 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-blue-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-[#2563eb] hover:file:bg-blue-100"
+                            />
+                            {toeflForm.errors.fileSertifikatToefl && <p className="mt-1 text-xs text-rose-500">{toeflForm.errors.fileSertifikatToefl}</p>}
+                        </div>
+
+                        <div className="sm:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2">
+                            {m.fileSertifikatToefl && (
+                                <a
+                                    href={`/storage/${m.fileSertifikatToefl}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563eb] hover:underline"
+                                >
+                                    <i className="bi bi-file-earmark-pdf text-base" /> Lihat Sertifikat TOEFL Terunggah
+                                </a>
+                            )}
+                            <button
+                                type="submit"
+                                disabled={toeflForm.processing}
+                                className="inline-flex items-center gap-2 rounded-xl bg-[#2196f3] px-6 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1976d2] transition disabled:opacity-50 cursor-pointer"
+                            >
+                                <i className="bi bi-check2-circle" />
+                                <span>{toeflForm.processing ? 'Menyimpan...' : 'Simpan Data TOEFL'}</span>
+                            </button>
+                        </div>
+                    </form>
                 </div>
 
                 {/* Card Ganti Kata Sandi */}

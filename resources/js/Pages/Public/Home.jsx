@@ -19,17 +19,33 @@ function useCountUp(target, duration = 2000) {
     return value;
 }
 
+const STAT_LINKS = {
+    mahasiswa_aktif: '/statistik',
+    lulusan: '/statistik',
+    program_kerja: '/program',
+    jenis_disabilitas: '/statistik',
+};
+
 function StatBox({ statKey, stat }) {
     const value = useCountUp(stat?.value ?? 0);
+    const href = STAT_LINKS[statKey] || '/statistik';
+
     return (
-        <div className="flex flex-col items-center justify-center p-6 rounded-3xl bg-white/10 border border-white/15 backdrop-blur-md shadow-xl hover:-translate-y-1 transition duration-300">
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-blue-100 font-mono drop-shadow-sm">
+        <Link
+            href={href}
+            title={`Lihat detail ${stat?.label ?? statKey}`}
+            className="group flex flex-col items-center justify-center p-6 rounded-3xl bg-white/10 border border-white/15 backdrop-blur-md shadow-xl hover:-translate-y-1.5 hover:bg-white/15 hover:border-sky-400/40 transition duration-300 cursor-pointer text-decoration-none"
+        >
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-blue-100 font-mono drop-shadow-sm group-hover:scale-105 transition-transform duration-200">
                 {value}
             </h1>
-            <p className="text-xs sm:text-sm font-semibold text-slate-200 mt-1 uppercase tracking-wider text-center">
+            <p className="text-xs sm:text-sm font-semibold text-slate-200 mt-1 uppercase tracking-wider text-center group-hover:text-white transition-colors">
                 {stat?.label ?? statKey}
             </p>
-        </div>
+            <span className="text-[10px] text-sky-300/80 mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center gap-1 font-medium">
+                Lihat Detail <i className="bi bi-arrow-right text-[10px]" />
+            </span>
+        </Link>
     );
 }
 

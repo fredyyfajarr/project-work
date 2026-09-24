@@ -13,6 +13,8 @@ use App\Models\Aspirasi;
 use App\Models\JadwalMahasiswa;
 use App\Models\Luaran;
 use App\Models\Mahasiswa;
+use App\Models\MilestoneAkademik;
+use App\Models\PermohonanSurat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -73,6 +75,11 @@ class MahasiswaDashboardController extends Controller
             }
         }
 
+        Aktivitas::create([
+            'user_id' => Auth::user()->idUser,
+            'aktivitas' => 'Mahasiswa memperbarui informasi profil mandiri',
+        ]);
+
         return back()->with('success', 'Profil berhasil diperbarui.');
     }
 
@@ -105,6 +112,237 @@ class MahasiswaDashboardController extends Controller
         return back()->with('success', 'Kata sandi Anda berhasil diperbarui.');
     }
 
+    public function uploadDokumen(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'fileKtp' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'fileKk' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'fileSuratKerja' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'fileIdCard' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ], [
+            'fileKtp.mimes' => 'File KTP harus berformat PDF, JPG, atau PNG.',
+            'fileKtp.max' => 'Ukuran file KTP maksimal 5MB.',
+            'fileKk.mimes' => 'File Kartu Keluarga harus berformat PDF, JPG, atau PNG.',
+            'fileKk.max' => 'Ukuran file Kartu Keluarga maksimal 5MB.',
+            'fileSuratKerja.mimes' => 'File Surat Kerja harus berformat PDF, JPG, atau PNG.',
+            'fileSuratKerja.max' => 'Ukuran file Surat Kerja maksimal 5MB.',
+            'fileIdCard.mimes' => 'File ID Card harus berformat PDF, JPG, atau PNG.',
+            'fileIdCard.max' => 'Ukuran file ID Card maksimal 5MB.',
+        ]);
+
+        $mahasiswa = $this->currentMahasiswa();
+        $labels = [];
+
+        foreach (['fileKtp' => 'KTP', 'fileKk' => 'Kartu Keluarga', 'fileSuratKerja' => 'Surat Keterangan Kerja', 'fileIdCard' => 'ID Card'] as $field => $label) {
+            if ($request->hasFile($field)) {
+                if ($mahasiswa->$field && ! Str::startsWith($mahasiswa->$field, ['http://', 'https://'])) {
+                    Storage::disk('public')->delete($mahasiswa->$field);
+                }
+                $mahasiswa->$field = $request->file($field)->store('documents/mahasiswa', 'public');
+                $labels[] = $label;
+            }
+        }
+
+        if (count($labels) > 0) {
+            $mahasiswa->save();
+            Aktivitas::create([
+                'user_id' => Auth::user()->idUser,
+                'aktivitas' => 'Mahasiswa mengunggah berkas: '.implode(', ', $labels),
+            ]);
+
+            return back()->with('success', 'Berkas '.implode(', ', $labels).' berhasil diunggah.');
+        }
+
+        return back()->with('error', 'Pilih minimal satu berkas untuk diunggah.');
+    }
+
+    public function deleteDokumen(string $field): RedirectResponse
+    {
+        $allowed = ['fileKtp' => 'KTP', 'fileKk' => 'Kartu Keluarga', 'fileSuratKerja' => 'Surat Keterangan Kerja', 'fileIdCard' => 'ID Card'];
+        abort_if(! isset($allowed[$field]), 422, 'Jenis berkas tidak valid.');
+
+        $mahasiswa = $this->currentMahasiswa();
+
+        if ($mahasiswa->$field && ! Str::startsWith($mahasiswa->$field, ['http://', 'https://'])) {
+            Storage::disk('public')->delete($mahasiswa->$field);
+        }
+
+        $mahasiswa->$field = null;
+        $mahasiswa->save();
+
+        Aktivitas::create([
+            'user_id' => Auth::user()->idUser,
+            'aktivitas' => "Mahasiswa menghapus berkas {$allowed[$field]}",
+        ]);
+
+        return back()->with('success', "Berkas {$allowed[$field]} berhasil dihapus.");
+    }
+
+    public function updateToefl(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'skorToefl' => ['nullable', 'integer', 'min:300', 'max:677'],
+            'tanggalToefl' => ['nullable', 'date'],
+            'fileSertifikatToefl' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ], [
+            'skorToefl.integer' => 'Skor TOEFL harus berupa angka.',
+            'skorToefl.min' => 'Skor TOEFL minimal 300.',
+            'skorToefl.max' => 'Skor TOEFL maksimal 677.',
+            'fileSertifikatToefl.mimes' => 'Sertifikat TOEFL harus berformat PDF, JPG, atau PNG.',
+            'fileSertifikatToefl.max' => 'Ukuran file sertifikat maksimal 5MB.',
+        ]);
+
+        $mahasiswa = $this->currentMahasiswa();
+        $payload = [
+            'skorToefl' => $validated['skorToefl'] ?? $mahasiswa->skorToefl,
+            'tanggalToefl' => $validated['tanggalToefl'] ?? $mahasiswa->tanggalToefl,
+        ];
+
+        if ($request->hasFile('fileSertifikatToefl')) {
+            if ($mahasiswa->fileSertifikatToefl && ! Str::startsWith($mahasiswa->fileSertifikatToefl, ['http://', 'https://'])) {
+                Storage::disk('public')->delete($mahasiswa->fileSertifikatToefl);
+            }
+            $payload['fileSertifikatToefl'] = $request->file('fileSertifikatToefl')->store('toefl', 'public');
+        }
+
+        $mahasiswa->update($payload);
+
+        Aktivitas::create([
+            'user_id' => Auth::user()->idUser,
+            'aktivitas' => 'Mahasiswa memperbarui data TOEFL (Skor: '.($payload['skorToefl'] ?? '-').')',
+        ]);
+
+        return back()->with('success', 'Data TOEFL berhasil diperbarui.');
+    }
+
+    public function milestone(): Response
+    {
+        $mahasiswa = $this->currentMahasiswa();
+        $milestones = MilestoneAkademik::where('idMahasiswa', $mahasiswa->idMahasiswa)
+            ->orderByDesc('created_at')
+            ->get();
+
+        return Inertia::render('Mahasiswa/Milestone', [
+            'mahasiswa' => $mahasiswa,
+            'milestones' => $milestones,
+        ]);
+    }
+
+    public function storeMilestone(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'jenis' => ['required', 'in:sempro,sidang_skripsi,wisuda'],
+            'tanggal_daftar' => ['nullable', 'date'],
+            'tanggal_pelaksanaan' => ['nullable', 'date'],
+            'catatan' => ['nullable', 'string', 'max:1000'],
+            'berkas_bukti' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ], [
+            'jenis.required' => 'Jenis tahapan milestone wajib dipilih.',
+            'berkas_bukti.mimes' => 'Berkas bukti harus berformat PDF, JPG, atau PNG.',
+            'berkas_bukti.max' => 'Ukuran berkas bukti maksimal 5MB.',
+        ]);
+
+        $mahasiswa = $this->currentMahasiswa();
+        $fileBukti = null;
+        if ($request->hasFile('berkas_bukti')) {
+            $fileBukti = $request->file('berkas_bukti')->store('milestones', 'public');
+        }
+
+        MilestoneAkademik::create([
+            'idMahasiswa' => $mahasiswa->idMahasiswa,
+            'jenis' => $validated['jenis'],
+            'tanggal_daftar' => $validated['tanggal_daftar'] ?? now()->toDateString(),
+            'tanggal_pelaksanaan' => $validated['tanggal_pelaksanaan'] ?? null,
+            'catatan' => $validated['catatan'] ?? null,
+            'berkas_bukti' => $fileBukti,
+            'status' => 'terdaftar',
+        ]);
+
+        $labels = ['sempro' => 'Seminar Proposal', 'sidang_skripsi' => 'Sidang Skripsi', 'wisuda' => 'Wisuda'];
+        Aktivitas::create([
+            'user_id' => Auth::user()->idUser,
+            'aktivitas' => 'Mahasiswa mengajukan milestone: '.($labels[$validated['jenis']] ?? $validated['jenis']),
+        ]);
+
+        return back()->with('success', 'Pengajuan '.($labels[$validated['jenis']] ?? 'milestone').' berhasil dikirim.');
+    }
+
+    public function deleteMilestone(int $id): RedirectResponse
+    {
+        $mahasiswa = $this->currentMahasiswa();
+        $m = MilestoneAkademik::where('idMahasiswa', $mahasiswa->idMahasiswa)->findOrFail($id);
+
+        if ($m->berkas_bukti && ! Str::startsWith($m->berkas_bukti, ['http://', 'https://'])) {
+            Storage::disk('public')->delete($m->berkas_bukti);
+        }
+
+        $m->delete();
+
+        return back()->with('success', 'Data tahapan berhasil dihapus.');
+    }
+
+    public function surat(): Response
+    {
+        $mahasiswa = $this->currentMahasiswa();
+        $suratList = PermohonanSurat::where('idMahasiswa', $mahasiswa->idMahasiswa)
+            ->orderByDesc('created_at')
+            ->get();
+
+        return Inertia::render('Mahasiswa/Surat', [
+            'mahasiswa' => $mahasiswa,
+            'suratList' => $suratList,
+        ]);
+    }
+
+    public function storeSurat(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'jenis_surat' => ['required', 'string', 'max:150'],
+            'keperluan' => ['required', 'string', 'max:1000'],
+            'file_lampiran' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ], [
+            'jenis_surat.required' => 'Jenis surat wajib diisi.',
+            'keperluan.required' => 'Keperluan permohonan surat wajib diisi.',
+            'file_lampiran.mimes' => 'Berkas lampiran harus berformat PDF, JPG, atau PNG.',
+            'file_lampiran.max' => 'Ukuran lampiran maksimal 5MB.',
+        ]);
+
+        $mahasiswa = $this->currentMahasiswa();
+        $fileLampiran = null;
+        if ($request->hasFile('file_lampiran')) {
+            $fileLampiran = $request->file('file_lampiran')->store('surat/lampiran', 'public');
+        }
+
+        PermohonanSurat::create([
+            'idMahasiswa' => $mahasiswa->idMahasiswa,
+            'jenis_surat' => $validated['jenis_surat'],
+            'keperluan' => $validated['keperluan'],
+            'file_lampiran' => $fileLampiran,
+            'status' => 'diajukan',
+        ]);
+
+        Aktivitas::create([
+            'user_id' => Auth::user()->idUser,
+            'aktivitas' => 'Mahasiswa mengajukan permohonan surat: '.$validated['jenis_surat'],
+        ]);
+
+        return back()->with('success', 'Permohonan surat berhasil diajukan ke LLD.');
+    }
+
+    public function deleteSurat(int $id): RedirectResponse
+    {
+        $mahasiswa = $this->currentMahasiswa();
+        $s = PermohonanSurat::where('idMahasiswa', $mahasiswa->idMahasiswa)->findOrFail($id);
+
+        if ($s->file_lampiran && ! Str::startsWith($s->file_lampiran, ['http://', 'https://'])) {
+            Storage::disk('public')->delete($s->file_lampiran);
+        }
+
+        $s->delete();
+
+        return back()->with('success', 'Permohonan surat berhasil dibatalkan.');
+    }
+
     public function akademik(): Response
     {
         $mahasiswa = $this->currentMahasiswa();
@@ -121,6 +359,11 @@ class MahasiswaDashboardController extends Controller
         }
         Akademik::create($data + ['idMahasiswa' => $mahasiswa->idMahasiswa]);
 
+        Aktivitas::create([
+            'user_id' => Auth::user()->idUser,
+            'aktivitas' => 'Mahasiswa menginput data KHS Semester '.$data['semester'].' (IPS: '.($data['ips'] ?? '-').', IPK: '.($data['ipk'] ?? '-').')',
+        ]);
+
         return back()->with('success', 'Data akademik berhasil ditambahkan.');
     }
 
@@ -135,12 +378,24 @@ class MahasiswaDashboardController extends Controller
         }
         $akademik->update($data);
 
+        Aktivitas::create([
+            'user_id' => Auth::user()->idUser,
+            'aktivitas' => 'Mahasiswa memperbarui data KHS Semester '.$data['semester'],
+        ]);
+
         return back()->with('success', 'Data akademik berhasil diperbarui.');
     }
 
     public function deleteAkademik(int $id): RedirectResponse
     {
-        Akademik::where('idMahasiswa', $this->currentMahasiswa()->idMahasiswa)->findOrFail($id)->delete();
+        $akademik = Akademik::where('idMahasiswa', $this->currentMahasiswa()->idMahasiswa)->findOrFail($id);
+        $sem = $akademik->semester;
+        $akademik->delete();
+
+        Aktivitas::create([
+            'user_id' => Auth::user()->idUser,
+            'aktivitas' => 'Mahasiswa menghapus data KHS Semester '.$sem,
+        ]);
 
         return back()->with('success', 'Data akademik berhasil dihapus.');
     }
@@ -160,6 +415,11 @@ class MahasiswaDashboardController extends Controller
             $data['fileBukti'] = $request->file('fileBukti')->store('luaran', 'public');
         }
         Luaran::create($data + ['idMahasiswa' => $mahasiswa->idMahasiswa, 'status' => 'pending']);
+
+        Aktivitas::create([
+            'user_id' => Auth::user()->idUser,
+            'aktivitas' => 'Mahasiswa mengajukan luaran/prestasi: '.$data['judul'],
+        ]);
 
         return back()->with('success', 'Luaran berhasil dikirim dan menunggu validasi admin.');
     }
@@ -181,6 +441,11 @@ class MahasiswaDashboardController extends Controller
         $file = $request->file('file_jadwal');
         JadwalMahasiswa::create(['idMahasiswa' => $mahasiswa->idMahasiswa, 'semester' => $data['semester'], 'judul_jadwal' => $data['judul_jadwal'] ?: 'Jadwal Kuliah Semester '.$data['semester'], 'file_jadwal' => $file->store('jadwal', 'public'), 'nama_file' => $file->getClientOriginalName(), 'tipe_file' => $file->getClientMimeType(), 'ukuran_file' => $file->getSize(), 'keterangan' => $data['keterangan'] ?? null, 'status' => 'aktif']);
 
+        Aktivitas::create([
+            'user_id' => Auth::user()->idUser,
+            'aktivitas' => 'Mahasiswa mengunggah Jadwal Kuliah Semester '.$data['semester'].' ('.$file->getClientOriginalName().')',
+        ]);
+
         return back()->with('success', 'Jadwal per semester berhasil diunggah.');
     }
 
@@ -200,16 +465,27 @@ class MahasiswaDashboardController extends Controller
         }
         $jadwal->update($payload);
 
+        Aktivitas::create([
+            'user_id' => Auth::user()->idUser,
+            'aktivitas' => 'Mahasiswa memperbarui Jadwal Kuliah Semester '.$data['semester'],
+        ]);
+
         return back()->with('success', 'Jadwal per semester berhasil diperbarui.');
     }
 
     public function deleteJadwal(int $id): RedirectResponse
     {
         $jadwal = JadwalMahasiswa::where('idMahasiswa', $this->currentMahasiswa()->idMahasiswa)->findOrFail($id);
+        $sem = $jadwal->semester;
         if ($jadwal->file_jadwal && ! Str::startsWith($jadwal->file_jadwal, ['http://', 'https://'])) {
             Storage::disk('public')->delete($jadwal->file_jadwal);
         }
         $jadwal->delete();
+
+        Aktivitas::create([
+            'user_id' => Auth::user()->idUser,
+            'aktivitas' => 'Mahasiswa menghapus Jadwal Kuliah Semester '.$sem,
+        ]);
 
         return back()->with('success', 'Jadwal berhasil dihapus.');
     }
@@ -224,7 +500,13 @@ class MahasiswaDashboardController extends Controller
     public function storeAspirasi(StoreAspirasiRequest $request): RedirectResponse
     {
         $mahasiswa = $this->currentMahasiswa();
-        Aspirasi::create($request->validated() + ['mahasiswa_id' => $mahasiswa->idMahasiswa, 'tanggal' => now()->format('Y-m-d'), 'status' => 'Diajukan']);
+        $data = $request->validated();
+        Aspirasi::create($data + ['mahasiswa_id' => $mahasiswa->idMahasiswa, 'tanggal' => now()->format('Y-m-d'), 'status' => 'Diajukan']);
+
+        Aktivitas::create([
+            'user_id' => Auth::user()->idUser,
+            'aktivitas' => 'Mahasiswa mengirim aspirasi/laporan: '.($data['subjek'] ?? 'Aspirasi Mahasiswa'),
+        ]);
 
         return back()->with('success', 'Aspirasi berhasil dikirim.');
     }

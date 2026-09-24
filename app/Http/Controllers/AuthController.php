@@ -57,14 +57,26 @@ class AuthController extends Controller
             'aktivitas' => strtoupper($user->role).' login ke sistem',
         ]);
 
+        $intended = $request->session()->get('url.intended');
+
         $isAlumni = $user->role === 'alumni' || ($user->role === 'mahasiswa' && strtolower((string) $user->mahasiswa?->status) === 'lulus');
 
         if ($isAlumni) {
+            if ($intended && ! str_contains($intended, '/alumni')) {
+                $request->session()->forget('url.intended');
+            }
             return redirect()->intended(route('alumni.dashboard'));
         }
 
         if ($user->role === 'mahasiswa') {
+            if ($intended && ! str_contains($intended, '/mahasiswa')) {
+                $request->session()->forget('url.intended');
+            }
             return redirect()->intended(route('mahasiswa.dashboard'));
+        }
+
+        if ($intended && (str_contains($intended, '/mahasiswa') || str_contains($intended, '/alumni'))) {
+            $request->session()->forget('url.intended');
         }
 
         return redirect()->intended(route('dashboard'));

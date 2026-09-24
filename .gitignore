@@ -43,6 +43,10 @@ Thumbs.db
 # Berkas Dokumen Privat Tim (Jangan di-push ke GitHub publik)
 *.docx
 *.pdf
+*.xlsx
+*.xls
+*.md
+!README.md
 /public/assets/salsa_cover*
 /public/assets/COVER_*
 /public/assets/logo_yumina*

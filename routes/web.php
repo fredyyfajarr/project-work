@@ -134,6 +134,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/aspirasi', [MahasiswaDashboardController::class, 'storeAspirasi'])->name('aspirasi.store');
         Route::get('/beasiswa', [BeasiswaController::class, 'mahasiswaIndex'])->name('beasiswa');
         Route::post('/beasiswa', [BeasiswaController::class, 'mahasiswaStore'])->name('beasiswa.store');
+        Route::post('/dokumen', [MahasiswaDashboardController::class, 'uploadDokumen'])->name('dokumen.upload');
+        Route::delete('/dokumen/{field}', [MahasiswaDashboardController::class, 'deleteDokumen'])->name('dokumen.delete');
+        Route::post('/toefl', [MahasiswaDashboardController::class, 'updateToefl'])->name('toefl.update');
+        Route::get('/milestone', [MahasiswaDashboardController::class, 'milestone'])->name('milestone');
+        Route::post('/milestone', [MahasiswaDashboardController::class, 'storeMilestone'])->name('milestone.store');
+        Route::delete('/milestone/{id}', [MahasiswaDashboardController::class, 'deleteMilestone'])->name('milestone.delete');
+        Route::get('/surat', [MahasiswaDashboardController::class, 'surat'])->name('surat');
+        Route::post('/surat', [MahasiswaDashboardController::class, 'storeSurat'])->name('surat.store');
+        Route::delete('/surat/{id}', [MahasiswaDashboardController::class, 'deleteSurat'])->name('surat.delete');
     });
 
     /*
@@ -192,6 +201,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/monitoring-jadwal', [JadwalMonitoringController::class, 'index'])->name('monitoring.jadwal');
             Route::get('/monitoring-aspirasi', [AspirasiMonitoringController::class, 'index'])->name('monitoring.aspirasi');
             Route::post('/monitoring-aspirasi/{id}/tanggapi', [AspirasiMonitoringController::class, 'updateStatus'])->name('monitoring.aspirasi.tanggapi');
+
+            Route::prefix('milestone')->name('milestone.')->group(function () {
+                Route::get('/', [\App\Http\Controllers\Admin\MilestoneController::class, 'index'])->name('index');
+                Route::post('/{id}/status', [\App\Http\Controllers\Admin\MilestoneController::class, 'updateStatus'])->name('status');
+            });
+
+            Route::prefix('permohonan-surat')->name('permohonan-surat.')->group(function () {
+                Route::get('/', [\App\Http\Controllers\Admin\PermohonanSuratController::class, 'index'])->name('index');
+                Route::post('/{id}/status', [\App\Http\Controllers\Admin\PermohonanSuratController::class, 'updateStatus'])->name('status');
+            });
 
             Route::prefix('laporan')->name('laporan.')->group(function () {
                 Route::get('/', [LaporanController::class, 'index'])->name('index');

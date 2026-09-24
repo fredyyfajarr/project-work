@@ -44,7 +44,11 @@ class Mahasiswa extends Model
         'fileKtp',
         'fileKk',
         'fileSuratKerja',
+        'fileIdCard',
         'fotoProfil',
+        'skorToefl',
+        'tanggalToefl',
+        'fileSertifikatToefl',
         'disabilitas',
         'status',
     ];
@@ -121,6 +125,16 @@ class Mahasiswa extends Model
     public function tracerTerbaru(): HasOne
     {
         return $this->hasOne(TracerStudy::class, 'idMahasiswa', 'idMahasiswa')->ofMany('idTracer', 'max');
+    }
+
+    public function milestone(): HasMany
+    {
+        return $this->hasMany(MilestoneAkademik::class, 'idMahasiswa', 'idMahasiswa');
+    }
+
+    public function permohonanSurat(): HasMany
+    {
+        return $this->hasMany(PermohonanSurat::class, 'idMahasiswa', 'idMahasiswa');
     }
 
     /** @param Builder<Mahasiswa> $query */
