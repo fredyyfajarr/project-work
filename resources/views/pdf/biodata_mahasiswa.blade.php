@@ -1,3 +1,9 @@
+@php
+    $kop = \App\Services\LaporanService::getKopLogos();
+    $logoUnpam = $kop['logoUnpam'] ?? null;
+    $logoLld = $kop['logoLld'] ?? null;
+    $tanggalCetak = now()->locale('id')->isoFormat('D MMMM Y');
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,152 +12,190 @@
     <style>
         @page {
             size: A4 portrait;
-            margin: 18mm 15mm 18mm 15mm;
+            margin: 12mm 15mm 12mm 15mm;
         }
         body {
             font-family: Arial, Helvetica, sans-serif;
-            font-size: 11pt;
+            font-size: 10pt;
             color: #1e293b;
-            line-height: 1.4;
+            line-height: 1.35;
+            margin: 0;
         }
-        .header-table {
+        .kop-table {
             width: 100%;
-            border-bottom: 2.5px solid #1e3a8a;
-            padding-bottom: 10px;
-            margin-bottom: 18px;
+            border-collapse: collapse;
+            margin-bottom: 0;
         }
-        .kop-instansi {
-            text-align: center;
-        }
-        .kop-instansi h1 {
-            font-size: 13pt;
+        .kop-yayasan {
+            font-size: 9.5pt;
             font-weight: bold;
             color: #1e3a8a;
-            margin: 0;
+            letter-spacing: 0.6px;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
         }
-        .kop-instansi h2 {
-            font-size: 15pt;
+        .kop-universitas {
+            font-size: 13.5pt;
+            font-weight: bold;
+            color: #1e3a8a;
+            margin: 1px 0;
+            text-transform: uppercase;
+        }
+        .kop-lembaga {
+            font-size: 11pt;
             font-weight: bold;
             color: #0f172a;
-            margin: 2px 0;
+            margin-bottom: 2px;
             text-transform: uppercase;
         }
-        .kop-instansi p {
-            font-size: 8.5pt;
+        .kop-alamat {
+            font-size: 7.5pt;
             color: #475569;
-            margin: 2px 0 0 0;
+            line-height: 1.25;
+        }
+        .kop-line {
+            border-top: 2.5px solid #1e3a8a;
+            border-bottom: 0.8px solid #1e3a8a;
+            height: 2px;
+            margin-top: 6px;
+            margin-bottom: 12px;
         }
         .doc-title {
             text-align: center;
-            margin: 15px 0 20px 0;
+            margin: 10px 0 14px 0;
         }
         .doc-title h3 {
-            font-size: 12pt;
+            font-size: 11.5pt;
             font-weight: bold;
             text-decoration: underline;
             margin: 0;
             text-transform: uppercase;
             color: #0f172a;
+            letter-spacing: 0.4px;
         }
         .doc-title span {
-            font-size: 9pt;
+            font-size: 8.5pt;
             color: #64748b;
         }
         .section-title {
-            font-size: 10.5pt;
+            font-size: 9.5pt;
             font-weight: bold;
             background-color: #f1f5f9;
             color: #1e3a8a;
-            padding: 5px 8px;
-            border-left: 4px solid #2563eb;
-            margin-top: 15px;
-            margin-bottom: 8px;
+            padding: 4px 8px;
+            border-left: 3.5px solid #2563eb;
+            margin-top: 10px;
+            margin-bottom: 6px;
             text-transform: uppercase;
         }
         table.data-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 9.5pt;
-            margin-bottom: 12px;
+            font-size: 9pt;
+            margin-bottom: 8px;
         }
         table.data-table td {
-            padding: 4px 6px;
+            padding: 3px 5px;
             vertical-align: top;
         }
         table.data-table td.label {
-            width: 28%;
+            width: 30%;
             color: #475569;
             font-weight: 500;
         }
         table.data-table td.colon {
             width: 3%;
             text-align: center;
+            color: #64748b;
         }
         table.data-table td.val {
-            width: 69%;
+            width: 67%;
             color: #0f172a;
             font-weight: 600;
         }
         table.grid-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 9pt;
-            margin-top: 6px;
-            margin-bottom: 14px;
+            font-size: 8.5pt;
+            margin-top: 5px;
+            margin-bottom: 10px;
         }
         table.grid-table th {
-            background-color: #e2e8f0;
-            color: #1e293b;
+            background-color: #f1f5f9;
+            color: #0f172a;
             border: 1px solid #cbd5e1;
             padding: 5px;
             text-align: center;
             font-weight: bold;
+            text-transform: uppercase;
+            font-size: 8pt;
         }
         table.grid-table td {
             border: 1px solid #cbd5e1;
-            padding: 4px 6px;
+            padding: 4px 5px;
             text-align: left;
+        }
+        table.grid-table tr:nth-child(even) {
+            background-color: #f8fafc;
         }
         .text-center { text-align: center !important; }
         .text-right { text-align: right !important; }
+        .font-bold { font-weight: bold !important; }
         .badge {
             display: inline-block;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 8.5pt;
+            padding: 1.5px 6px;
+            border-radius: 3px;
+            font-size: 8pt;
             font-weight: bold;
         }
         .badge-blue { background-color: #dbeafe; color: #1e40af; }
         .badge-green { background-color: #dcfce7; color: #166534; }
+        .badge-amber { background-color: #fef3c7; color: #92400e; }
         .signature-section {
-            margin-top: 30px;
+            margin-top: 20px;
             width: 100%;
+            page-break-inside: avoid;
         }
         .signature-table {
             width: 100%;
-            font-size: 9.5pt;
+            font-size: 9pt;
         }
         .signature-box {
             text-align: center;
             width: 45%;
+            vertical-align: top;
+        }
+        .avoid-break {
+            page-break-inside: avoid;
         }
     </style>
 </head>
 <body>
 
-    <!-- KOP RESMI -->
-    <table class="header-table">
+    <!-- KOP RESMI LEMBAGA -->
+    <table class="kop-table">
         <tr>
-            <td class="kop-instansi">
-                <h1>UNIVERSITAS PAMULANG</h1>
-                <h2>LEMBAGA LAYANAN DISABILITAS (LLD)</h2>
-                <p>Jl. Surya Kencana No. 1, Pamulang Barat, Kec. Pamulang, Kota Tangerang Selatan, Banten 15417</p>
-                <p>Email: lld@unpam.ac.id | Website: lld.unpam.ac.id</p>
+            <td style="width: 75px; text-align: left; vertical-align: middle;">
+                @if($logoUnpam)
+                    <img src="{{ $logoUnpam }}" style="height: 65px; width: auto;" alt="Logo UNPAM">
+                @endif
+            </td>
+            <td style="text-align: center; vertical-align: middle; padding: 0 10px;">
+                <div class="kop-yayasan">YAYASAN SASMITA JAYA</div>
+                <div class="kop-universitas">UNIVERSITAS PAMULANG</div>
+                <div class="kop-lembaga">LEMBAGA LAYANAN DISABILITAS (LLD)</div>
+                <div class="kop-alamat">
+                    Kampus Viktor Lt. 1, Jl. Raya Puspitek No. 46 Buaran, Serpong, Tangerang Selatan, Banten 15310<br>
+                    Telp: (021) 7412566 | Email: lld@unpam.ac.id | Website: lld.unpam.ac.id
+                </div>
+            </td>
+            <td style="width: 75px; text-align: right; vertical-align: middle;">
+                @if($logoLld)
+                    <img src="{{ $logoLld }}" style="height: 65px; width: auto;" alt="Logo LLD">
+                @endif
             </td>
         </tr>
     </table>
+    <div class="kop-line"></div>
 
     <div class="doc-title">
         <h3>LEMBAR BIODATA MAHASISWA DISABILITAS</h3>
@@ -182,9 +226,34 @@
             <td class="val">{{ $m->angkatan ?? '-' }}</td>
         </tr>
         <tr>
+            <td class="label">Jenis Perkuliahan (Kelas)</td>
+            <td class="colon">:</td>
+            <td class="val">{{ $m->jenisReguler ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Jalur Masuk / Beasiswa</td>
+            <td class="colon">:</td>
+            <td class="val">{{ $m->jalurMasuk ?? 'Reguler' }}</td>
+        </tr>
+        <tr>
             <td class="label">Kategori Disabilitas</td>
             <td class="colon">:</td>
             <td class="val"><span class="badge badge-blue">{{ $m->disabilitas ?? '-' }}</span></td>
+        </tr>
+        <tr>
+            <td class="label">Level Hambatan</td>
+            <td class="colon">:</td>
+            <td class="val">{{ $m->levelHambatan ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Kemampuan Mobilitas</td>
+            <td class="colon">:</td>
+            <td class="val">{{ $m->kemampuanMobilitas ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Kemampuan Bahasa / Komunikasi</td>
+            <td class="colon">:</td>
+            <td class="val">{{ $m->kemampuanBahasa ?? '-' }}</td>
         </tr>
         <tr>
             <td class="label">Status Mahasiswa</td>
@@ -218,69 +287,73 @@
         </tr>
     </table>
 
-    <!-- 2. DATA KELUARGA / WALI -->
-    <div class="section-title">II. DATA KELUARGA & KONTAK DARURAT</div>
-    <table class="data-table">
-        <tr>
-            <td class="label">Nama Ayah</td>
-            <td class="colon">:</td>
-            <td class="val">{{ $m->keluarga?->namaAyah ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td class="label">Pekerjaan Ayah</td>
-            <td class="colon">:</td>
-            <td class="val">{{ $m->keluarga?->pekerjaanAyah ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td class="label">No. Telepon / HP Ayah</td>
-            <td class="colon">:</td>
-            <td class="val">{{ $m->keluarga?->noHpAyah ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td class="label">Nama Ibu</td>
-            <td class="colon">:</td>
-            <td class="val">{{ $m->keluarga?->namaIbu ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td class="label">Pekerjaan Ibu</td>
-            <td class="colon">:</td>
-            <td class="val">{{ $m->keluarga?->pekerjaanIbu ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td class="label">No. Telepon / HP Ibu</td>
-            <td class="colon">:</td>
-            <td class="val">{{ $m->keluarga?->noHpIbu ?? '-' }}</td>
-        </tr>
-    </table>
-
-    <!-- 3. RIWAYAT AKADEMIK -->
-    <div class="section-title">III. RIWAYAT PERKEMBANGAN AKADEMIK</div>
-    <table class="grid-table">
-        <thead>
+    <!-- 2. DATA KELUARGA / ORANG TUA -->
+    <div class="avoid-break">
+        <div class="section-title">II. DATA KELUARGA & KONTAK DARURAT</div>
+        <table class="data-table">
             <tr>
-                <th style="width: 15%;">Semester</th>
-                <th style="width: 20%;">IPS</th>
-                <th style="width: 20%;">IPK Kumulatif</th>
-                <th style="width: 20%;">SKS Semester</th>
-                <th style="width: 25%;">Status</th>
+                <td class="label">Nama Ayah</td>
+                <td class="colon">:</td>
+                <td class="val">{{ $m->keluarga?->namaAyah ?? '-' }}</td>
             </tr>
-        </thead>
-        <tbody>
-            @forelse($m->akademik as $akd)
+            <tr>
+                <td class="label">Pekerjaan Ayah</td>
+                <td class="colon">:</td>
+                <td class="val">{{ $m->keluarga?->pekerjaanAyah ?? '-' }}</td>
+            </tr>
+            <tr>
+                <td class="label">No. Telepon / HP Ayah</td>
+                <td class="colon">:</td>
+                <td class="val">{{ $m->keluarga?->noHpAyah ?? '-' }}</td>
+            </tr>
+            <tr>
+                <td class="label">Nama Ibu</td>
+                <td class="colon">:</td>
+                <td class="val">{{ $m->keluarga?->namaIbu ?? '-' }}</td>
+            </tr>
+            <tr>
+                <td class="label">Pekerjaan Ibu</td>
+                <td class="colon">:</td>
+                <td class="val">{{ $m->keluarga?->pekerjaanIbu ?? '-' }}</td>
+            </tr>
+            <tr>
+                <td class="label">No. Telepon / HP Ibu</td>
+                <td class="colon">:</td>
+                <td class="val">{{ $m->keluarga?->noHpIbu ?? '-' }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- 3. RIWAYAT PERKEMBANGAN AKADEMIK -->
+    <div class="avoid-break">
+        <div class="section-title">III. RIWAYAT PERKEMBANGAN AKADEMIK</div>
+        <table class="grid-table">
+            <thead>
                 <tr>
-                    <td class="text-center font-bold">Semester {{ $akd->semester }}</td>
-                    <td class="text-center">{{ number_format((float)$akd->ips, 2) }}</td>
-                    <td class="text-center font-bold">{{ number_format((float)$akd->ipk, 2) }}</td>
-                    <td class="text-center">{{ $akd->sks ?? '-' }}</td>
-                    <td class="text-center">{{ $akd->status ?? 'Aktif' }}</td>
+                    <th style="width: 18%;">Semester</th>
+                    <th style="width: 18%;">IPS</th>
+                    <th style="width: 20%;">IPK Kumulatif</th>
+                    <th style="width: 18%;">SKS Semester</th>
+                    <th style="width: 26%;">Status Akademik</th>
                 </tr>
-            @empty
-                <tr>
-                    <td colspan="5" class="text-center" style="color: #64748b; padding: 10px;">Belum ada riwayat akademik per semester yang dicatat.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @forelse($m->akademik as $akd)
+                    <tr>
+                        <td class="text-center font-bold">Semester {{ $akd->semester }}</td>
+                        <td class="text-center">{{ number_format((float)$akd->ips, 2) }}</td>
+                        <td class="text-center font-bold">{{ number_format((float)$akd->ipk, 2) }}</td>
+                        <td class="text-center">{{ $akd->sks ?? '-' }}</td>
+                        <td class="text-center">{{ $akd->status ?? 'Aktif' }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="text-center" style="color: #64748b; padding: 8px;">Belum ada riwayat akademik per semester yang dicatat.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
     <!-- TANDA TANGAN & PENGESAHAN -->
     <div class="signature-section">
@@ -294,11 +367,12 @@
                 </td>
                 <td style="width: 10%;"></td>
                 <td class="signature-box">
-                    Tangerang Selatan, {{ date('d F Y') }}<br>
-                    Kepala Lembaga Layanan Disabilitas,
+                    Tangerang Selatan, {{ $tanggalCetak }}<br>
+                    Kepala Lembaga Layanan Disabilitas<br>
+                    Universitas Pamulang,
                     <br><br><br><br>
-                    <strong><u>Lembaga Layanan Disabilitas UNPAM</u></strong><br>
-                    NIDN / NIP. Terlampir
+                    <strong><u>Dr. Nani Rusnaeni, S.E., M.M.</u></strong><br>
+                    NIDN. 0418097104
                 </td>
             </tr>
         </table>

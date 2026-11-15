@@ -93,6 +93,15 @@ class RbacSecurityTest extends TestCase
 
         $response = $this->actingAs($admin)->get('/admin/monitoring-jadwal?tab=kepatuhan');
         $response->assertStatus(200);
+
+        $responseAlumni = $this->actingAs($admin)->get('/admin/alumni');
+        $responseAlumni->assertStatus(200);
+
+        $responseBeasiswa = $this->actingAs($admin)->get('/admin/beasiswa');
+        $responseBeasiswa->assertStatus(200);
+
+        $responseMahasiswa = $this->actingAs($admin)->get('/admin/mahasiswa');
+        $responseMahasiswa->assertStatus(200);
     }
 
     public function test_admin_can_download_cetak_biodata_pdf(): void

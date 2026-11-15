@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\StudentAccountService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -20,15 +21,39 @@ class UserController extends Controller
     {
     }
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $syncInfo = $this->accounts->syncMissing(false);
 
+        $query = User::with('mahasiswa:idMahasiswa,nim,nama,email')
+            ->select(['idUser', 'username', 'nama', 'email', 'role', 'status', 'idMahasiswa'])
+            ->orderBy('username');
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('username', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('nama', 'like', "%{$search}%")
+                    ->orWhereHas('mahasiswa', function ($mq) use ($search) {
+                        $mq->where('nama', 'like', "%{$search}%")
+                            ->orWhere('nim', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        if ($request->filled('role')) {
+            $query->where('role', $request->input('role'));
+        }
+
         return Inertia::render('Admin/User/Index', [
-            'data' => User::with('mahasiswa')->orderBy('username')->paginate(15),
+            'data' => $query->get(),
             'syncInfo' => $syncInfo,
             'totalMahasiswa' => Mahasiswa::whereNotNull('nim')->count(),
-            'akunMahasiswa' => User::where('role', 'mahasiswa')->count(),
+            'akunMahasiswa' => User::whereNotNull('idMahasiswa')->count(),
+            'akunMhsAktif' => User::where('role', 'mahasiswa')->count(),
+            'akunAlumni' => User::where('role', 'alumni')->count(),
+            'filters' => $request->only('search', 'role'),
         ]);
     }
 
@@ -197,6 +222,7 @@ class UserController extends Controller
         $resetReq->expires_at = now()->addHours(24);
         $resetReq->admin_notes = $request->input('admin_notes', 'Disetujui oleh Admin.');
         $resetReq->save();
+        Cache::forget('admin.pending_reset_count');
 
         Aktivitas::create([
             'user_id' => $request->user()->idUser,
@@ -218,6 +244,7 @@ class UserController extends Controller
         $resetReq->status = 'rejected';
         $resetReq->admin_notes = $request->input('admin_notes', 'Ditolak oleh Admin.');
         $resetReq->save();
+        Cache::forget('admin.pending_reset_count');
 
         Aktivitas::create([
             'user_id' => $request->user()->idUser,

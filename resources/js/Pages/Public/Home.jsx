@@ -53,7 +53,7 @@ function stripTags(html) {
     return String(html ?? '').replace(/<[^>]*>/g, '');
 }
 
-export default function Home({ homeStats = {}, beritaHome = [] }) {
+export default function Home({ homeStats = {}, beritaHome = [], heroCms = {}, kontakCms = {} }) {
     const { flash } = usePage().props;
     const [stats, setStats] = useState(homeStats);
     const entries = Object.entries(stats || {});
@@ -64,6 +64,12 @@ export default function Home({ homeStats = {}, beritaHome = [] }) {
         kontak.post('/kontak', { preserveScroll: true });
     };
     const fetched = useRef(false);
+
+    const heroBg = heroCms?.gambar
+        ? (heroCms.gambar.startsWith('/') ? heroCms.gambar : `/${heroCms.gambar}`)
+        : '/assets/BG UNPAM.jpg';
+    const heroTitle = heroCms?.judul || 'LEMBAGA LAYANAN DISABILITAS';
+    const heroDesc = heroCms?.deskripsi || 'Pusat navigasi akademik dan dukungan inklusif bagi mahasiswa penyandang disabilitas Universitas Pamulang.';
 
     useEffect(() => {
         setStats(homeStats);
@@ -104,10 +110,10 @@ export default function Home({ homeStats = {}, beritaHome = [] }) {
         <PublicLayout>
             {/* HERO SECTION */}
             <section className="relative min-h-[95vh] flex flex-col items-center justify-center pt-28 pb-24 sm:pb-32 px-4 text-center overflow-hidden">
-                {/* Background Image UNPAM Campus (Crisp, Natural, Fixed) */}
+                {/* Background Image UNPAM Campus (Crisp, Natural, Dynamic from CMS) */}
                 <div
-                    className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-                    style={{ backgroundImage: "url('/assets/BG UNPAM.jpg')" }}
+                    className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-700"
+                    style={{ backgroundImage: `url('${heroBg}')` }}
                 />
                 {/* Clean Contrast Shadow Overlay (Natural, No Color Fog) */}
                 <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/55 to-[#050d24]" />
@@ -123,20 +129,20 @@ export default function Home({ homeStats = {}, beritaHome = [] }) {
                     {/* Logos Instansi */}
                     <div className="flex items-center justify-center gap-6 mb-6 flex-wrap">
                         <img src="/assets/Logo Yayasan Sasmita Jaya.png" alt="Logo Yayasan" className="h-14 sm:h-16 w-auto object-contain drop-shadow-lg" />
-                        <img src="/assets/Logo UNPAM.png" alt="Logo UNPAM" className="h-14 sm:h-16 w-auto object-contain drop-shadow-lg" />
-                        <img src="/assets/Logo LLD.png" alt="Logo LLD" className="h-14 sm:h-16 w-auto object-contain drop-shadow-lg" />
+                        <img src="/assets/logo-unpam-sm.png" alt="Logo UNPAM" className="h-14 sm:h-16 w-auto object-contain drop-shadow-lg" />
+                        <img src="/assets/logo-lld-sm.png" alt="Logo LLD" className="h-14 sm:h-16 w-auto object-contain drop-shadow-lg" />
                     </div>
 
                     {/* Headline */}
                     <div className="mt-2 mb-6">
                         <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight drop-shadow-md">
-                            LEMBAGA LAYANAN DISABILITAS
+                            {heroTitle}
                         </h1>
                         <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-sky-400 mt-2 tracking-wide drop-shadow">
                             UNIVERSITAS PAMULANG
                         </h2>
                         <p className="max-w-2xl mx-auto mt-4 text-sm sm:text-base text-slate-200/90 leading-relaxed font-light">
-                            Pusat navigasi akademik dan dukungan inklusif bagi mahasiswa penyandang disabilitas Universitas Pamulang.
+                            {heroDesc}
                         </p>
                     </div>
 
@@ -270,7 +276,7 @@ export default function Home({ homeStats = {}, beritaHome = [] }) {
                         </p>
                         <div className="mt-4">
                             <a
-                                href="https://linktr.ee/lld_unpam"
+                                href={kontakCms?.link_berita || 'https://linktr.ee/lld_unpam'}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-2 rounded-full bg-[#2196f3] hover:bg-[#1976d2] px-6 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-500/25 transition duration-200 hover:scale-105 active:scale-95"

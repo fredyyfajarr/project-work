@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import Badge from '../../Components/Badge';
+import { confirmAction } from '../../lib/confirm';
 
 export default function Profil({ mahasiswa = {} }) {
     const m = mahasiswa || {};
@@ -30,8 +31,35 @@ export default function Profil({ mahasiswa = {} }) {
         fileSertifikatToefl: null,
     });
 
+    const fotoForm = useForm({
+        fotoProfil: null,
+    });
+
     const [showCurrent, setShowCurrent] = useState(false);
     const [showNew, setShowNew] = useState(false);
+    const [showFotoModal, setShowFotoModal] = useState(false);
+    const [fotoPreview, setFotoPreview] = useState(null);
+
+    const handleFotoChange = (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            fotoForm.setData('fotoProfil', file);
+            setFotoPreview(URL.createObjectURL(file));
+        }
+    };
+
+    const submitFoto = (e) => {
+        e.preventDefault();
+        fotoForm.post('/mahasiswa/foto-profil', {
+            preserveScroll: true,
+            forceFormData: true,
+            onSuccess: () => {
+                setShowFotoModal(false);
+                setFotoPreview(null);
+                fotoForm.reset();
+            },
+        });
+    };
 
     const submitContact = (e) => {
         e.preventDefault();
@@ -66,9 +94,13 @@ export default function Profil({ mahasiswa = {} }) {
     };
 
     const hapusDokumen = (field) => {
-        if (confirm('Yakin ingin menghapus berkas ini?')) {
-            router.delete(`/mahasiswa/dokumen/${field}`, { preserveScroll: true });
-        }
+        confirmAction({
+            title: 'Hapus Berkas Dokumen',
+            message: 'Apakah Anda yakin ingin menghapus berkas ini?',
+            confirmText: 'Ya, Hapus',
+            type: 'danger',
+            onConfirm: () => router.delete(`/mahasiswa/dokumen/${field}`, { preserveScroll: true }),
+        });
     };
 
     const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15';
@@ -76,58 +108,165 @@ export default function Profil({ mahasiswa = {} }) {
     return (
         <AdminLayout title="Profil & Keamanan Akun">
             <div className="space-y-6">
-                {/* Header Profil Mahasiswa */}
+                {/* Header Profil Mahasiswa / KTM Digital */}
                 <div className="rounded-2xl border border-slate-200/80 bg-white p-5 md:p-6 shadow-xs">
-                    <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
-                        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2196f3] to-[#1565c0] text-4xl text-white shadow-md shadow-blue-500/20">
-                            <i className="bi bi-person-fill" />
+                    <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+                        {/* Foto Profil / Avatar */}
+                        <div className="relative group shrink-0">
+                            {m.fotoProfil ? (
+                                <img
+                                    src={`/storage/${m.fotoProfil}`}
+                                    alt={m.nama || 'Foto Profil'}
+                                    className="h-24 w-24 rounded-2xl object-cover border-2 border-slate-200 shadow-md shadow-blue-500/10"
+                                />
+                            ) : (
+                                <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2196f3] to-[#1565c0] text-4xl text-white shadow-md shadow-blue-500/20">
+                                    <i className="bi bi-person-fill" />
+                                </div>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => setShowFotoModal(true)}
+                                className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#2196f3] shadow-md border border-slate-200 hover:bg-blue-50 transition cursor-pointer"
+                                title="Unggah / Ganti Pas Foto"
+                            >
+                                <i className="bi bi-camera-fill text-sm" />
+                            </button>
                         </div>
+
+                        {/* Ringkasan Mahasiswa */}
                         <div className="flex-1 min-w-0">
                             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                                 <h2 className="text-xl font-black text-slate-800 uppercase tracking-tight">{m.nama || '-'}</h2>
                                 <Badge status={m.status || 'aktif'} />
                             </div>
-                            <p className="mt-1 text-sm font-medium text-slate-500">
-                                NIM: <span className="font-bold text-slate-700">{m.nim || '-'}</span> • {m.jurusan || '-'} • Angkatan {m.angkatan || '-'}
-                            </p>
-                            <div className="mt-2.5 flex flex-wrap justify-center sm:justify-start gap-2">
+
+                            <div className="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                {/* Status Verifikasi Pas Foto */}
+                                {m.fotoProfilStatus === 'approved' && (
+                                    <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                                        <i className="bi bi-patch-check-fill text-emerald-600" />
+                                        Pas Foto Terverifikasi
+                                    </span>
+                                )}
+                                {m.fotoProfilStatus === 'pending' && (
+                                    <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 border border-amber-200 animate-pulse">
+                                        <i className="bi bi-clock-history text-amber-600" />
+                                        Menunggu ACC Pas Foto
+                                    </span>
+                                )}
+                                {m.fotoProfilStatus === 'rejected' && (
+                                    <span className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 border border-rose-200">
+                                        <i className="bi bi-exclamation-triangle-fill text-rose-600" />
+                                        Pas Foto Ditolak
+                                    </span>
+                                )}
+                                {(!m.fotoProfilStatus || m.fotoProfilStatus === 'none') && !m.fotoProfil && (
+                                    <span className="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600 border border-slate-200">
+                                        <i className="bi bi-camera" />
+                                        Belum Ada Pas Foto
+                                    </span>
+                                )}
+
                                 <span className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-xs font-semibold text-[#1976d2] border border-sky-200">
                                     <i className="bi bi-person-wheelchair" />
                                     {m.disabilitas || m.jenisHambatan || 'Disabilitas'}
                                 </span>
-                                {m.levelHambatan && (
-                                    <span className="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600 border border-slate-200">
-                                        Tingkat: {m.levelHambatan}
+
+                                {m.jalurMasuk && !['reguler', 'non beasiswa', '-'].includes(m.jalurMasuk.toLowerCase()) && (
+                                    <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                                        <i className="bi bi-award-fill" />
+                                        {m.jalurMasuk}
                                     </span>
                                 )}
+
+                                <button
+                                    type="button"
+                                    onClick={() => setShowFotoModal(true)}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-[#1976d2] border border-blue-200 hover:bg-blue-100 transition cursor-pointer"
+                                >
+                                    <i className="bi bi-upload" />
+                                    {m.fotoProfil ? 'Ganti Foto' : 'Unggah Foto'}
+                                </button>
                             </div>
                         </div>
                     </div>
                 </div>
 
+                {/* Banner Status Pengajuan Foto */}
+                {m.fotoProfilStatus === 'pending' && (
+                    <div className="rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-xs text-amber-900 flex items-start gap-3 shadow-xs">
+                        <i className="bi bi-info-circle-fill text-amber-600 text-lg mt-0.5 shrink-0" />
+                        <div>
+                            <div className="font-bold text-sm text-amber-950">Pas Foto Sedang Diverifikasi Administrator LLD</div>
+                            <p className="mt-0.5 text-amber-800">
+                                Anda telah mengajukan pas foto profil akademik baru. Admin akan memeriksa kesesuaian foto dengan standar resmi UNPAM (jas almamater/kemeja rapi, background polos) sebelum diaktifkan secara resmi.
+                            </p>
+                        </div>
+                    </div>
+                )}
+
+                {m.fotoProfilStatus === 'rejected' && (
+                    <div className="rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-xs text-rose-900 flex items-start gap-3 shadow-xs">
+                        <i className="bi bi-exclamation-octagon-fill text-rose-600 text-lg mt-0.5 shrink-0" />
+                        <div className="flex-1">
+                            <div className="font-bold text-sm text-rose-950">Pengajuan Pas Foto Belum Memenuhi Kriteria</div>
+                            <p className="mt-0.5 text-rose-800">
+                                <strong>Alasan Admin:</strong> {m.fotoProfilCatatan || 'Foto tidak memenuhi kriteria pas foto resmi almamater UNPAM.'}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => setShowFotoModal(true)}
+                                className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-700 transition cursor-pointer"
+                            >
+                                <i className="bi bi-arrow-repeat" /> Ajukan Ulang Pas Foto
+                            </button>
+                        </div>
+                    </div>
+                )}
+
                 {/* Grid Data Mahasiswa & Kontak */}
                 <div className="grid gap-6 lg:grid-cols-2">
-                    {/* Data Akademik Mahasiswa */}
+                    {/* Detail Akademik & Kebutuhan Khusus (Bebas Duplikasi / Non-DRY) */}
                     <div className="rounded-2xl border border-slate-200/80 bg-white p-5 md:p-6 shadow-xs">
                         <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
                             <i className="bi bi-person-vcard text-[#2196f3] text-lg" />
-                            <h3 className="font-bold text-slate-800">Informasi Akademik</h3>
+                            <div>
+                                <h3 className="font-bold text-slate-800">Detail Akademik & Kebutuhan Khusus</h3>
+                                <p className="text-xs text-slate-500">Data administratif dan profil aksesibilitas mahasiswa.</p>
+                            </div>
                         </div>
                         <div className="mt-4 divide-y divide-slate-100 text-sm">
                             {[
-                                ['NIM', m.nim],
-                                ['Nama Lengkap', m.nama],
-                                ['Program Studi', m.jurusan],
-                                ['Angkatan', m.angkatan],
-                                ['Jenis Disabilitas', m.disabilitas || m.jenisHambatan],
-                                ['Level Hambatan', m.levelHambatan],
-                                ['Status Mahasiswa', m.status],
+                                ['Nomor Induk Mahasiswa (NIM)', m.nim || '-'],
+                                ['Program Studi', m.jurusan || '-'],
+                                ['Tahun Angkatan', m.angkatan || '-'],
+                                ['Nomor Induk Kependudukan (NIK)', m.nik || '-'],
+                                ['Jenis Perkuliahan', m.jenisReguler || 'Reguler A'],
+                                ['Jalur Masuk / Kategori Beasiswa', m.jalurMasuk || 'Reguler'],
+                                ['Tempat & Tanggal Lahir', [
+                                    m.tempatLahir,
+                                    m.tanggalLahir ? new Date(m.tanggalLahir).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : null
+                                ].filter(Boolean).join(', ') || '-'],
+                                ['Jenis Kelamin', m.jenisKelamin === 'L' ? 'Laki-laki' : (m.jenisKelamin === 'P' ? 'Perempuan' : (m.jenisKelamin || '-'))],
+                                ['Agama', m.agama || '-'],
+                                ['Ragam Disabilitas', m.disabilitas || m.jenisHambatan || '-'],
+                                ['Tingkat / Level Hambatan', m.levelHambatan || '-'],
+                                ['Kemampuan Mobilitas & Alat Bantu', m.kemampuanMobilitas || '-'],
+                                ['Kemampuan Bahasa & Komunikasi', m.kemampuanBahasa || '-'],
                             ].map(([label, val]) => (
-                                <div key={label} className="flex justify-between py-2.5">
-                                    <span className="text-slate-500">{label}</span>
+                                <div key={label} className="flex justify-between py-2.5 gap-4">
+                                    <span className="text-slate-500 shrink-0">{label}</span>
                                     <span className="font-semibold text-slate-800 text-right">{val || '-'}</span>
                                 </div>
                             ))}
+                        </div>
+
+                        <div className="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-500 flex items-start gap-2">
+                            <i className="bi bi-shield-lock-fill text-slate-400 mt-0.5 shrink-0" />
+                            <span>
+                                Data akademik &amp; ragam disabilitas di atas bersifat <strong>read-only</strong> demi validitas pangkalan data resmi (PDDikti/LLD). Jika terdapat kesalahan data, silakan sampaikan permohonan koreksi via menu <strong>Aspirasi</strong> atau hubungi Admin LLD.
+                            </span>
                         </div>
                     </div>
 
@@ -151,11 +290,15 @@ export default function Profil({ mahasiswa = {} }) {
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700">Nomor Telepon / WhatsApp</label>
+                                <label className="block text-xs font-semibold text-slate-700">
+                                    Nomor Telepon / WhatsApp <span className="text-[11px] text-slate-400 font-normal">(Angka saja, maks. 15 digit)</span>
+                                </label>
                                 <input
-                                    type="text"
+                                    type="tel"
+                                    inputMode="numeric"
+                                    maxLength={15}
                                     value={contactForm.data.noHp}
-                                    onChange={(e) => contactForm.setData('noHp', e.target.value)}
+                                    onChange={(e) => contactForm.setData('noHp', e.target.value.replace(/\D/g, '').slice(0, 15))}
                                     placeholder="08xxxxxxxxxx"
                                     className={`mt-1.5 ${inputClass}`}
                                 />
@@ -456,6 +599,109 @@ export default function Profil({ mahasiswa = {} }) {
                     </form>
                 </div>
             </div>
+
+            {/* Modal Upload Pas Foto Profil Resmi */}
+            {showFotoModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+                    <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-slate-100">
+                        <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                            <div className="flex items-center gap-2.5">
+                                <div className="rounded-xl bg-blue-50 p-2 text-[#2196f3]">
+                                    <i className="bi bi-camera-fill text-lg" />
+                                </div>
+                                <div>
+                                    <h3 className="font-bold text-slate-800">Unggah Pas Foto Akademik</h3>
+                                    <p className="text-xs text-slate-500">Pas foto resmi untuk profil almamater UNPAM</p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setShowFotoModal(false);
+                                    setFotoPreview(null);
+                                    fotoForm.reset();
+                                }}
+                                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer"
+                            >
+                                <i className="bi bi-x-lg" />
+                            </button>
+                        </div>
+
+                        {/* Syarat Pas Foto */}
+                        <div className="rounded-xl bg-sky-50 border border-sky-100 p-3.5 text-xs text-sky-900 space-y-1.5 mb-4">
+                            <div className="font-bold flex items-center gap-1.5 text-sky-950">
+                                <i className="bi bi-shield-check text-sky-600" />
+                                Ketentuan Pas Foto Resmi:
+                            </div>
+                            <ul className="list-disc list-inside space-y-0.5 text-[11px] text-sky-800">
+                                <li>Mengenakan <strong>jas almamater UNPAM</strong> atau kemeja formal berkerah rapi.</li>
+                                <li>Latar belakang (background) polos berwarna merah atau biru.</li>
+                                <li>Wajah menghadap ke depan, tegak, dan jelas tanpa kacamata hitam / masker.</li>
+                                <li>Format JPG, JPEG, PNG dengan ukuran berkas maksimal <strong>3MB</strong>.</li>
+                            </ul>
+                        </div>
+
+                        <form onSubmit={submitFoto} className="space-y-4">
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                    Pilih Berkas Foto <span className="text-rose-500">*</span>
+                                </label>
+                                <input
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/jpg"
+                                    required
+                                    onChange={handleFotoChange}
+                                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-blue-50 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-[#2196f3] hover:file:bg-blue-100 cursor-pointer"
+                                />
+                                {fotoForm.errors.fotoProfil && (
+                                    <p className="mt-1 text-xs text-rose-500">{fotoForm.errors.fotoProfil}</p>
+                                )}
+                            </div>
+
+                            {/* Pratinjau Foto yang dipilih */}
+                            {fotoPreview && (
+                                <div className="text-center rounded-xl bg-slate-50 p-3 border border-slate-200/80">
+                                    <div className="text-[11px] font-semibold text-slate-500 mb-2">Pratinjau Pas Foto:</div>
+                                    <img
+                                        src={fotoPreview}
+                                        alt="Preview"
+                                        className="h-32 w-28 mx-auto rounded-lg object-cover border-2 border-white shadow-md shadow-slate-300"
+                                    />
+                                </div>
+                            )}
+
+                            <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-start gap-1.5">
+                                <i className="bi bi-clock-history text-amber-600 shrink-0 mt-0.5" />
+                                <span>
+                                    Setelah diunggah, foto akan berstatus <strong>Menunggu Verifikasi Admin</strong> dan baru akan aktif menggantikan foto lama setelah disetujui.
+                                </span>
+                            </div>
+
+                            <div className="flex items-center justify-end gap-2.5 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setShowFotoModal(false);
+                                        setFotoPreview(null);
+                                        fotoForm.reset();
+                                    }}
+                                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={fotoForm.processing || !fotoForm.data.fotoProfil}
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#2196f3] px-5 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#1976d2] transition disabled:opacity-50 cursor-pointer"
+                                >
+                                    <i className="bi bi-cloud-arrow-up-fill" />
+                                    <span>{fotoForm.processing ? 'Mengunggah...' : 'Kirim untuk Diverifikasi'}</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </AdminLayout>
     );
 }

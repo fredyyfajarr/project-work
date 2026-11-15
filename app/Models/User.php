@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,6 +11,17 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
+#[Fillable([
+    'username',
+    'email',
+    'password',
+    'role',
+    'idMahasiswa',
+    'status',
+])]
+#[Hidden([
+    'password',
+])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -24,19 +36,6 @@ class User extends Authenticatable
     protected $keyType = 'int';
 
     public $timestamps = false;
-
-    protected $fillable = [
-        'username',
-        'email',
-        'password',
-        'role',
-        'idMahasiswa',
-        'status',
-    ];
-
-    protected $hidden = [
-        'password',
-    ];
 
     protected function casts(): array
     {

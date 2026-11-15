@@ -1,6 +1,7 @@
 import { Link, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import PageHeader from '../../../Components/PageHeader';
+import MahasiswaSelect from '../../../Components/MahasiswaSelect';
 import { route } from '../../../lib/route';
 
 export default function Edit({ user = {}, mahasiswa = [] }) {
@@ -37,11 +38,16 @@ export default function Edit({ user = {}, mahasiswa = [] }) {
                     </div>
                 )}
                 {isMhsRole(form.data.role) && (
-                    <div className="mb-3"><label className="mb-1 block text-sm font-semibold">Mahasiswa (username otomatis = NIM)</label>
-                        <select value={form.data.idMahasiswa} onChange={(e) => form.setData('idMahasiswa', e.target.value)} className={input}>
-                            <option value="">Pilih data mahasiswa</option>
-                            {mahasiswaList.map((m) => <option key={m.idMahasiswa} value={m.idMahasiswa}>{m.nim} - {m.nama}</option>)}
-                        </select>
+                    <div className="mb-3">
+                        <label className="mb-1 block text-sm font-semibold">
+                            Mahasiswa (username otomatis = NIM) <span className="text-xs font-normal text-slate-400">(Live Search Nama / NIM)</span>
+                        </label>
+                        <MahasiswaSelect
+                            options={mahasiswaList}
+                            value={form.data.idMahasiswa}
+                            onChange={(val) => form.setData('idMahasiswa', val)}
+                            placeholder="Ketik nama atau NIM mahasiswa..."
+                        />
                         {form.errors.idMahasiswa && <p className="mt-1 text-xs text-rose-500">{form.errors.idMahasiswa}</p>}
                     </div>
                 )}

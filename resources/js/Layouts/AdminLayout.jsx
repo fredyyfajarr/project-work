@@ -15,44 +15,45 @@ const ROLE_LABELS = {
     alumni: 'Alumni',
 };
 
-const ADMIN_MENU_GROUPS = [
-    {
-        category: 'UTAMA',
-        items: [
-            { label: 'Dashboard', icon: 'bi-grid', href: '/admin', match: (p) => p === '/admin', roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
-        ]
-    },
-    {
-        category: 'DATA & AKADEMIK',
-        items: [
-            { label: 'Mahasiswa', icon: 'bi-people', href: '/admin/mahasiswa', match: (p) => p.startsWith('/admin/mahasiswa'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
-            { label: 'Kelola Akademik', icon: 'bi-book', href: '/admin/akademik', match: (p) => p.startsWith('/admin/akademik'), roles: ['admin'] },
-            { label: 'Validasi Luaran', icon: 'bi-award', href: '/admin/luaran', match: (p) => p.startsWith('/admin/luaran'), roles: ['admin', 'staff', 'staff_serang'] },
-            { label: 'Kelola Beasiswa', icon: 'bi-cash-coin', href: '/admin/beasiswa', match: (p) => p.startsWith('/admin/beasiswa'), roles: ['admin', 'staff'] },
-            { label: 'Data Alumni & Tracer', icon: 'bi-mortarboard', href: '/admin/alumni', match: (p) => p.startsWith('/admin/alumni'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
-        ]
-    },
-    {
-        category: 'MONITORING & LAYANAN',
-        items: [
-            { label: 'Monitoring Akademik', icon: 'bi-bar-chart', href: '/admin/monitoring', match: (p) => p === '/admin/monitoring' || p.startsWith('/admin/monitoring/'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
-            { label: 'Milestone Mahasiswa', icon: 'bi-mortarboard', href: '/admin/milestone', match: (p) => p.startsWith('/admin/milestone'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
-            { label: 'Permohonan Surat', icon: 'bi-envelope-paper', href: '/admin/permohonan-surat', match: (p) => p.startsWith('/admin/permohonan-surat'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
-            { label: 'Monitoring Jadwal', icon: 'bi-calendar-week', href: '/admin/monitoring-jadwal', match: (p) => p.startsWith('/admin/monitoring-jadwal'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
-            { label: 'Monitoring Aspirasi', icon: 'bi-chat-left-text', href: '/admin/monitoring-aspirasi', match: (p) => p.startsWith('/admin/monitoring-aspirasi'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
-            { label: 'Nomor Surat', icon: 'bi-envelope', href: '/admin/nomor-surat', match: (p) => p.startsWith('/admin/nomor-surat'), roles: ['admin'] },
-            { label: 'Kelola Laporan', icon: 'bi-file-earmark-text', href: '/admin/laporan', match: (p) => p.startsWith('/admin/laporan'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
-        ]
-    },
-    {
-        category: 'SISTEM & CMS',
-        items: [
-            { label: 'Kelola User', icon: 'bi-person-gear', href: '/admin/user', match: (p) => p.startsWith('/admin/user'), roles: ['admin'] },
-            { label: 'Permohonan Reset', icon: 'bi-key', href: '/admin/permohonan-reset', match: (p) => p.startsWith('/admin/permohonan-reset'), roles: ['admin'], hasBadge: true },
-            { label: 'Kelola CMS', icon: 'bi-gear', href: '/admin/cms', match: (p) => p.startsWith('/admin/cms'), roles: ['admin'] },
-        ]
-    }
-];
+function getAdminMenuGroups(role) {
+    return [
+        {
+            category: 'UTAMA',
+            items: [
+                { label: 'Dashboard', icon: 'bi-grid', href: '/admin', match: (p) => p === '/admin', roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
+            ]
+        },
+        {
+            category: 'DATA & AKADEMIK',
+            items: [
+                { label: 'Mahasiswa', icon: 'bi-people', href: '/admin/mahasiswa', match: (p) => p.startsWith('/admin/mahasiswa'), roles: ['admin', 'ketua', 'staff', 'staff_serang'], hasFotoBadge: true },
+                { label: 'Kelola Akademik', icon: 'bi-book', href: '/admin/akademik', match: (p) => p.startsWith('/admin/akademik'), roles: ['admin'] },
+                { label: (role === 'staff' || role === 'staff_serang') ? 'Monitoring Luaran' : 'Validasi Luaran', icon: 'bi-award', href: '/admin/luaran', match: (p) => p.startsWith('/admin/luaran'), roles: ['admin', 'staff', 'staff_serang'] },
+                { label: role === 'staff' ? 'Pengelolaan Beasiswa' : 'Kelola Beasiswa', icon: 'bi-cash-coin', href: '/admin/beasiswa', match: (p) => p.startsWith('/admin/beasiswa'), roles: ['admin', 'staff'] },
+                { label: role === 'staff' ? 'Monitoring Alumni' : 'Data Alumni & Tracer', icon: 'bi-mortarboard', href: '/admin/alumni', match: (p) => p.startsWith('/admin/alumni'), roles: ['admin', 'ketua', 'staff'] },
+            ]
+        },
+        {
+            category: 'MONITORING & LAYANAN',
+            items: [
+                { label: 'Monitoring Akademik', icon: 'bi-bar-chart', href: '/admin/monitoring', match: (p) => p === '/admin/monitoring' || p.startsWith('/admin/monitoring/'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
+                { label: 'Monitoring Jadwal', icon: 'bi-calendar-week', href: '/admin/monitoring-jadwal', match: (p) => p.startsWith('/admin/monitoring-jadwal'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
+                { label: 'Monitoring Aspirasi', icon: 'bi-chat-left-text', href: '/admin/monitoring-aspirasi', match: (p) => p.startsWith('/admin/monitoring-aspirasi'), roles: ['admin', 'ketua', 'staff_serang'] },
+                { label: 'Permohonan Surat', icon: 'bi-envelope-paper', href: '/admin/permohonan-surat', match: (p) => p.startsWith('/admin/permohonan-surat'), roles: ['admin'] },
+                { label: 'Template Surat', icon: 'bi-file-earmark-diff', href: '/admin/template-surat', match: (p) => p.startsWith('/admin/template-surat'), roles: ['admin'] },
+                { label: (role === 'staff' || role === 'staff_serang') ? 'Laporan' : 'Kelola Laporan', icon: 'bi-file-earmark-text', href: '/admin/laporan', match: (p) => p.startsWith('/admin/laporan'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
+            ]
+        },
+        {
+            category: 'SISTEM & CMS',
+            items: [
+                { label: 'Kelola User', icon: 'bi-person-gear', href: '/admin/user', match: (p) => p.startsWith('/admin/user'), roles: ['admin'] },
+                { label: 'Permohonan Reset', icon: 'bi-key', href: '/admin/permohonan-reset', match: (p) => p.startsWith('/admin/permohonan-reset'), roles: ['admin'], hasBadge: true },
+                { label: 'Kelola CMS', icon: 'bi-gear', href: '/admin/cms', match: (p) => p.startsWith('/admin/cms'), roles: ['admin'] },
+            ]
+        }
+    ];
+}
 
 const MHS_MENU_GROUPS = [
     {
@@ -64,18 +65,18 @@ const MHS_MENU_GROUPS = [
     {
         category: 'AKADEMIK & KEGIATAN',
         items: [
-            { label: 'Akademik', icon: 'bi-graph-up-arrow', href: '/mahasiswa/akademik' },
+            { label: 'Kelola Akademik', icon: 'bi-graph-up-arrow', href: '/mahasiswa/akademik' },
             { label: 'Tahapan (Sempro/Sidang)', icon: 'bi-mortarboard-fill', href: '/mahasiswa/milestone' },
-            { label: 'Luaran', icon: 'bi-award-fill', href: '/mahasiswa/luaran' },
+            { label: 'Kelola Luaran', icon: 'bi-award-fill', href: '/mahasiswa/luaran' },
             { label: 'Kelola Jadwal', icon: 'bi-calendar-week-fill', href: '/mahasiswa/jadwal' },
         ]
     },
     {
         category: 'LAYANAN & AKUN',
         items: [
+            { label: 'Kelola Beasiswa', icon: 'bi-wallet2', href: '/mahasiswa/beasiswa' },
             { label: 'Permohonan Surat', icon: 'bi-envelope-paper-fill', href: '/mahasiswa/surat' },
-            { label: 'Beasiswa', icon: 'bi-cash-coin', href: '/mahasiswa/beasiswa' },
-            { label: 'Aspirasi', icon: 'bi-chat-left-text-fill', href: '/mahasiswa/aspirasi' },
+            { label: 'Kelola Aspirasi', icon: 'bi-chat-left-text-fill', href: '/mahasiswa/aspirasi' },
             { label: 'Profil', icon: 'bi-person-badge-fill', href: '/mahasiswa/profil' },
         ]
     }
@@ -96,6 +97,13 @@ const ALUMNI_MENU_GROUPS = [
         ]
     },
     {
+        category: 'LAYANAN KELULUSAN',
+        items: [
+            { label: 'Riwayat Akademik', icon: 'bi-mortarboard-fill', href: '/alumni/akademik' },
+            { label: 'Permohonan Surat', icon: 'bi-envelope-paper-fill', href: '/alumni/surat' },
+        ]
+    },
+    {
         category: 'PENGATURAN AKUN',
         items: [
             { label: 'Profil Alumni', icon: 'bi-person-badge-fill', href: '/alumni/profil' },
@@ -104,7 +112,7 @@ const ALUMNI_MENU_GROUPS = [
 ];
 
 export default function AdminLayout({ children, title = 'Dashboard' }) {
-    const { auth, flash, pendingResetCount = 0 } = usePage().props;
+    const { auth, flash, pendingResetCount = 0, pendingFotoCount = 0 } = usePage().props;
     const user = auth?.user || null;
     const role = user?.role || 'admin';
     const [open, setOpen] = useState(false);
@@ -164,7 +172,7 @@ export default function AdminLayout({ children, title = 'Dashboard' }) {
             items: grp.items.map((m) => ({ ...m, active: pathname === m.href })),
         }));
     } else {
-        menuGroups = ADMIN_MENU_GROUPS.map((grp) => ({
+        menuGroups = getAdminMenuGroups(role).map((grp) => ({
             category: grp.category,
             items: grp.items
                 .filter((m) => m.roles.includes(role))
@@ -206,38 +214,36 @@ export default function AdminLayout({ children, title = 'Dashboard' }) {
 
         return (
             <div className="flex h-full flex-col px-3 py-4 bg-white dark:bg-slate-900 overflow-hidden">
-                {/* Profile Box */}
-                {!compact ? (
-                    <div className="mb-4 flex flex-col items-center text-center pb-4 border-b border-slate-100 dark:border-white/10">
-                        <div className="relative mb-2">
-                            <div className="h-16 w-16 rounded-full ring-3 ring-[#2196f3] p-0.5 overflow-hidden bg-slate-50 dark:bg-slate-800 flex items-center justify-center shadow-xs">
-                                <img
-                                    src="/assets/Logo LLD.png"
-                                    alt="Avatar"
-                                    className="h-full w-full object-contain"
-                                />
+                {/* Brand Header: Logo & Title (with Close Button on Mobile Drawer) */}
+                <div className={`mb-3 flex items-center justify-between gap-2.5 px-1 pb-3 border-b border-slate-100 dark:border-white/10 ${compact ? 'justify-center' : ''}`}>
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                        <img
+                            src="/assets/logo-lld-sm.png"
+                            alt="Logo LLD"
+                            className="h-9 w-9 object-contain shrink-0 drop-shadow-xs"
+                        />
+                        {!compact && (
+                            <div className="min-w-0 flex-1">
+                                <div className="text-sm font-black tracking-tight text-slate-800 dark:text-white leading-tight truncate">
+                                    NADI - LLD UNPAM
+                                </div>
+                                <div className="text-[10px] font-bold tracking-wider text-[#1976d2] dark:text-sky-400 uppercase truncate">
+                                    Universitas Pamulang
+                                </div>
                             </div>
-                        </div>
-                        <div className="w-full px-2">
-                            <div className="text-xs sm:text-sm font-black tracking-tight text-slate-800 dark:text-white uppercase truncate" title={fullName}>
-                                {fullName}
-                            </div>
-                            <div className="mt-0.5 flex items-center justify-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                <span>{userIdentifier}</span>
-                                <i className="bi bi-patch-check-fill text-emerald-500 text-sm" title="Akun Terverifikasi" />
-                            </div>
-                            <span className="mt-1.5 inline-block rounded-full bg-sky-50 dark:bg-sky-500/20 px-2.5 py-0.5 text-[10px] font-bold text-[#1976d2] dark:text-sky-300 uppercase tracking-wider">
-                                {ROLE_LABELS[role] || String(role).replace(/_/g, ' ')}
-                            </span>
-                        </div>
+                        )}
                     </div>
-                ) : (
-                    <div className="mb-4 flex flex-col items-center pb-3 border-b border-slate-100 dark:border-white/10">
-                        <div className="h-10 w-10 rounded-full ring-2 ring-[#2196f3] p-0.5 overflow-hidden bg-slate-50 dark:bg-slate-800 flex items-center justify-center shadow-xs" title={fullName}>
-                            <img src="/assets/Logo LLD.png" alt="LLD" className="h-full w-full object-contain" />
-                        </div>
-                    </div>
-                )}
+                    {isDrawer && (
+                        <button
+                            type="button"
+                            onClick={() => setOpen(false)}
+                            className="h-8 w-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/10 transition cursor-pointer shrink-0"
+                            aria-label="Tutup menu"
+                        >
+                            <i className="bi bi-x-lg text-sm" />
+                        </button>
+                    )}
+                </div>
 
                 {/* Nav Menu */}
                 <nav className="flex-1 space-y-4 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-700">
@@ -253,6 +259,7 @@ export default function AdminLayout({ children, title = 'Dashboard' }) {
                                     <Link
                                         key={m.label}
                                         href={m.href}
+                                        prefetch
                                         onClick={() => isDrawer && setOpen(false)}
                                         title={compact ? m.label : undefined}
                                         className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] transition duration-150 relative ${
@@ -277,6 +284,18 @@ export default function AdminLayout({ children, title = 'Dashboard' }) {
                                                 {pendingResetCount}
                                             </span>
                                         )}
+                                        {m.hasFotoBadge && pendingFotoCount > 0 && (
+                                            <span
+                                                className={`rounded-full bg-amber-500 text-white font-extrabold text-[10px] flex items-center justify-center animate-pulse ${
+                                                    compact
+                                                        ? 'absolute -top-1 -right-1 h-4 w-4'
+                                                        : 'ml-auto px-1.5 py-0.2'
+                                                }`}
+                                                title={`${pendingFotoCount} mahasiswa mengajukan pas foto baru`}
+                                            >
+                                                {pendingFotoCount}
+                                            </span>
+                                        )}
                                     </Link>
                                 ))}
                             </div>
@@ -287,26 +306,13 @@ export default function AdminLayout({ children, title = 'Dashboard' }) {
                 <hr className="my-2 border-slate-100 dark:border-white/10" />
                 <div className="mt-auto space-y-1">
                     <button
-                        onClick={() => {
-                            if (isDrawer) setOpen(false);
-                            setShowPasswordModal(true);
-                        }}
-                        title={compact ? 'Ganti Kata Sandi' : undefined}
-                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium text-slate-600 dark:text-slate-300 transition hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:text-[#1976d2] dark:hover:text-sky-300 cursor-pointer ${
-                            compact ? 'justify-center' : ''
-                        }`}
-                    >
-                        <i className="bi bi-shield-lock text-[16px] text-blue-500 dark:text-sky-400 shrink-0" />
-                        {!compact && <span>Ganti Password</span>}
-                    </button>
-                    <button
                         onClick={logout}
                         title={compact ? 'Logout' : undefined}
-                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium text-slate-600 dark:text-slate-300 transition hover:bg-red-50 dark:hover:bg-rose-950/40 hover:text-red-600 dark:hover:text-rose-400 cursor-pointer ${
+                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium text-slate-600 dark:text-slate-300 transition hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer ${
                             compact ? 'justify-center' : ''
                         }`}
                     >
-                        <i className="bi bi-box-arrow-right text-[16px] text-red-500 shrink-0" />
+                        <i className="bi bi-box-arrow-right text-[16px] text-rose-500 shrink-0" />
                         {!compact && <span>Logout</span>}
                     </button>
                 </div>
@@ -441,22 +447,7 @@ export default function AdminLayout({ children, title = 'Dashboard' }) {
                 <div className="fixed inset-0 z-50 md:hidden">
                     <div className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity" onClick={() => setOpen(false)} />
                     <aside className="absolute left-0 top-0 h-full w-[280px] max-w-[85vw] overflow-hidden bg-white dark:bg-slate-900 shadow-2xl flex flex-col">
-                        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-white/10 bg-slate-50/70 dark:bg-slate-800/80">
-                            <div className="flex items-center gap-2">
-                                <img src="/assets/Logo LLD.png" alt="LLD" className="h-7 w-7 object-contain" />
-                                <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-white">LLD UNPAM</span>
-                            </div>
-                            <button
-                                onClick={() => setOpen(false)}
-                                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10 hover:text-slate-700 dark:hover:text-white transition cursor-pointer"
-                                aria-label="Tutup menu"
-                            >
-                                <i className="bi bi-x-lg text-base leading-none" />
-                            </button>
-                        </div>
-                        <div className="flex-1 overflow-y-auto">
-                            {renderSidebarContent(true)}
-                        </div>
+                        {renderSidebarContent(true)}
                     </aside>
                 </div>
             )}
@@ -480,7 +471,8 @@ export default function AdminLayout({ children, title = 'Dashboard' }) {
                                     UNIVERSITAS PAMULANG
                                 </h1>
                                 <p className="text-[10px] sm:text-xs text-white/90 font-medium truncate">
-                                    {title} — <span className="text-white/80">Lembaga Layanan Disabilitas</span>
+                                    <span className="sm:hidden">{title}</span>
+                                    <span className="hidden sm:inline">{title} — <span className="text-white/80">Lembaga Layanan Disabilitas</span></span>
                                 </p>
                             </div>
                         </div>
@@ -491,7 +483,15 @@ export default function AdminLayout({ children, title = 'Dashboard' }) {
                                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                                 className="flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-xs hover:bg-white/25 transition cursor-pointer"
                             >
-                                <i className="bi bi-person-circle text-sm text-white" />
+                                {user?.mahasiswa?.fotoProfil ? (
+                                    <img
+                                        src={`/storage/${user.mahasiswa.fotoProfil}`}
+                                        alt={user?.username || 'Avatar'}
+                                        className="h-5 w-5 rounded-full object-cover border border-white/60"
+                                    />
+                                ) : (
+                                    <i className="bi bi-person-circle text-sm text-white" />
+                                )}
                                 <span className="hidden sm:inline max-w-[120px] truncate">{user?.username || '-'}</span>
                                 <i className={`bi bi-chevron-down text-[10px] transition duration-150 ${userMenuOpen ? 'rotate-180' : ''}`} />
                             </button>
@@ -513,6 +513,16 @@ export default function AdminLayout({ children, title = 'Dashboard' }) {
                                         </div>
 
                                         <div className="pt-1">
+                                            {(isMhs || isAlumni) && (
+                                                <Link
+                                                    href={isAlumni ? '/alumni/profil' : '/mahasiswa/profil'}
+                                                    onClick={() => setUserMenuOpen(false)}
+                                                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-blue-600 dark:hover:text-sky-300 transition cursor-pointer"
+                                                >
+                                                    <i className="bi bi-person-badge text-sm text-[#2196f3] dark:text-sky-400" />
+                                                    <span>Profil Akun</span>
+                                                </Link>
+                                            )}
                                             <button
                                                 onClick={() => {
                                                     setUserMenuOpen(false);
@@ -539,7 +549,7 @@ export default function AdminLayout({ children, title = 'Dashboard' }) {
                 </header>
 
                 <main className="p-3 sm:p-4 md:p-8">
-                    <Flash success={flash?.success} error={flash?.error} />
+                    <Flash flash={flash} success={flash?.success} error={flash?.error} />
                     {children}
                 </main>
             </div>

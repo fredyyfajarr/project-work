@@ -10,22 +10,58 @@ use Inertia\Response;
 
 class MonitoringController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $chart = Akademik::selectRaw('semester, AVG(ipk) as rata_ipk')->groupBy('semester')->orderBy('semester')->get();
+        $chart = Akademik::selectRaw('semester, ROUND(AVG(ipk), 2) as rata_ipk')
+            ->whereNotNull('ipk')
+            ->where('ipk', '>', 0)
+            ->groupBy('semester')
+            ->orderBy('semester')
+            ->get();
+
+        $query = Mahasiswa::with('akademikTerbaru')
+            ->select(['idMahasiswa', 'nim', 'nama', 'jurusan', 'disabilitas', 'status'])
+            ->orderBy('nama');
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(fn ($q) => $q->where('nama', 'like', "%{$search}%")
+                ->orWhere('nim', 'like', "%{$search}%")
+                ->orWhere('jurusan', 'like', "%{$search}%"));
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        if ($request->filled('jurusan')) {
+            $query->where('jurusan', $request->input('jurusan'));
+        }
+
+        $statusAgg = Mahasiswa::selectRaw("
+            COUNT(*) as total,
+            COALESCE(SUM(CASE WHEN status = 'lulus' THEN 1 ELSE 0 END), 0) as lulus,
+            COALESCE(SUM(CASE WHEN status = 'aktif' THEN 1 ELSE 0 END), 0) as aktif,
+            COALESCE(SUM(CASE WHEN status = 'cuti' THEN 1 ELSE 0 END), 0) as cuti,
+            COALESCE(SUM(CASE WHEN status = 'nonaktif' THEN 1 ELSE 0 END), 0) as nonaktif
+        ")->first();
+
+        $rows = $query->get();
 
         return Inertia::render('Admin/Monitoring/Index', [
-            'total' => Mahasiswa::count(),
+            'total' => (int) ($statusAgg->total ?? 0),
             'rataIpk' => round((float) Akademik::whereNotNull('ipk')->where('ipk', '>', 0)->avg('ipk'), 2),
             'jumlahBermasalah' => $this->bermasalahQuery()->count(),
             'jumlahTerlambat' => $this->terlambatQuery()->count(),
-            'lulus' => Mahasiswa::where('status', 'lulus')->count(),
-            'aktif' => Mahasiswa::where('status', 'aktif')->count(),
-            'cuti' => Mahasiswa::where('status', 'cuti')->count(),
-            'nonaktif' => Mahasiswa::where('status', 'nonaktif')->count(),
+            'lulus' => (int) ($statusAgg->lulus ?? 0),
+            'aktif' => (int) ($statusAgg->aktif ?? 0),
+            'cuti' => (int) ($statusAgg->cuti ?? 0),
+            'nonaktif' => (int) ($statusAgg->nonaktif ?? 0),
             'labels' => $chart->pluck('semester'),
             'values' => $chart->pluck('rata_ipk'),
-            'mahasiswa' => Mahasiswa::with('akademikTerbaru')->orderBy('nama')->paginate(15),
+            'mahasiswa' => $rows,
+            'jurusanList' => Mahasiswa::select('jurusan')->whereNotNull('jurusan')->distinct()->orderBy('jurusan')->pluck('jurusan'),
+            'filters' => $request->only('search', 'status', 'jurusan'),
         ]);
     }
 

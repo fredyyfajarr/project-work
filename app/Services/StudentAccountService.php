@@ -34,25 +34,33 @@ class StudentAccountService
         }
 
         $user = User::where('idMahasiswa', $mahasiswa->idMahasiswa)
-            ->orWhere(fn ($q) => $q->where('role', 'mahasiswa')->where('username', $mahasiswa->nim))
+            ->orWhere(fn ($q) => $q->whereIn('role', ['mahasiswa', 'alumni'])->where('username', $mahasiswa->nim))
             ->first();
 
         $status = strtolower((string) $mahasiswa->status) === 'nonaktif' ? 'nonaktif' : 'aktif';
+        $targetRole = strtolower((string) $mahasiswa->status) === 'lulus' ? 'alumni' : 'mahasiswa';
 
         if (! $user) {
-            return User::create([
+            $user = User::create([
                 'username' => $mahasiswa->nim,
                 'email' => $mahasiswa->email,
                 'password' => Hash::make(self::defaultPasswordForNim($mahasiswa->nim)),
-                'role' => 'mahasiswa',
+                'role' => $targetRole,
                 'idMahasiswa' => $mahasiswa->idMahasiswa,
                 'status' => $status,
             ]);
+
+            try {
+                $user->assignRole($targetRole);
+            } catch (\Throwable) {
+            }
+
+            return $user;
         }
 
         $user->username = $mahasiswa->nim;
         $user->email = $mahasiswa->email ?: $user->email;
-        $user->role = 'mahasiswa';
+        $user->role = $targetRole;
         $user->idMahasiswa = $mahasiswa->idMahasiswa;
         $user->status = $status;
 
@@ -61,6 +69,11 @@ class StudentAccountService
         }
 
         $user->save();
+
+        try {
+            $user->syncRoles([$targetRole]);
+        } catch (\Throwable) {
+        }
 
         return $user;
     }
@@ -74,7 +87,7 @@ class StudentAccountService
         Mahasiswa::whereNotNull('nim')->orderBy('idMahasiswa')->chunk(100, function ($list) use (&$created, &$updated, &$skipped, $resetExistingPassword) {
             foreach ($list as $mahasiswa) {
                 $existing = User::where('idMahasiswa', $mahasiswa->idMahasiswa)
-                    ->orWhere(fn ($q) => $q->where('role', 'mahasiswa')->where('username', $mahasiswa->nim))
+                    ->orWhere(fn ($q) => $q->whereIn('role', ['mahasiswa', 'alumni'])->where('username', $mahasiswa->nim))
                     ->exists();
 
                 $user = $this->syncOne($mahasiswa, $resetExistingPassword);
@@ -97,7 +110,7 @@ class StudentAccountService
     {
         $user->loadMissing('mahasiswa');
 
-        $plain = $user->role === 'mahasiswa' && $user->mahasiswa
+        $plain = in_array($user->role, ['mahasiswa', 'alumni']) && $user->mahasiswa
             ? self::defaultPasswordForNim($user->mahasiswa->nim)
             : self::defaultPasswordForRole($user->role);
 

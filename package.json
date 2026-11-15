@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "dev:all": "concurrently -c \"#93c5fd,#fdba74\" \"php artisan serve --no-reload\" \"vite\" --names=server,vite --kill-others"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
@@ -17,6 +18,7 @@
     "dependencies": {
         "@inertiajs/react": "^3.7.0",
         "@vitejs/plugin-react": "^4.7.0",
+        "bootstrap-icons": "^1.13.2",
         "react": "^19.3.0",
         "react-dom": "^19.3.0"
     }

@@ -152,7 +152,8 @@ export default function Milestone({ mahasiswa = {}, milestones = [] }) {
                         <DataTable
                             perPage={10}
                             data={rows}
-                            searchable={false}
+                            searchable={rows.length > 3}
+                            placeholder="Cari tahapan / judul..."
                             columns={[
                                 {
                                     label: 'Tahapan & Catatan',

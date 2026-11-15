@@ -1,6 +1,10 @@
 import PublicLayout from '../../../Layouts/PublicLayout';
 
-export default function Pmb() {
+export default function Pmb({ cms = {} }) {
+    const judul = cms?.judul || 'PMB Mahasiswa Disabilitas';
+    const deskripsi = cms?.deskripsi;
+    const downloadLink = cms?.link_berita || 'https://drive.google.com/drive/folders/1LXGtE-b14nrZDJIc1DcQodO65FZ9WlkM?usp=sharing';
+
     const berkas = [
         'KTP', 'Kartu Keluarga (KK)', 'Akta Kelahiran', 'Ijazah / SKL',
         'Pas Foto (Background Merah)', 'Surat Izin Orang Tua',
@@ -18,21 +22,27 @@ export default function Pmb() {
                             Penerimaan Mahasiswa Baru
                         </span>
                         <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                            PMB Mahasiswa Disabilitas
+                            {judul}
                         </h1>
                         <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-medium">
                             Universitas Pamulang (UNPAM) — Pendidikan Terbuka &amp; Inklusif untuk Semua
                         </p>
                     </div>
 
-                    {/* Pengantar */}
+                    {/* Pengantar Dinamis CMS */}
                     <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-md text-slate-700 dark:text-slate-200 dark:border-white/10 dark:bg-slate-900/60 dark:backdrop-blur-md text-sm leading-relaxed space-y-3">
-                        <p>
-                            Selamat datang di portal Penerimaan Mahasiswa Baru Disabilitas Universitas Pamulang. Formulir ini diperuntukkan bagi calon mahasiswa disabilitas yang ingin melanjutkan pendidikan tinggi di UNPAM.
-                        </p>
-                        <p>
-                            Data yang Anda isi akan digunakan untuk proses pendataan, penilaian kelayakan, serta penentuan layanan pendukung (aksesibilitas) selama perkuliahan.
-                        </p>
+                        {deskripsi ? (
+                            <p className="whitespace-pre-line">{deskripsi}</p>
+                        ) : (
+                            <>
+                                <p>
+                                    Selamat datang di portal Penerimaan Mahasiswa Baru Disabilitas Universitas Pamulang. Formulir ini diperuntukkan bagi calon mahasiswa disabilitas yang ingin melanjutkan pendidikan tinggi di UNPAM.
+                                </p>
+                                <p>
+                                    Data yang Anda isi akan digunakan untuk proses pendataan, penilaian kelayakan, serta penentuan layanan pendukung (aksesibilitas) selama perkuliahan.
+                                </p>
+                            </>
+                        )}
                     </div>
 
                     {/* Informasi Pendaftaran */}
@@ -83,7 +93,7 @@ export default function Pmb() {
                                 </p>
                             </div>
                             <a
-                                href="https://drive.google.com/drive/folders/1LXGtE-b14nrZDJIc1DcQodO65FZ9WlkM?usp=sharing"
+                                href={downloadLink}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#2196f3] bg-white py-2.5 px-4 text-xs font-bold text-[#1976d2] hover:bg-[#2196f3] hover:text-white transition dark:bg-white/10 dark:text-white dark:border-sky-400/40"
@@ -99,25 +109,22 @@ export default function Pmb() {
                                 <p className="text-xs text-slate-600 dark:text-slate-300 mb-2">
                                     Informasi lebih lanjut mengenai tata cara pendaftaran:
                                 </p>
+                                <div className="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                                    <p className="font-semibold text-slate-800 dark:text-white">Admin LLD UNPAM</p>
+                                    <p>0857-7590-5020 (Rizki)</p>
+                                    <p>0813-8085-7833 (Putri)</p>
+                                </div>
                             </div>
-                            <div className="rounded-xl bg-[#e8f5e9] border border-[#c8e6c9] p-3 text-xs text-slate-800 flex items-center gap-2 dark:bg-emerald-950/40 dark:border-emerald-700/40 dark:text-emerald-200">
-                                <i className="bi bi-whatsapp text-emerald-600 dark:text-emerald-400 text-lg" />
-                                <span>Ardilla: <strong>0896-2939-1222</strong></span>
-                            </div>
+                            <a
+                                href="https://wa.me/6285775905020"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 px-4 text-xs font-bold text-white hover:bg-emerald-700 transition mt-4 shadow-sm"
+                            >
+                                <i className="bi bi-whatsapp" />
+                                <span>Hubungi via WhatsApp</span>
+                            </a>
                         </div>
-                    </div>
-
-                    {/* CTA Daftar Sekarang */}
-                    <div className="text-center pt-4">
-                        <a
-                            href="https://docs.google.com/forms/d/e/1FAIpQLSfbNOU-NMjZ8d6-qNWovrOemOT6gPv1liZhwfrmwhZ_OzmQjQ/viewform"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 rounded-full bg-[#2196f3] hover:bg-[#1976d2] px-10 py-4 text-sm font-bold text-white shadow-lg transition-all hover:scale-105 active:scale-95"
-                        >
-                            <i className="bi bi-pencil-square" />
-                            <span>Daftar Sekarang (Formulir Online)</span>
-                        </a>
                     </div>
                 </div>
             </section>

@@ -2,9 +2,16 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[Fillable([
+    'file',
+    'total',
+    'berhasil',
+    'gagal',
+])]
 class ImportLog extends Model
 {
     use HasFactory;
@@ -12,13 +19,6 @@ class ImportLog extends Model
     protected $table = 'import_logs';
 
     protected $primaryKey = 'id';
-
-    protected $fillable = [
-        'file',
-        'total',
-        'berhasil',
-        'gagal',
-    ];
 
     protected function casts(): array
     {

@@ -17,7 +17,8 @@ class StoreAkademikRequest extends FormRequest
             'idMahasiswa' => ['sometimes', 'required', 'exists:mahasiswa,idMahasiswa'],
             'semester' => ['required', 'integer', 'min:1', 'max:14'],
             'ips' => ['required', 'numeric', 'min:0', 'max:4'],
-            'ipk' => ['required', 'numeric', 'min:0', 'max:4'],
+            'ipk' => ['nullable', 'numeric', 'min:0', 'max:4'],
+            'fileKhs' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ];
     }
 
@@ -38,6 +39,8 @@ class StoreAkademikRequest extends FormRequest
             'ipk.numeric' => 'IPK harus berupa angka.',
             'ipk.min' => 'IPK minimal 0.',
             'ipk.max' => 'IPK maksimal 4.',
+            'fileKhs.mimes' => 'Bukti KHS harus berformat PDF, JPG, JPEG, atau PNG.',
+            'fileKhs.max' => 'Ukuran file bukti KHS maksimal 5MB.',
         ];
     }
 }

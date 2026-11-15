@@ -2,10 +2,18 @@
 
 namespace App\Models;
 
+use App\Models\Mahasiswa;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[Fillable([
+    'mahasiswa_id',
+    'semester',
+    'ips',
+    'ipk',
+])]
 class Nilai extends Model
 {
     use HasFactory;
@@ -13,13 +21,6 @@ class Nilai extends Model
     protected $table = 'nilai';
 
     protected $primaryKey = 'id';
-
-    protected $fillable = [
-        'mahasiswa_id',
-        'semester',
-        'ips',
-        'ipk',
-    ];
 
     protected function casts(): array
     {

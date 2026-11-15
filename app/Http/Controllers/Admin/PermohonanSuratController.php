@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Aktivitas;
 use App\Models\PermohonanSurat;
+use App\Models\TemplateSurat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -32,7 +33,8 @@ class PermohonanSuratController extends Controller
         }
 
         return Inertia::render('Admin/PermohonanSurat/Index', [
-            'permohonan' => $query->paginate(15)->withQueryString(),
+            'permohonan' => $query->get(),
+            'templates' => TemplateSurat::where('status', 'aktif')->orderBy('urutan')->get(),
             'filters' => $request->only('status', 'search'),
             'stats' => [
                 'total' => PermohonanSurat::count(),

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCmsRequest;
 use App\Models\Cms;
+use App\Models\LegalitasDokumen;
 use App\Services\CmsContentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,8 @@ class CmsController extends Controller
         return Inertia::render('Admin/Cms/Index', [
             'items' => Cms::orderBy('kategori')->orderBy('menu_slug')->orderBy('urutan')->orderByDesc('idCms')->get()->groupBy('menu_slug'),
             'definitions' => $this->cmsService->definitions(),
+            'urlMap' => $this->cmsService->urlMap(),
+            'legalitasDokumen' => LegalitasDokumen::orderBy('urutan')->orderByDesc('id')->get(),
         ]);
     }
 
@@ -46,6 +49,8 @@ class CmsController extends Controller
             'urutan' => $data['urutan'] ?? 1, 'status' => $data['status'], 'tanggalUpdate' => now(),
         ]);
 
+        $this->cmsService->clearCache();
+
         return redirect()->route('admin.cms.index')->with('success', 'Konten CMS baru berhasil ditambahkan dan langsung tampil di company profile.');
     }
 
@@ -65,6 +70,7 @@ class CmsController extends Controller
             $payload['gambar'] = $path;
         }
         $cms->update($payload);
+        $this->cmsService->clearCache();
 
         return redirect()->route('admin.cms.index')->with('success', 'Konten CMS berhasil diperbarui.');
     }
@@ -72,6 +78,7 @@ class CmsController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         Cms::findOrFail($id)->delete();
+        $this->cmsService->clearCache();
 
         return redirect()->route('admin.cms.index')->with('success', 'Konten CMS berhasil dihapus.');
     }

@@ -23,46 +23,49 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| WEBSITE PUBLIK / COMPANY PROFILE
+| WEBSITE PUBLIK / COMPANY PROFILE (Dapat diakses publik & preview admin CMS)
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', [PageController::class, 'home'])->name('home');
-Route::redirect('/index.php', '/');
+Route::group([], function () {
+    Route::get('/', [PageController::class, 'home'])->name('home');
+    Route::redirect('/index.php', '/');
 
-Route::prefix('tentang')->name('tentang.')->group(function () {
-    Route::get('/sejarah', [PageController::class, 'sejarah'])->name('sejarah');
-    Route::get('/sambutan', [PageController::class, 'sambutan'])->name('sambutan');
-    Route::get('/visi-misi', [PageController::class, 'visiMisi'])->name('visi-misi');
-    Route::get('/struktur', [PageController::class, 'struktur'])->name('struktur');
+    Route::prefix('tentang')->name('tentang.')->group(function () {
+        Route::get('/sejarah', [PageController::class, 'sejarah'])->name('sejarah');
+        Route::get('/legalitas', [PageController::class, 'legalitas'])->name('legalitas');
+        Route::get('/sambutan', [PageController::class, 'sambutan'])->name('sambutan');
+        Route::get('/visi-misi', [PageController::class, 'visiMisi'])->name('visi-misi');
+        Route::get('/struktur', [PageController::class, 'struktur'])->name('struktur');
+    });
+
+    Route::prefix('luaran')->name('luaran.')->group(function () {
+        Route::get('/berita', [PageController::class, 'berita'])->name('berita');
+        Route::get('/kerjasama', [PageController::class, 'kerjasama'])->name('kerjasama');
+        Route::get('/pelatihan', [PageController::class, 'pelatihan'])->name('pelatihan');
+    });
+
+    Route::prefix('layanan')->name('layanan.')->group(function () {
+        Route::get('/pmb', [PageController::class, 'pmb'])->name('pmb');
+        Route::get('/volunteer', [PageController::class, 'volunteer'])->name('volunteer');
+        Route::get('/kalender', [PageController::class, 'kalender'])->name('kalender');
+    });
+
+    Route::prefix('program')->name('program.')->group(function () {
+        Route::get('/', [PageController::class, 'program'])->name('index');
+        Route::get('/inklusi', [PageController::class, 'inklusi'])->name('inklusi');
+        Route::get('/setara', [PageController::class, 'setara'])->name('setara');
+        Route::get('/beasiswa', [PageController::class, 'beasiswa'])->name('beasiswa');
+        Route::get('/pelita', [PageController::class, 'pelita'])->name('pelita');
+        Route::get('/link', [PageController::class, 'link'])->name('link');
+    });
+
+    Route::get('/kontak', [PageController::class, 'kontak'])->name('kontak');
+    Route::post('/kontak', [PageController::class, 'kirimKontak'])->name('kontak.kirim');
+    Route::get('/statistik', [StatistikController::class, 'index'])->name('statistik.index');
+    Route::get('/statistik/data', [StatistikController::class, 'data'])->name('statistik.data');
+    Route::get('/search', [SearchController::class, 'index'])->name('search');
 });
-
-Route::prefix('luaran')->name('luaran.')->group(function () {
-    Route::get('/berita', [PageController::class, 'berita'])->name('berita');
-    Route::get('/kerjasama', [PageController::class, 'kerjasama'])->name('kerjasama');
-    Route::get('/pelatihan', [PageController::class, 'pelatihan'])->name('pelatihan');
-});
-
-Route::prefix('layanan')->name('layanan.')->group(function () {
-    Route::get('/pmb', [PageController::class, 'pmb'])->name('pmb');
-    Route::get('/volunteer', [PageController::class, 'volunteer'])->name('volunteer');
-    Route::get('/kalender', [PageController::class, 'kalender'])->name('kalender');
-});
-
-Route::prefix('program')->name('program.')->group(function () {
-    Route::get('/', [PageController::class, 'program'])->name('index');
-    Route::get('/inklusi', [PageController::class, 'inklusi'])->name('inklusi');
-    Route::get('/setara', [PageController::class, 'setara'])->name('setara');
-    Route::get('/beasiswa', [PageController::class, 'beasiswa'])->name('beasiswa');
-    Route::get('/pelita', [PageController::class, 'pelita'])->name('pelita');
-    Route::get('/link', [PageController::class, 'link'])->name('link');
-});
-
-Route::get('/kontak', [PageController::class, 'kontak'])->name('kontak');
-Route::post('/kontak', [PageController::class, 'kirimKontak'])->name('kontak.kirim');
-Route::get('/statistik', [StatistikController::class, 'index'])->name('statistik.index');
-Route::get('/statistik/data', [StatistikController::class, 'data'])->name('statistik.data');
-Route::get('/search', [SearchController::class, 'index'])->name('search');
 
 /* Redirect URL lama project PHP Native agar tidak 404. */
 Route::redirect('/view/sejarah.php', '/tentang/sejarah');
@@ -107,8 +110,11 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 */
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::redirect('/dashboard', '/mahasiswa');
+    Route::get('/dashboard', function () {
+        return redirect(\App\Http\Middleware\RedirectIfAuthenticatedToDashboard::getDashboardUrlForUser(\Illuminate\Support\Facades\Auth::user()));
+    })->name('dashboard.redirect');
     Route::get('/file/jadwal/{id}', [FileController::class, 'jadwal'])->name('file.jadwal');
+    Route::get('/file/jadwal/{id}/preview', [FileController::class, 'previewJadwal'])->name('file.jadwal.preview');
 
     /*
     |--------------------------------------------------------------------------
@@ -126,6 +132,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/akademik/{id}', [MahasiswaDashboardController::class, 'deleteAkademik'])->name('akademik.delete');
         Route::get('/luaran', [MahasiswaDashboardController::class, 'luaran'])->name('luaran');
         Route::post('/luaran', [MahasiswaDashboardController::class, 'storeLuaran'])->name('luaran.store');
+        Route::put('/luaran/{id}', [MahasiswaDashboardController::class, 'updateLuaran'])->name('luaran.update');
+        Route::delete('/luaran/{id}', [MahasiswaDashboardController::class, 'deleteLuaran'])->name('luaran.delete');
         Route::get('/jadwal', [MahasiswaDashboardController::class, 'jadwal'])->name('jadwal');
         Route::post('/jadwal', [MahasiswaDashboardController::class, 'storeJadwal'])->name('jadwal.store');
         Route::put('/jadwal/{id}', [MahasiswaDashboardController::class, 'updateJadwal'])->name('jadwal.update');
@@ -143,6 +151,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/surat', [MahasiswaDashboardController::class, 'surat'])->name('surat');
         Route::post('/surat', [MahasiswaDashboardController::class, 'storeSurat'])->name('surat.store');
         Route::delete('/surat/{id}', [MahasiswaDashboardController::class, 'deleteSurat'])->name('surat.delete');
+        Route::post('/foto-profil', [MahasiswaDashboardController::class, 'uploadFoto'])->name('foto.upload');
     });
 
     /*
@@ -156,6 +165,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/tracer-study', [AlumniController::class, 'storeTracerStudy'])->name('tracer.store');
         Route::get('/profil', [AlumniController::class, 'profil'])->name('profil');
         Route::post('/profil', [AlumniController::class, 'updateProfil'])->name('profil.update');
+        Route::get('/akademik', [AlumniController::class, 'akademik'])->name('akademik');
+        Route::get('/surat', [AlumniController::class, 'surat'])->name('surat');
+        Route::post('/surat', [AlumniController::class, 'storeSurat'])->name('surat.store');
         Route::get('/aspirasi', [AlumniController::class, 'aspirasi'])->name('aspirasi');
         Route::post('/aspirasi', [AlumniController::class, 'storeAspirasi'])->name('aspirasi.store');
     });
@@ -169,19 +181,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/admin', [DashboardController::class, 'index'])->name('dashboard');
 
         Route::prefix('admin')->name('admin.')->group(function () {
-            // Modul Bersama: Mahasiswa, Alumni, Monitoring, Jadwal, Aspirasi, Laporan
+            // Modul Bersama: Mahasiswa (Read-only untuk non-admin, Full CRUD untuk admin)
             Route::prefix('mahasiswa')->name('mahasiswa.')->group(function () {
                 Route::get('/', [MahasiswaController::class, 'index'])->name('index');
-                Route::get('/create', [MahasiswaController::class, 'create'])->name('create');
-                Route::post('/', [MahasiswaController::class, 'store'])->name('store');
-                Route::post('/preview', [MahasiswaController::class, 'preview'])->name('preview');
-                Route::post('/import', [MahasiswaController::class, 'import'])->name('import');
-                Route::post('/cancel-preview', [MahasiswaController::class, 'cancelPreview'])->name('cancel');
-                Route::get('/{id}', [MahasiswaController::class, 'detail'])->name('show');
-                Route::get('/{id}/cetak-biodata', [MahasiswaController::class, 'cetakBiodata'])->name('cetak');
-                Route::get('/{id}/edit', [MahasiswaController::class, 'edit'])->name('edit');
-                Route::put('/{id}', [MahasiswaController::class, 'update'])->name('update');
-                Route::delete('/{id}', [MahasiswaController::class, 'destroy'])->name('destroy');
+
+                // Mutasi data mahasiswa hanya untuk administrator (Didefinisikan sebelum /{id} agar tidak tertelan)
+                Route::middleware('role:admin')->group(function () {
+                    Route::get('/create', [MahasiswaController::class, 'create'])->name('create');
+                    Route::post('/', [MahasiswaController::class, 'store'])->name('store');
+                    Route::post('/preview', [MahasiswaController::class, 'preview'])->name('preview');
+                    Route::post('/import', [MahasiswaController::class, 'import'])->name('import');
+                    Route::post('/cancel-preview', [MahasiswaController::class, 'cancelPreview'])->name('cancel');
+                    Route::get('/{id}/edit', [MahasiswaController::class, 'edit'])->name('edit')->whereNumber('id');
+                    Route::put('/{id}', [MahasiswaController::class, 'update'])->name('update')->whereNumber('id');
+                    Route::delete('/{id}', [MahasiswaController::class, 'destroy'])->name('destroy')->whereNumber('id');
+                });
+
+                Route::get('/{id}', [MahasiswaController::class, 'detail'])->name('show')->whereNumber('id');
+                Route::get('/{id}/cetak-biodata', [MahasiswaController::class, 'cetakBiodata'])->name('cetak')->whereNumber('id');
+                Route::post('/{id}/verifikasi-foto', [MahasiswaController::class, 'verifikasiFoto'])->name('verifikasi-foto')->whereNumber('id');
             });
 
             Route::prefix('alumni')->name('alumni.')->group(function () {
@@ -220,34 +238,43 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::post('/ganti-password', [UserController::class, 'updateMyPassword'])->name('ganti-password');
 
-            // Khusus Admin & Staff Viktor: Beasiswa
+            // Khusus Admin & Staff Viktor: Beasiswa (Staff Serang & Ketua tidak memiliki akses)
             Route::prefix('beasiswa')->name('beasiswa.')->middleware('role:admin|staff')->group(function () {
                 Route::get('/', [BeasiswaController::class, 'adminIndex'])->name('index');
+                Route::post('/', [BeasiswaController::class, 'store'])->name('store');
+                Route::put('/{id}', [BeasiswaController::class, 'update'])->name('update');
+                Route::delete('/{id}', [BeasiswaController::class, 'destroy'])->name('destroy');
+                Route::post('/sync-master', [BeasiswaController::class, 'syncMaster'])->name('sync-master');
                 Route::post('/verifikasi/{id}', [BeasiswaController::class, 'verifikasi'])->name('verifikasi');
                 Route::get('/export', [BeasiswaController::class, 'export'])->name('export');
             });
 
-            // Khusus Admin, Staff Viktor, Staff Serang: Validasi Luaran
+            // Monitoring & Validasi Luaran (Tambah manual & Hapus khusus Admin)
             Route::prefix('luaran')->name('luaran.')->middleware('role:admin|staff|staff_serang')->group(function () {
                 Route::get('/', [LuaranController::class, 'index'])->name('index');
-                Route::post('/', [LuaranController::class, 'store'])->name('store');
-                Route::post('/preview', [LuaranController::class, 'preview'])->name('preview');
-                Route::post('/import', [LuaranController::class, 'importProcess'])->name('import');
                 Route::post('/validasi/{id}/{status}', [LuaranController::class, 'validasi'])->name('validasi');
-                Route::put('/{id}', [LuaranController::class, 'update'])->name('update');
-                Route::delete('/{id}', [LuaranController::class, 'destroy'])->name('destroy');
+
+                Route::middleware('role:admin')->group(function () {
+                    Route::post('/', [LuaranController::class, 'store'])->name('store');
+                    Route::post('/preview', [LuaranController::class, 'preview'])->name('preview');
+                    Route::post('/import', [LuaranController::class, 'importProcess'])->name('import');
+                    Route::put('/{id}', [LuaranController::class, 'update'])->name('update');
+                    Route::delete('/{id}', [LuaranController::class, 'destroy'])->name('destroy');
+                });
             });
 
             // Khusus Administrator: Pengelolaan Pengguna, CMS, Nomor Surat, Permohonan Reset & Kelola Akademik
             Route::middleware('role:admin')->group(function () {
                 Route::prefix('akademik')->name('akademik.')->group(function () {
                     Route::get('/', [AkademikController::class, 'index'])->name('index');
+                    Route::get('/template', [AkademikController::class, 'template'])->name('template');
                     Route::post('/', [AkademikController::class, 'store'])->name('store');
                     Route::post('/preview', [AkademikController::class, 'preview'])->name('preview');
                     Route::post('/import', [AkademikController::class, 'importExcel'])->name('import');
-                    Route::get('/{id}', [AkademikController::class, 'show'])->name('show');
-                    Route::put('/{id}', [AkademikController::class, 'update'])->name('update');
-                    Route::delete('/{id}', [AkademikController::class, 'destroy'])->name('destroy');
+                    Route::get('/{id}', [AkademikController::class, 'show'])->name('show')->whereNumber('id');
+                    Route::put('/{id}', [AkademikController::class, 'update'])->name('update')->whereNumber('id');
+                    Route::delete('/{id}', [AkademikController::class, 'destroy'])->name('destroy')->whereNumber('id');
+                    Route::post('/{id}/verifikasi', [AkademikController::class, 'verifikasi'])->name('verifikasi')->whereNumber('id');
                 });
 
                 Route::prefix('cms')->name('cms.')->group(function () {
@@ -255,6 +282,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
                     Route::post('/', [CmsController::class, 'store'])->name('store');
                     Route::put('/{id}', [CmsController::class, 'update'])->name('update');
                     Route::delete('/{id}', [CmsController::class, 'destroy'])->name('destroy');
+                });
+
+                Route::prefix('legalitas-dokumen')->name('legalitas-dokumen.')->group(function () {
+                    Route::post('/', [\App\Http\Controllers\Admin\LegalitasDokumenController::class, 'store'])->name('store');
+                    Route::post('/{id}', [\App\Http\Controllers\Admin\LegalitasDokumenController::class, 'update'])->name('update');
+                    Route::delete('/{id}', [\App\Http\Controllers\Admin\LegalitasDokumenController::class, 'destroy'])->name('destroy');
+                });
+
+                Route::prefix('template-surat')->name('template-surat.')->group(function () {
+                    Route::get('/', [\App\Http\Controllers\Admin\TemplateSuratController::class, 'index'])->name('index');
+                    Route::post('/', [\App\Http\Controllers\Admin\TemplateSuratController::class, 'store'])->name('store');
+                    Route::put('/{id}', [\App\Http\Controllers\Admin\TemplateSuratController::class, 'update'])->name('update');
+                    Route::delete('/{id}', [\App\Http\Controllers\Admin\TemplateSuratController::class, 'destroy'])->name('destroy');
                 });
 
                 Route::prefix('nomor-surat')->name('nomor-surat.')->group(function () {

@@ -9,8 +9,12 @@ use App\Models\Mahasiswa;
 use App\Services\ImportService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AkademikController extends Controller
 {
@@ -20,13 +24,14 @@ class AkademikController extends Controller
 
     public function index(Request $request): Response
     {
-        $query = Mahasiswa::with('akademikTerbaru')->orderBy('nama');
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(fn ($q) => $q->where('nama', 'like', "%{$search}%")->orWhere('nim', 'like', "%{$search}%"));
-        }
+        $query = Mahasiswa::with('akademikTerbaru')
+            ->select(['idMahasiswa', 'nim', 'nama', 'jurusan', 'status'])
+            ->orderBy('nama');
 
-        return Inertia::render('Admin/Akademik/Index', ['mahasiswa' => $query->paginate(15)->withQueryString(), 'filters' => $request->only('search')]);
+        return Inertia::render('Admin/Akademik/Index', [
+            'mahasiswa' => $query->get(),
+            'filters' => $request->only('search'),
+        ]);
     }
 
     public function show(int $id): Response
@@ -45,11 +50,16 @@ class AkademikController extends Controller
             return back()->with('error', 'Semester tersebut sudah ada untuk mahasiswa ini.');
         }
 
-        Akademik::create($data);
+        $data['ipk'] = $data['ipk'] ?? $data['ips'];
+        $data['statusVerifikasi'] = 'valid'; // Input admin langsung berstatus valid
+        $akademik = Akademik::create($data);
+        Akademik::recalculateForMahasiswa((int) $data['idMahasiswa']);
+
         $mahasiswa = Mahasiswa::find($data['idMahasiswa']);
         Aktivitas::create(['user_id' => $request->user()->idUser, 'aktivitas' => 'Menambahkan data akademik semester '.$data['semester'].' mahasiswa "'.($mahasiswa->nama ?? '-').'"']);
+        Cache::forget('statistik.detail');
 
-        return back()->with('success', 'Data akademik berhasil ditambahkan.');
+        return back()->with('success', 'Data akademik berhasil ditambahkan dan IPK kumulatif dihitung otomatis.');
     }
 
     public function update(StoreAkademikRequest $request, int $id): RedirectResponse
@@ -62,22 +72,58 @@ class AkademikController extends Controller
             return back()->with('error', 'Semester tersebut sudah ada untuk mahasiswa ini.');
         }
 
-        $akademik->update(['semester' => $data['semester'], 'ips' => $data['ips'], 'ipk' => $data['ipk']]);
+        $akademik->update(['semester' => $data['semester'], 'ips' => $data['ips']]);
+        Akademik::recalculateForMahasiswa((int) $akademik->idMahasiswa);
+
         $mahasiswa = Mahasiswa::find($akademik->idMahasiswa);
         Aktivitas::create(['user_id' => $request->user()->idUser, 'aktivitas' => 'Mengupdate data akademik semester '.$data['semester'].' mahasiswa "'.($mahasiswa->nama ?? '-').'"']);
+        Cache::forget('statistik.detail');
 
-        return back()->with('success', 'Data akademik berhasil diperbarui.');
+        return back()->with('success', 'Data akademik berhasil diperbarui dan IPK kumulatif disinkronisasi ulang.');
     }
 
     public function destroy(Request $request, int $id): RedirectResponse
     {
         $akademik = Akademik::findOrFail($id);
-        $mahasiswa = Mahasiswa::find($akademik->idMahasiswa);
+        $mahasiswaId = (int) $akademik->idMahasiswa;
+        $mahasiswa = Mahasiswa::find($mahasiswaId);
         $semester = $akademik->semester;
-        $akademik->delete();
-        Aktivitas::create(['user_id' => $request->user()->idUser, 'aktivitas' => 'Menghapus data akademik semester '.$semester.' mahasiswa "'.($mahasiswa->nama ?? '-').'"']);
 
-        return back()->with('success', 'Data akademik berhasil dihapus.');
+        if ($akademik->fileKhs && ! Str::startsWith($akademik->fileKhs, ['http://', 'https://'])) {
+            Storage::disk('public')->delete($akademik->fileKhs);
+        }
+
+        $akademik->delete();
+        Akademik::recalculateForMahasiswa($mahasiswaId);
+
+        Aktivitas::create(['user_id' => $request->user()->idUser, 'aktivitas' => 'Menghapus data akademik semester '.$semester.' mahasiswa "'.($mahasiswa->nama ?? '-').'"']);
+        Cache::forget('statistik.detail');
+
+        return back()->with('success', 'Data akademik berhasil dihapus dan IPK kumulatif disinkronisasi ulang.');
+    }
+
+    public function verifikasi(Request $request, int $id): RedirectResponse
+    {
+        $request->validate([
+            'status' => ['required', 'in:valid,ditolak'],
+            'catatan' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $akademik = Akademik::findOrFail($id);
+        $akademik->update([
+            'statusVerifikasi' => $request->status,
+            'catatanVerifikasi' => $request->catatan,
+        ]);
+
+        $statusLabel = $request->status === 'valid' ? 'disetujui' : 'ditolak';
+        $mahasiswa = Mahasiswa::find($akademik->idMahasiswa);
+
+        Aktivitas::create([
+            'user_id' => $request->user()->idUser,
+            'aktivitas' => "Admin memverifikasi bukti KHS semester {$akademik->semester} mahasiswa \"".($mahasiswa->nama ?? '-')."\" ({$statusLabel})",
+        ]);
+
+        return back()->with('success', "Bukti KHS semester {$akademik->semester} berhasil {$statusLabel}.");
     }
 
     public function preview(Request $request): Response
@@ -95,8 +141,28 @@ class AkademikController extends Controller
         abort_if(! $mapped, 422, 'Tidak ada data preview.');
         ['berhasil' => $berhasil] = $this->imports->importAkademik($mapped);
         session()->forget('preview_akademik');
+
+        // Sinkronisasi hitung ulang IPK kumulatif untuk seluruh mahasiswa yang datanya diimpor
+        foreach (collect($mapped)->pluck('idMahasiswa')->unique()->filter() as $mId) {
+            Akademik::recalculateForMahasiswa((int) $mId);
+        }
+
         Aktivitas::create(['user_id' => $request->user()->idUser, 'aktivitas' => 'Import '.$berhasil.' data akademik']);
 
         return redirect()->route('admin.akademik.index')->with('success', "{$berhasil} data berhasil diimport.");
+    }
+
+    public function template(): BinaryFileResponse
+    {
+        $filePath = public_path('template_akademik.xlsx');
+        abort_if(! file_exists($filePath), 404, 'File template tidak ditemukan.');
+
+        return response()->download(
+            $filePath,
+            'Template_Import_Akademik_LLD_UNPAM.xlsx',
+            [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ]
+        );
     }
 }

@@ -2,10 +2,24 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[Fillable([
+    'slug',
+    'menu_slug',
+    'kategori',
+    'nama_menu',
+    'judul',
+    'deskripsi',
+    'gambar',
+    'link_berita',
+    'urutan',
+    'status',
+    'tanggalUpdate',
+])]
 class Cms extends Model
 {
     use HasFactory;
@@ -13,20 +27,6 @@ class Cms extends Model
     protected $table = 'cms';
 
     protected $primaryKey = 'idCms';
-
-    protected $fillable = [
-        'slug',
-        'menu_slug',
-        'kategori',
-        'nama_menu',
-        'judul',
-        'deskripsi',
-        'gambar',
-        'link_berita',
-        'urutan',
-        'status',
-        'tanggalUpdate',
-    ];
 
     protected function casts(): array
     {

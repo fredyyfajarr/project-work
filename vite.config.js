@@ -12,7 +12,31 @@ export default defineConfig({
         tailwindcss(),
         react(),
     ],
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks: {
+                    vendor: ['react', 'react-dom', '@inertiajs/react', 'axios'],
+                },
+            },
+        },
+    },
     server: {
+        host: '127.0.0.1',
+        port: 5173,
+        hmr: {
+            host: '127.0.0.1',
+        },
+        warmup: {
+            clientFiles: [
+                './resources/js/app.jsx',
+                './resources/js/Layouts/AdminLayout.jsx',
+                './resources/js/Layouts/PublicLayout.jsx',
+                './resources/js/Layouts/AuthLayout.jsx',
+                './resources/js/Pages/Auth/Login.jsx',
+                './resources/js/Components/DataTable.jsx',
+            ],
+        },
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },

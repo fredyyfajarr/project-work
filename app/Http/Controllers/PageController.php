@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LegalitasDokumen;
 use App\Services\CmsContentService;
 use App\Services\StatistikService;
 use Illuminate\Http\RedirectResponse;
@@ -23,27 +24,71 @@ class PageController extends Controller
             'pageTitle' => 'Beranda — LLD UNPAM',
             'beritaHome' => $this->cms->items('berita-acara'),
             'homeStats' => $this->statistik->publicCards(),
+            'heroCms' => $this->cms->firstItem('beranda-hero'),
+            'kontakCms' => $this->cms->firstItem('kontak-lld'),
         ]);
     }
 
     public function sejarah(): Response
     {
-        return Inertia::render('Public/Tentang/Sejarah', ['pageTitle' => 'Sejarah LLD — LLD UNPAM']);
+        return Inertia::render('Public/Tentang/Sejarah', [
+            'pageTitle' => 'Sejarah LLD — LLD UNPAM',
+            'cms' => $this->cms->firstItem('tentang-sejarah'),
+        ]);
+    }
+
+    public function legalitas(): Response
+    {
+        $documents = LegalitasDokumen::where('status', 'aktif')
+            ->orderBy('urutan')
+            ->orderByDesc('id')
+            ->get();
+
+        return Inertia::render('Public/Tentang/Legalitas', [
+            'pageTitle' => 'Legalitas & Landasan Hukum — LLD UNPAM',
+            'documents' => $documents,
+            'cms' => $this->cms->firstItem('tentang-legalitas'),
+        ]);
     }
 
     public function sambutan(): Response
     {
-        return Inertia::render('Public/Tentang/Sambutan', ['pageTitle' => 'Sambutan Kepala LLD — LLD UNPAM']);
+        return Inertia::render('Public/Tentang/Sambutan', [
+            'pageTitle' => 'Sambutan Kepala LLD — LLD UNPAM',
+            'cms' => $this->cms->firstItem('tentang-sambutan'),
+        ]);
     }
 
     public function visiMisi(): Response
     {
-        return Inertia::render('Public/Tentang/VisiMisi', ['pageTitle' => 'Visi & Misi LLD — LLD UNPAM']);
+        $items = $this->cms->items('tentang-visi-misi');
+        if ($items->count() < 2) {
+            $this->cms->ensureDefaults();
+            $items = $this->cms->items('tentang-visi-misi');
+        }
+
+        $visiItem = $items->first(fn ($it) => str_contains(strtolower($it->judul ?? ''), 'visi') && ! str_contains(strtolower($it->judul ?? ''), 'misi'))
+            ?? $items->first(fn ($it) => ($it->urutan ?? 1) == 1)
+            ?? $items->first();
+
+        $misiItem = $items->first(fn ($it) => str_contains(strtolower($it->judul ?? ''), 'misi'))
+            ?? $items->first(fn ($it) => ($it->urutan ?? 1) == 2)
+            ?? ($items->count() > 1 ? $items->get(1) : null);
+
+        return Inertia::render('Public/Tentang/VisiMisi', [
+            'pageTitle' => 'Visi & Misi LLD — LLD UNPAM',
+            'visi' => $visiItem instanceof \App\Models\Cms ? $visiItem->toArray() : (array) $visiItem,
+            'misi' => $misiItem instanceof \App\Models\Cms ? $misiItem->toArray() : (array) $misiItem,
+            'cms' => $visiItem instanceof \App\Models\Cms ? $visiItem->toArray() : (array) $visiItem,
+        ]);
     }
 
     public function struktur(): Response
     {
-        return Inertia::render('Public/Tentang/Struktur', ['pageTitle' => 'Struktur Organisasi — LLD UNPAM']);
+        return Inertia::render('Public/Tentang/Struktur', [
+            'pageTitle' => 'Struktur Organisasi — LLD UNPAM',
+            'cms' => $this->cms->firstItem('tentang-struktur'),
+        ]);
     }
 
     public function berita(): Response
@@ -63,12 +108,19 @@ class PageController extends Controller
 
     public function pmb(): Response
     {
-        return Inertia::render('Public/Layanan/Pmb', ['pageTitle' => 'PMB Mahasiswa Disabilitas — LLD UNPAM']);
+        return Inertia::render('Public/Layanan/Pmb', [
+            'pageTitle' => 'PMB Mahasiswa Disabilitas — LLD UNPAM',
+            'cms' => $this->cms->firstItem('layanan-pmb'),
+        ]);
     }
 
     public function volunteer(): Response
     {
-        return Inertia::render('Public/Layanan/Volunteer', ['pageTitle' => 'Volunteer LLD — LLD UNPAM', 'volunteer' => $this->volunteerInfo()]);
+        return Inertia::render('Public/Layanan/Volunteer', [
+            'pageTitle' => 'Volunteer LLD — LLD UNPAM',
+            'volunteer' => $this->volunteerInfo(),
+            'cms' => $this->cms->firstItem('layanan-volunteer'),
+        ]);
     }
 
     public function kalender(): Response
@@ -78,7 +130,23 @@ class PageController extends Controller
 
     public function program(): Response
     {
-        return Inertia::render('Public/Program/Index', ['pageTitle' => 'Program Kerja — LLD UNPAM', 'programSections' => $this->cms->sectionsByCategory('program')]);
+        $prokerSlugs = [
+            'proker-pmb', 'proker-beasiswa', 'proker-orientasi', 'proker-kerjasama',
+            'proker-minat-bakat', 'proker-fasilitas', 'proker-lulusan-tracer', 'proker-volunteer',
+        ];
+
+        $prokerItems = [];
+        foreach ($prokerSlugs as $slug) {
+            $item = $this->cms->firstItem($slug);
+            if (! empty($item)) {
+                $prokerItems[$slug] = $item;
+            }
+        }
+
+        return Inertia::render('Public/Program/Index', [
+            'pageTitle' => 'Program Kerja — LLD UNPAM',
+            'prokerCms' => $prokerItems,
+        ]);
     }
 
     public function inklusi(): Response
@@ -108,7 +176,10 @@ class PageController extends Controller
 
     public function kontak(): Response
     {
-        return Inertia::render('Public/Kontak', ['pageTitle' => 'Kontak — LLD UNPAM']);
+        return Inertia::render('Public/Kontak', [
+            'pageTitle' => 'Kontak — LLD UNPAM',
+            'cms' => $this->cms->firstItem('kontak-lld'),
+        ]);
     }
 
     public function kirimKontak(Request $request): RedirectResponse

@@ -2,13 +2,17 @@ import { useForm, usePage } from '@inertiajs/react';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { route } from '../../lib/route';
 
-export default function Kontak() {
+export default function Kontak({ cms = {} }) {
     const { flash } = usePage().props;
     const form = useForm({ nama: '', email: '', pesan: '' });
     const submit = (e) => {
         e.preventDefault();
         form.post(route('kontak.kirim'));
     };
+
+    const judul = cms?.judul || 'KONTAK KAMI';
+    const deskripsi = cms?.deskripsi || 'Lembaga Layanan Disabilitas — Universitas Pamulang';
+    const linktree = cms?.link_berita || 'https://linktr.ee/lld_unpam';
 
     return (
         <PublicLayout>
@@ -20,13 +24,13 @@ export default function Kontak() {
                             Informasi &amp; Lokasi
                         </span>
                         <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2">
-                            KONTAK KAMI
+                            {judul}
                         </h1>
                         <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-semibold tracking-wider uppercase mb-5">
-                            Lembaga Layanan Disabilitas — Universitas Pamulang
+                            {deskripsi}
                         </p>
                         <a
-                            href="https://linktr.ee/lld_unpam"
+                            href={linktree}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2196f3] hover:bg-[#1976d2] text-white text-xs sm:text-sm font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"

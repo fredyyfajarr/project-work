@@ -16,11 +16,14 @@ function benefitText(b) {
     return String(b ?? '');
 }
 
-export default function Volunteer({ volunteer = {} }) {
+export default function Volunteer({ volunteer = {}, cms = {} }) {
     const v = volunteer || {};
     const syarat = toArray(v.syarat);
     const alur = toArray(v.alur);
     const benefit = toArray(v.benefit);
+
+    const judul = cms?.judul || 'Volunteer LLD UNPAM';
+    const deskripsi = cms?.deskripsi || 'Program volunteer Lembaga Layanan Disabilitas (LLD) Universitas Pamulang merupakan kegiatan relawan yang bertujuan untuk membantu, mendampingi, serta mendukung mahasiswa disabilitas dalam proses pembelajaran dan aktivitas kampus secara humanis dan setara.';
 
     return (
         <PublicLayout>
@@ -32,7 +35,7 @@ export default function Volunteer({ volunteer = {} }) {
                             Aksi Sosial &amp; Kepedulian
                         </span>
                         <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                            Volunteer LLD UNPAM
+                            {judul}
                         </h1>
                         <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-medium">
                             Bergabung Menjadi Relawan Pendamping Mahasiswa Disabilitas
@@ -41,9 +44,7 @@ export default function Volunteer({ volunteer = {} }) {
 
                     {/* Pengantar */}
                     <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-md text-slate-700 dark:text-slate-200 dark:border-white/10 dark:bg-slate-900/60 dark:backdrop-blur-md text-sm leading-relaxed">
-                        <p>
-                            Program volunteer Lembaga Layanan Disabilitas (LLD) Universitas Pamulang merupakan kegiatan relawan yang bertujuan untuk membantu, mendampingi, serta mendukung mahasiswa disabilitas dalam proses pembelajaran dan aktivitas kampus secara humanis dan setara.
-                        </p>
+                        <p>{deskripsi}</p>
                     </div>
 
                     {/* Syarat Volunteer */}
@@ -99,7 +100,7 @@ export default function Volunteer({ volunteer = {} }) {
                     {/* CTA Daftar Volunteer */}
                     <div className="text-center pt-4">
                         <a
-                            href="https://shorturl.at/5IaZw"
+                            href={cms?.link_berita || 'https://shorturl.at/5IaZw'}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 rounded-full bg-[#2196f3] hover:bg-[#1976d2] px-10 py-4 text-sm font-bold text-white shadow-lg hover:scale-105 active:scale-95 transition-all"

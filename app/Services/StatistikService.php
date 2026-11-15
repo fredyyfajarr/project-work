@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Akademik;
 use App\Models\Mahasiswa;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -20,6 +21,15 @@ class StatistikService
     }
 
     public function publicCards(): array
+    {
+        if (! app()->runningUnitTests()) {
+            return Cache::remember('statistik.public_cards', 60, fn () => $this->buildPublicCards());
+        }
+
+        return $this->buildPublicCards();
+    }
+
+    private function buildPublicCards(): array
     {
         $ringkasan = $this->ringkasanDasar();
 
@@ -45,13 +55,31 @@ class StatistikService
 
     public function detail(): array
     {
+        if (! app()->runningUnitTests()) {
+            return Cache::remember('statistik.detail', 60, fn () => $this->buildDetail());
+        }
+
+        return $this->buildDetail();
+    }
+
+    private function buildDetail(): array
+    {
         $ringkasan = $this->ringkasanDasar();
 
         return [
-            'cards' => $this->publicCards(),
+            'cards' => [
+                'mahasiswa_aktif' => ['label' => 'Mahasiswa Aktif', 'value' => $ringkasan['aktif']],
+                'lulusan' => ['label' => 'Lulusan', 'value' => $ringkasan['lulus']],
+                'program_kerja' => ['label' => 'Program Kerja', 'value' => count($this->cms->sectionsByCategory('program'))],
+                'jenis_disabilitas' => ['label' => 'Jenis Disabilitas', 'value' => $ringkasan['jenis_disabilitas']],
+            ],
             'ringkasan' => $ringkasan,
             'status' => $this->statistikStatus(),
-            'disabilitas' => $this->statistikDisabilitas(),
+            'disabilitas' => [
+                ['label' => 'Netra', 'total' => $ringkasan['netra']],
+                ['label' => 'Rungu', 'total' => $ringkasan['rungu']],
+                ['label' => 'Daksa', 'total' => $ringkasan['daksa']],
+            ],
             'jurusan' => $this->statistikJurusan(),
             'angkatan' => $this->statistikAngkatan(),
             'akademik' => $this->statistikAkademik(),
@@ -60,21 +88,34 @@ class StatistikService
 
     public function jurusanUntukDashboard()
     {
-        return collect($this->statistikJurusan())->pluck('total', 'label');
+        $detail = $this->detail();
+
+        return collect($detail['jurusan'] ?? [])->pluck('total', 'label');
     }
 
     private function ringkasanDasar(): array
     {
         return $this->safe(function () {
+            $row = Mahasiswa::selectRaw("
+                COUNT(*) as total,
+                COALESCE(SUM(CASE WHEN status = 'aktif' THEN 1 ELSE 0 END), 0) as aktif,
+                COALESCE(SUM(CASE WHEN status = 'lulus' THEN 1 ELSE 0 END), 0) as lulus,
+                COALESCE(SUM(CASE WHEN status = 'cuti' THEN 1 ELSE 0 END), 0) as cuti,
+                COALESCE(SUM(CASE WHEN status = 'nonaktif' THEN 1 ELSE 0 END), 0) as nonaktif,
+                COALESCE(SUM(CASE WHEN LOWER(COALESCE(disabilitas, '')) LIKE '%netra%' THEN 1 ELSE 0 END), 0) as netra,
+                COALESCE(SUM(CASE WHEN LOWER(COALESCE(disabilitas, '')) LIKE '%rungu%' OR LOWER(COALESCE(disabilitas, '')) LIKE '%tuli%' THEN 1 ELSE 0 END), 0) as rungu,
+                COALESCE(SUM(CASE WHEN LOWER(COALESCE(disabilitas, '')) LIKE '%daksa%' THEN 1 ELSE 0 END), 0) as daksa
+            ")->first();
+
             return [
-                'total' => Mahasiswa::count(),
-                'aktif' => Mahasiswa::where('status', 'aktif')->count(),
-                'lulus' => Mahasiswa::where('status', 'lulus')->count(),
-                'cuti' => Mahasiswa::where('status', 'cuti')->count(),
-                'nonaktif' => Mahasiswa::where('status', 'nonaktif')->count(),
-                'netra' => $this->countByJenis('Netra'),
-                'rungu' => $this->countByJenis('Rungu'),
-                'daksa' => $this->countByJenis('Daksa'),
+                'total' => (int) ($row->total ?? 0),
+                'aktif' => (int) ($row->aktif ?? 0),
+                'lulus' => (int) ($row->lulus ?? 0),
+                'cuti' => (int) ($row->cuti ?? 0),
+                'nonaktif' => (int) ($row->nonaktif ?? 0),
+                'netra' => (int) ($row->netra ?? 0),
+                'rungu' => (int) ($row->rungu ?? 0),
+                'daksa' => (int) ($row->daksa ?? 0),
                 'jenis_disabilitas' => count(DisabilitasService::JENIS),
             ];
         }, ['total' => 0, 'aktif' => 0, 'lulus' => 0, 'cuti' => 0, 'nonaktif' => 0, 'netra' => 0, 'rungu' => 0, 'daksa' => 0, 'jenis_disabilitas' => 3]);

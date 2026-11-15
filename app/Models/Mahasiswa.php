@@ -2,12 +2,58 @@
 
 namespace App\Models;
 
+use App\Models\Akademik;
+use App\Models\Aspirasi;
+use App\Models\Beasiswa;
+use App\Models\JadwalMahasiswa;
+use App\Models\Keluarga;
+use App\Models\Luaran;
+use App\Models\MilestoneAkademik;
+use App\Models\Nilai;
+use App\Models\PermohonanSurat;
+use App\Models\TracerStudy;
+use App\Models\Upload;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+#[Fillable([
+    'nim',
+    'nama',
+    'jurusan',
+    'angkatan',
+    'jalurMasuk',
+    'nik',
+    'jenisKelamin',
+    'tempatLahir',
+    'tanggalLahir',
+    'agama',
+    'noHp',
+    'email',
+    'alamat',
+    'jenisHambatan',
+    'levelHambatan',
+    'kemampuanMobilitas',
+    'kemampuanBahasa',
+    'jenisReguler',
+    'fileKtp',
+    'fileKk',
+    'fileSuratKerja',
+    'fileIdCard',
+    'fotoProfil',
+    'fotoProfilPending',
+    'fotoProfilStatus',
+    'fotoProfilCatatan',
+    'skorToefl',
+    'tanggalToefl',
+    'fileSertifikatToefl',
+    'disabilitas',
+    'status',
+])]
 class Mahasiswa extends Model
 {
     use HasFactory;
@@ -22,42 +68,12 @@ class Mahasiswa extends Model
 
     public $timestamps = false;
 
-    protected $fillable = [
-        'nim',
-        'nama',
-        'jurusan',
-        'angkatan',
-        'jalurMasuk',
-        'nik',
-        'jenisKelamin',
-        'tempatLahir',
-        'tanggalLahir',
-        'agama',
-        'noHp',
-        'email',
-        'alamat',
-        'jenisHambatan',
-        'levelHambatan',
-        'kemampuanMobilitas',
-        'kemampuanBahasa',
-        'jenisReguler',
-        'fileKtp',
-        'fileKk',
-        'fileSuratKerja',
-        'fileIdCard',
-        'fotoProfil',
-        'skorToefl',
-        'tanggalToefl',
-        'fileSertifikatToefl',
-        'disabilitas',
-        'status',
-    ];
-
     protected function casts(): array
     {
         return [
-            'tanggalLahir' => 'date',
-            'angkatan' => 'integer',
+            'tanggalLahir' => 'date:Y-m-d',
+            'tanggalToefl' => 'date:Y-m-d',
+            'angkatan' => 'string',
         ];
     }
 

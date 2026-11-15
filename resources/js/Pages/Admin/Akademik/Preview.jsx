@@ -33,25 +33,39 @@ export default function Preview({ mapped = [], valid = 0, invalid = 0 }) {
                             <tr className="bg-slate-50 text-left text-slate-500">
                                 <th className="px-4 py-3 font-semibold">Status</th>
                                 <th className="px-4 py-3 font-semibold">NIM</th>
-                                <th className="px-4 py-3 font-semibold">Semester</th>
+                                <th className="px-4 py-3 font-semibold">Nama Mahasiswa</th>
+                                <th className="px-4 py-3 font-semibold text-center">Semester</th>
                                 <th className="px-4 py-3 font-semibold">IPS</th>
                                 <th className="px-4 py-3 font-semibold">IPK</th>
-                                <th className="px-4 py-3 font-semibold">Error</th>
+                                <th className="px-4 py-3 font-semibold">Keterangan / Error</th>
                             </tr>
                         </thead>
                         <tbody>
                             {rows.map((item, i) => (
-                                <tr key={i} className={`border-t border-slate-100 ${item?.status === 'valid' ? 'bg-green-50/60' : 'bg-red-50/60'}`}>
-                                    <td className="px-4 py-3 font-semibold">{item?.status || '-'}</td>
-                                    <td className="px-4 py-3">{item?.data?.nim ?? '-'}</td>
-                                    <td className="px-4 py-3">{item?.data?.semester ?? '-'}</td>
-                                    <td className="px-4 py-3">{item?.data?.ips ?? '-'}</td>
-                                    <td className="px-4 py-3">{item?.data?.ipk ?? '-'}</td>
-                                    <td className="px-4 py-3">{item?.error || '-'}</td>
+                                <tr key={i} className={`border-t border-slate-100 ${item?.status === 'valid' ? 'bg-green-50/50' : 'bg-red-50/50'}`}>
+                                    <td className="px-4 py-3">
+                                        {item?.status === 'valid' ? (
+                                            <span className="inline-block rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">VALID</span>
+                                        ) : (
+                                            <span className="inline-block rounded-md bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">INVALID</span>
+                                        )}
+                                    </td>
+                                    <td className="px-4 py-3 font-mono text-xs">{item?.data?.nim ?? '-'}</td>
+                                    <td className="px-4 py-3 font-medium text-slate-800">{item?.nama || item?.data?.nama_mahasiswa || '-'}</td>
+                                    <td className="px-4 py-3 text-center font-semibold text-blue-700">Smt {item?.data?.semester ?? '-'}</td>
+                                    <td className="px-4 py-3 font-mono">{item?.data?.ips ?? '-'}</td>
+                                    <td className="px-4 py-3 font-mono font-bold text-slate-900">{item?.data?.ipk ?? '-'}</td>
+                                    <td className="px-4 py-3 text-xs">
+                                        {item?.error ? (
+                                            <span className="font-semibold text-rose-600">{item.error}</span>
+                                        ) : (
+                                            <span className="text-emerald-600">Siap diimpor</span>
+                                        )}
+                                    </td>
                                 </tr>
                             ))}
                             {rows.length === 0 && (
-                                <tr><td colSpan="6" className="px-4 py-6 text-center text-slate-400">Tidak ada baris preview.</td></tr>
+                                <tr><td colSpan="7" className="px-4 py-6 text-center text-slate-400">Tidak ada baris preview.</td></tr>
                             )}
                         </tbody>
                     </table>

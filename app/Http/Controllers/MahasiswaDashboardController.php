@@ -15,6 +15,7 @@ use App\Models\Luaran;
 use App\Models\Mahasiswa;
 use App\Models\MilestoneAkademik;
 use App\Models\PermohonanSurat;
+use App\Models\TemplateSurat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -53,8 +54,29 @@ class MahasiswaDashboardController extends Controller
     {
         $mahasiswa = $this->currentMahasiswa();
         $akademik = $mahasiswa->akademik()->orderBy('semester')->get();
+        $latestJadwal = $mahasiswa->jadwal()->latest()->first();
+        $luaranList = $mahasiswa->luaran()->latest()->get();
+        $aspirasiTerbaru = $mahasiswa->aspirasi()->latest()->first();
 
-        return Inertia::render('Mahasiswa/Dashboard', ['mahasiswa' => $mahasiswa, 'akademik' => $akademik, 'latest' => $akademik->sortByDesc('semester')->first(), 'luaranCount' => $mahasiswa->luaran()->count(), 'aspirasiCount' => $mahasiswa->aspirasi()->count(), 'jadwalCount' => $mahasiswa->jadwal()->count()]);
+        return Inertia::render('Mahasiswa/Dashboard', [
+            'mahasiswa' => $mahasiswa,
+            'akademik' => $akademik,
+            'latest' => $akademik->sortByDesc('semester')->first(),
+            'luaranCount' => $luaranList->count(),
+            'luaranPending' => $luaranList->where('status', 'pending')->count(),
+            'luaranValid' => $luaranList->where('status', 'diterima')->count(),
+            'luaranDitolak' => $luaranList->where('status', 'ditolak')->count(),
+            'aspirasiCount' => $mahasiswa->aspirasi()->count(),
+            'aspirasiTerbaru' => $aspirasiTerbaru,
+            'jadwalCount' => $mahasiswa->jadwal()->count(),
+            'latestJadwal' => $latestJadwal,
+            'informasiLayanan' => [
+                'semesterAktif' => 'Semester Ganjil 2025/2026',
+                'layananDisabilitas' => 'Lembaga Layanan Disabilitas (LLD) UNPAM',
+                'kontakHelpdesk' => 'Helpdesk LLD Gedung Viktor Lt. 1 & Serang',
+                'jadwalUploadStatus' => $latestJadwal ? 'Sudah Mengunggah' : 'Belum Mengunggah',
+            ],
+        ]);
     }
 
     public function profil(): Response
@@ -215,6 +237,39 @@ class MahasiswaDashboardController extends Controller
         return back()->with('success', 'Data TOEFL berhasil diperbarui.');
     }
 
+    public function uploadFoto(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'fotoProfil' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:3072'],
+        ], [
+            'fotoProfil.required' => 'Pilih file pas foto profil terlebih dahulu.',
+            'fotoProfil.image' => 'File harus berupa gambar.',
+            'fotoProfil.mimes' => 'Format pas foto harus JPG, JPEG, atau PNG.',
+            'fotoProfil.max' => 'Ukuran pas foto maksimal 3MB.',
+        ]);
+
+        $mahasiswa = $this->currentMahasiswa();
+
+        if ($mahasiswa->fotoProfilPending && ! Str::startsWith($mahasiswa->fotoProfilPending, ['http://', 'https://'])) {
+            Storage::disk('public')->delete($mahasiswa->fotoProfilPending);
+        }
+
+        $path = $request->file('fotoProfil')->store('profil/pending', 'public');
+
+        $mahasiswa->update([
+            'fotoProfilPending' => $path,
+            'fotoProfilStatus' => 'pending',
+            'fotoProfilCatatan' => null,
+        ]);
+
+        Aktivitas::create([
+            'user_id' => Auth::user()->idUser,
+            'aktivitas' => 'Mahasiswa mengajukan pas foto profil akademik baru untuk diverifikasi Administrator LLD',
+        ]);
+
+        return back()->with('success', 'Pas foto profil berhasil diajukan! Foto akan aktif setelah diverifikasi oleh Administrator LLD.');
+    }
+
     public function milestone(): Response
     {
         $mahasiswa = $this->currentMahasiswa();
@@ -291,6 +346,7 @@ class MahasiswaDashboardController extends Controller
         return Inertia::render('Mahasiswa/Surat', [
             'mahasiswa' => $mahasiswa,
             'suratList' => $suratList,
+            'templates' => TemplateSurat::where('status', 'aktif')->orderBy('urutan')->get(),
         ]);
     }
 
@@ -299,18 +355,34 @@ class MahasiswaDashboardController extends Controller
         $validated = $request->validate([
             'jenis_surat' => ['required', 'string', 'max:150'],
             'keperluan' => ['required', 'string', 'max:1000'],
-            'file_lampiran' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'file_lampiran' => ['nullable'],
+            'files_lampiran' => ['nullable', 'array', 'max:5'],
+            'files_lampiran.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ], [
             'jenis_surat.required' => 'Jenis surat wajib diisi.',
             'keperluan.required' => 'Keperluan permohonan surat wajib diisi.',
-            'file_lampiran.mimes' => 'Berkas lampiran harus berformat PDF, JPG, atau PNG.',
-            'file_lampiran.max' => 'Ukuran lampiran maksimal 5MB.',
+            'files_lampiran.*.mimes' => 'Setiap berkas lampiran harus berformat PDF, JPG, atau PNG.',
+            'files_lampiran.*.max' => 'Ukuran setiap berkas lampiran maksimal 5MB.',
         ]);
 
         $mahasiswa = $this->currentMahasiswa();
+        $lampiranPaths = [];
+
+        if ($request->hasFile('files_lampiran')) {
+            foreach ($request->file('files_lampiran') as $file) {
+                if ($file && $file->isValid()) {
+                    $lampiranPaths[] = $file->store('surat/lampiran', 'public');
+                }
+            }
+        } elseif ($request->hasFile('file_lampiran')) {
+            $lampiranPaths[] = $request->file('file_lampiran')->store('surat/lampiran', 'public');
+        }
+
         $fileLampiran = null;
-        if ($request->hasFile('file_lampiran')) {
-            $fileLampiran = $request->file('file_lampiran')->store('surat/lampiran', 'public');
+        if (count($lampiranPaths) === 1) {
+            $fileLampiran = $lampiranPaths[0];
+        } elseif (count($lampiranPaths) > 1) {
+            $fileLampiran = json_encode($lampiranPaths);
         }
 
         PermohonanSurat::create([
@@ -334,8 +406,12 @@ class MahasiswaDashboardController extends Controller
         $mahasiswa = $this->currentMahasiswa();
         $s = PermohonanSurat::where('idMahasiswa', $mahasiswa->idMahasiswa)->findOrFail($id);
 
-        if ($s->file_lampiran && ! Str::startsWith($s->file_lampiran, ['http://', 'https://'])) {
-            Storage::disk('public')->delete($s->file_lampiran);
+        if ($s->file_lampiran) {
+            foreach ($s->lampiran_list as $fPath) {
+                if (! Str::startsWith($fPath, ['http://', 'https://'])) {
+                    Storage::disk('public')->delete($fPath);
+                }
+            }
         }
 
         $s->delete();
@@ -355,16 +431,26 @@ class MahasiswaDashboardController extends Controller
         $mahasiswa = $this->currentMahasiswa();
         $data = $request->validated();
         if (Akademik::where('idMahasiswa', $mahasiswa->idMahasiswa)->where('semester', $data['semester'])->exists()) {
-            return back()->with('error', 'Data semester tersebut sudah ada. Silakan edit data yang sudah tersedia.');
+            return back()->with('error', 'Data semester '.$data['semester'].' sudah terdaftar. Silakan gunakan tombol edit (ikon pensil) pada tabel riwayat.');
         }
-        Akademik::create($data + ['idMahasiswa' => $mahasiswa->idMahasiswa]);
+
+        $data['ipk'] = $data['ipk'] ?? $data['ips'];
+        $data['idMahasiswa'] = $mahasiswa->idMahasiswa;
+        $data['statusVerifikasi'] = 'pending';
+
+        if ($request->hasFile('fileKhs')) {
+            $data['fileKhs'] = $request->file('fileKhs')->store('khs', 'public');
+        }
+
+        Akademik::create($data);
+        Akademik::recalculateForMahasiswa((int) $mahasiswa->idMahasiswa);
 
         Aktivitas::create([
             'user_id' => Auth::user()->idUser,
-            'aktivitas' => 'Mahasiswa menginput data KHS Semester '.$data['semester'].' (IPS: '.($data['ips'] ?? '-').', IPK: '.($data['ipk'] ?? '-').')',
+            'aktivitas' => 'Mahasiswa menginput data KHS Semester '.$data['semester'].' (IPS: '.($data['ips'] ?? '-').')',
         ]);
 
-        return back()->with('success', 'Data akademik berhasil ditambahkan.');
+        return back()->with('success', 'Data akademik berhasil disimpan dan diajukan untuk verifikasi KHS.');
     }
 
     public function updateAkademik(StoreAkademikRequest $request, int $id): RedirectResponse
@@ -376,28 +462,50 @@ class MahasiswaDashboardController extends Controller
         if ($duplikat) {
             return back()->with('error', 'Semester tersebut sudah digunakan.');
         }
-        $akademik->update($data);
+
+        $updateData = [
+            'semester' => $data['semester'],
+            'ips' => $data['ips'],
+            'statusVerifikasi' => 'pending',
+        ];
+
+        if ($request->hasFile('fileKhs')) {
+            if ($akademik->fileKhs && ! Str::startsWith($akademik->fileKhs, ['http://', 'https://'])) {
+                Storage::disk('public')->delete($akademik->fileKhs);
+            }
+            $updateData['fileKhs'] = $request->file('fileKhs')->store('khs', 'public');
+        }
+
+        $akademik->update($updateData);
+        Akademik::recalculateForMahasiswa((int) $mahasiswa->idMahasiswa);
 
         Aktivitas::create([
             'user_id' => Auth::user()->idUser,
             'aktivitas' => 'Mahasiswa memperbarui data KHS Semester '.$data['semester'],
         ]);
 
-        return back()->with('success', 'Data akademik berhasil diperbarui.');
+        return back()->with('success', 'Data akademik berhasil diperbarui dan diajukan ulang untuk verifikasi KHS.');
     }
 
     public function deleteAkademik(int $id): RedirectResponse
     {
-        $akademik = Akademik::where('idMahasiswa', $this->currentMahasiswa()->idMahasiswa)->findOrFail($id);
+        $mahasiswa = $this->currentMahasiswa();
+        $akademik = Akademik::where('idMahasiswa', $mahasiswa->idMahasiswa)->findOrFail($id);
         $sem = $akademik->semester;
+
+        if ($akademik->fileKhs && ! Str::startsWith($akademik->fileKhs, ['http://', 'https://'])) {
+            Storage::disk('public')->delete($akademik->fileKhs);
+        }
+
         $akademik->delete();
+        Akademik::recalculateForMahasiswa((int) $mahasiswa->idMahasiswa);
 
         Aktivitas::create([
             'user_id' => Auth::user()->idUser,
             'aktivitas' => 'Mahasiswa menghapus data KHS Semester '.$sem,
         ]);
 
-        return back()->with('success', 'Data akademik berhasil dihapus.');
+        return back()->with('success', 'Data akademik berhasil dihapus dan IPK kumulatif disinkronisasi ulang.');
     }
 
     public function luaran(): Response
@@ -422,6 +530,53 @@ class MahasiswaDashboardController extends Controller
         ]);
 
         return back()->with('success', 'Luaran berhasil dikirim dan menunggu validasi admin.');
+    }
+
+    public function updateLuaran(Request $request, int $id): RedirectResponse
+    {
+        $mahasiswa = $this->currentMahasiswa();
+        $luaran = Luaran::where('idMahasiswa', $mahasiswa->idMahasiswa)->findOrFail($id);
+
+        if ($luaran->status === 'diterima') {
+            return back()->with('error', 'Luaran yang sudah disetujui tidak dapat diubah.');
+        }
+
+        $validated = $request->validate([
+            'judul' => ['required', 'string', 'max:255'],
+            'jenisLuaran' => ['required', 'string', 'max:100'],
+            'tingkat' => ['nullable', 'string', 'max:100'],
+            'tahun' => ['nullable', 'numeric'],
+            'deskripsi' => ['nullable', 'string'],
+            'fileBukti' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+
+        if ($request->hasFile('fileBukti')) {
+            if ($luaran->fileBukti) {
+                Storage::disk('public')->delete($luaran->fileBukti);
+            }
+            $validated['fileBukti'] = $request->file('fileBukti')->store('luaran', 'public');
+        }
+
+        $luaran->update($validated + ['status' => 'pending']);
+
+        return back()->with('success', 'Data luaran berhasil diperbarui dan status kembali pending.');
+    }
+
+    public function deleteLuaran(int $id): RedirectResponse
+    {
+        $mahasiswa = $this->currentMahasiswa();
+        $luaran = Luaran::where('idMahasiswa', $mahasiswa->idMahasiswa)->findOrFail($id);
+
+        if ($luaran->status === 'diterima') {
+            return back()->with('error', 'Luaran yang telah disetujui tidak dapat dihapus.');
+        }
+
+        if ($luaran->fileBukti) {
+            Storage::disk('public')->delete($luaran->fileBukti);
+        }
+        $luaran->delete();
+
+        return back()->with('success', 'Luaran berhasil dihapus.');
     }
 
     public function jadwal(): Response

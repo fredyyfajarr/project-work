@@ -20,7 +20,7 @@ class LuaranController extends Controller
 
     public function index(Request $request): Response
     {
-        $query = Luaran::with('mahasiswa')->latest();
+        $query = Luaran::with('mahasiswa:idMahasiswa,nim,nama,jurusan')->latest();
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(fn ($q) => $q->where('judul', 'like', "%{$search}%")->orWhere('jenisLuaran', 'like', "%{$search}%")
@@ -29,14 +29,29 @@ class LuaranController extends Controller
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
         }
+        if ($request->filled('kategori')) {
+            $query->where('jenisLuaran', $request->input('kategori'));
+        }
+        if ($request->filled('tahun')) {
+            $query->where('tahun', $request->input('tahun'));
+        }
+
+        $rows = $query->get();
+        $statsRow = Luaran::selectRaw("
+            COALESCE(SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END), 0) as pending_cnt,
+            COALESCE(SUM(CASE WHEN status = 'diterima' THEN 1 ELSE 0 END), 0) as diterima_cnt,
+            COALESCE(SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END), 0) as ditolak_cnt
+        ")->first();
 
         return Inertia::render('Admin/Luaran/Index', [
-            'luaran' => $query->paginate(15)->withQueryString(),
+            'luaran' => $rows,
             'mahasiswa' => Mahasiswa::orderBy('nama')->get(['idMahasiswa', 'nim', 'nama']),
-            'totalPending' => Luaran::where('status', 'pending')->count(),
-            'totalDiterima' => Luaran::where('status', 'diterima')->count(),
-            'totalDitolak' => Luaran::where('status', 'ditolak')->count(),
-            'filters' => $request->only('search', 'status'),
+            'totalPending' => (int) ($statsRow->pending_cnt ?? 0),
+            'totalDiterima' => (int) ($statsRow->diterima_cnt ?? 0),
+            'totalDitolak' => (int) ($statsRow->ditolak_cnt ?? 0),
+            'kategoriList' => ['Prestasi Akademik', 'Prestasi Non-Akademik', 'Publikasi Ilmiah', 'Media Massa', 'Karya Kreatif', 'HAKI / Paten', 'Kompetisi & Lomba', 'Kewirausahaan / Bisnis', 'Lainnya'],
+            'tahunList' => Luaran::select('tahun')->whereNotNull('tahun')->distinct()->orderByDesc('tahun')->pluck('tahun'),
+            'filters' => $request->only('search', 'status', 'kategori', 'tahun'),
         ]);
     }
 

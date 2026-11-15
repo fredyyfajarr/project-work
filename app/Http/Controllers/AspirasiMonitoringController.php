@@ -23,8 +23,44 @@ class AspirasiMonitoringController extends Controller
         if ($request->filled('kategori')) {
             $query->where('kategori', $request->input('kategori'));
         }
+        if ($request->filled('status')) {
+            $status = $request->input('status');
+            if ($status === 'Baru' || $status === 'Diajukan') {
+                $query->whereIn('status', ['Diajukan', 'Dikirim']);
+            } else {
+                $query->where('status', $status);
+            }
+        }
+        if ($request->filled('tanggal')) {
+            $query->whereDate('created_at', $request->input('tanggal'));
+        }
 
-        return Inertia::render('Admin/MonitoringAspirasi/Index', ['aspirasi' => $query->paginate(15)->withQueryString(), 'filters' => $request->only('search', 'kategori')]);
+        $totalAspirasi = Aspirasi::count();
+        $selesaiAspirasi = Aspirasi::where('status', 'Selesai')->count();
+        $ratePenyelesaian = $totalAspirasi > 0 ? round(($selesaiAspirasi / $totalAspirasi) * 100) : 0;
+
+        $stats = [
+            'total' => $totalAspirasi,
+            'baru' => Aspirasi::whereIn('status', ['Diajukan', 'Dikirim'])->count(),
+            'diproses' => Aspirasi::where('status', 'Diproses')->count(),
+            'selesai' => $selesaiAspirasi,
+            'ratePenyelesaian' => $ratePenyelesaian,
+        ];
+
+        // Statistik Jumlah Aspirasi Berdasarkan Kategori (KAK 8.2.2.b)
+        $kategoriStats = Aspirasi::selectRaw('kategori, count(*) as count')
+            ->whereNotNull('kategori')
+            ->groupBy('kategori')
+            ->orderByDesc('count')
+            ->pluck('count', 'kategori');
+
+        return Inertia::render('Admin/MonitoringAspirasi/Index', [
+            'aspirasi' => $query->get(),
+            'stats' => $stats,
+            'kategoriStats' => $kategoriStats,
+            'kategoriList' => Aspirasi::select('kategori')->whereNotNull('kategori')->distinct()->pluck('kategori'),
+            'filters' => $request->only('search', 'kategori', 'status', 'tanggal'),
+        ]);
     }
 
     public function updateStatus(Request $request, int $id): RedirectResponse

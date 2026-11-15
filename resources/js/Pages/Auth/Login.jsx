@@ -8,7 +8,7 @@ export default function Login({ flash }) {
     const [show, setShow] = useState(false);
     const submit = (e) => { e.preventDefault(); form.post(route('login')); };
     return (
-        <AuthLayout title="Login Sistem" subtitle="Admin & Mahasiswa LLD UNPAM" flash={flash}>
+        <AuthLayout title="Login Sistem" subtitle="Portal Layanan Disabilitas Universitas Pamulang" flash={flash}>
             <form onSubmit={submit} className="space-y-4">
                 <div>
                     <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
@@ -72,17 +72,6 @@ export default function Login({ flash }) {
                     <span>{form.processing ? 'Memproses...' : 'Masuk ke Sistem'}</span>
                 </button>
             </form>
-
-            <div className="mt-6 rounded-2xl border border-blue-100 bg-blue-50/80 p-4 text-xs text-slate-600 shadow-sm dark:border-white/10 dark:bg-slate-950/50 dark:text-slate-300">
-                <div className="flex items-start gap-2.5">
-                    <i className="bi bi-info-circle-fill text-[#2196f3] dark:text-sky-400 text-sm mt-0.5 shrink-0" />
-                    <div className="leading-relaxed">
-                        <strong className="font-semibold text-slate-900 dark:text-white">Petunjuk Login Mahasiswa:</strong><br />
-                        Username berupa <strong>NIM</strong>. Password default: <span className="font-mono font-semibold text-[#1976d2] bg-blue-100/70 px-1.5 py-0.5 rounded dark:bg-sky-950/80 dark:text-sky-300">lld#6digitakhirNIM</span>.<br />
-                        <span className="text-slate-500 dark:text-slate-400">Contoh: NIM 231011407273 → password <strong>lld#407273</strong>.</span>
-                    </div>
-                </div>
-            </div>
         </AuthLayout>
     );
 }

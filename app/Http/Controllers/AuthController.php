@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -147,6 +148,7 @@ class AuthController extends Controller
             'email' => $inputEmail,
             'status' => 'pending',
         ]);
+        Cache::forget('admin.pending_reset_count');
 
         Aktivitas::create([
             'user_id' => $user->idUser,

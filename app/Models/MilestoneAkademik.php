@@ -2,23 +2,24 @@
 
 namespace App\Models;
 
+use App\Models\Mahasiswa;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[Fillable([
+    'idMahasiswa',
+    'jenis',
+    'tanggal_daftar',
+    'tanggal_pelaksanaan',
+    'status',
+    'berkas_bukti',
+    'catatan',
+    'catatan_admin',
+])]
 class MilestoneAkademik extends Model
 {
     protected $table = 'milestone_akademik';
-
-    protected $fillable = [
-        'idMahasiswa',
-        'jenis',
-        'tanggal_daftar',
-        'tanggal_pelaksanaan',
-        'status',
-        'berkas_bukti',
-        'catatan',
-        'catatan_admin',
-    ];
 
     protected function casts(): array
     {

@@ -41,6 +41,8 @@ Thumbs.db
 *.tmp
 
 # Berkas Dokumen Privat Tim (Jangan di-push ke GitHub publik)
+/data-baru-lld/
+/scratch/
 *.docx
 *.pdf
 *.xlsx

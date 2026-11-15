@@ -2,10 +2,23 @@
 
 namespace App\Models;
 
+use App\Models\Mahasiswa;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[Fillable([
+    'idMahasiswa',
+    'semester',
+    'judul_jadwal',
+    'file_jadwal',
+    'nama_file',
+    'tipe_file',
+    'ukuran_file',
+    'keterangan',
+    'status',
+])]
 class JadwalMahasiswa extends Model
 {
     use HasFactory;
@@ -13,18 +26,6 @@ class JadwalMahasiswa extends Model
     protected $table = 'jadwal_mahasiswa';
 
     protected $primaryKey = 'idJadwal';
-
-    protected $fillable = [
-        'idMahasiswa',
-        'semester',
-        'judul_jadwal',
-        'file_jadwal',
-        'nama_file',
-        'tipe_file',
-        'ukuran_file',
-        'keterangan',
-        'status',
-    ];
 
     protected function casts(): array
     {

@@ -84,7 +84,8 @@ export default function Aspirasi({ mahasiswa = {}, aspirasi = [] }) {
                     <h3 className="text-base font-bold text-slate-800 mb-4">Riwayat Aspirasi Alumni</h3>
                     <DataTable
                         data={rows}
-                        searchable={false}
+                        searchable={rows.length > 3}
+                        placeholder="Cari aspirasi..."
                         columns={[
                             {
                                 label: 'Aspirasi',
@@ -102,7 +103,10 @@ export default function Aspirasi({ mahasiswa = {}, aspirasi = [] }) {
                                             </div>
                                         )}
                                         <div className="mt-1 text-[11px] text-slate-400">
-                                            {it.created_at ? new Date(it.created_at).toLocaleDateString('id-ID') : '-'}
+                                            {it.created_at ? (
+                                                new Date(it.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ' • ' +
+                                                new Date(it.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
+                                            ) : '-'}
                                         </div>
                                     </div>
                                 ),

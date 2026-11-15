@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -51,4 +50,61 @@ html.dark body {
         width: 0%;
     }
 }
+
+/* Sembunyikan top loading progress bar jika request adalah live search (showProgress: false) */
+html.hide-nprogress #nprogress,
+html.hide-nprogress [popover="manual"] {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+
+/* Standardisasi Cetak Kertas A4 Resmi */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 15mm 20mm;
+    }
+    html,
+    body {
+        background: #ffffff !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+    body * {
+        visibility: hidden;
+    }
+    .fixed,
+    .overflow-hidden,
+    .overflow-y-auto {
+        position: static !important;
+        overflow: visible !important;
+        max-height: none !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+    }
+    #print-area,
+    #print-area * {
+        visibility: visible;
+    }
+    #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        aspect-ratio: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+    }
+}
+
 

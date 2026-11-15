@@ -98,7 +98,7 @@ class ImportService
     /** @return array{mapped: array, valid: int, invalid: int} */
     public function previewAkademik(UploadedFile $file): array
     {
-        $rows = Excel::toArray(new \stdClass, $file)[0] ?? [];
+        $rows = IOFactory::load($file->getRealPath())->getActiveSheet()->toArray();
         abort_if(count($rows) < 2, 422, 'File kosong / tidak valid.');
 
         $header = array_map(fn ($h) => strtolower(trim((string) $h)), $rows[0]);
@@ -108,19 +108,48 @@ class ImportService
 
         foreach (array_slice($rows, 1) as $row) {
             $data = array_combine($header, array_pad($row, count($header), null));
+
+            // Lewati baris kosong di Excel
+            if (empty(trim((string) ($data['nim'] ?? ''))) && empty(trim((string) ($data['semester'] ?? '')))) {
+                continue;
+            }
+
             $errors = [];
-            $mahasiswa = isset($data['nim']) ? Mahasiswa::where('nim', $data['nim'])->first() : null;
+            $nim = trim((string) ($data['nim'] ?? ''));
+            $semester = trim((string) ($data['semester'] ?? ''));
+            $ipsRaw = str_replace(',', '.', trim((string) ($data['ips'] ?? '')));
+            $ipkRaw = str_replace(',', '.', trim((string) ($data['ipk'] ?? '')));
+
+            $data['nim'] = $nim;
+            $data['semester'] = $semester;
+            $data['ips'] = $ipsRaw;
+            $data['ipk'] = $ipkRaw;
+
+            $mahasiswa = $nim ? Mahasiswa::where('nim', $nim)->first() : null;
             if (! $mahasiswa) {
-                $errors[] = 'NIM tidak ditemukan';
-            } elseif (Akademik::where('idMahasiswa', $mahasiswa->idMahasiswa)->where('semester', $data['semester'] ?? null)->exists()) {
-                $errors[] = 'Semester sudah ada';
+                $errors[] = 'NIM tidak ditemukan di sistem LLD';
+            } else {
+                $data['nama_mahasiswa'] = $mahasiswa->nama;
+                if (Akademik::where('idMahasiswa', $mahasiswa->idMahasiswa)->where('semester', $semester)->exists()) {
+                    $errors[] = 'Nilai semester '.$semester.' sudah ada';
+                }
             }
-            if (! is_numeric($data['ips'] ?? null) || ! is_numeric($data['ipk'] ?? null)) {
-                $errors[] = 'IPS/IPK harus angka';
+
+            if (! is_numeric($ipsRaw) || (float) $ipsRaw < 0 || (float) $ipsRaw > 4) {
+                $errors[] = 'IPS harus angka antara 0.00 - 4.00';
             }
+            if (! is_numeric($ipkRaw) || (float) $ipkRaw < 0 || (float) $ipkRaw > 4) {
+                $errors[] = 'IPK harus angka antara 0.00 - 4.00';
+            }
+
             $status = empty($errors) ? 'valid' : 'invalid';
             $status === 'valid' ? $valid++ : $invalid++;
-            $mapped[] = ['status' => $status, 'error' => implode(', ', $errors), 'data' => $data];
+            $mapped[] = [
+                'status' => $status,
+                'error' => implode(', ', $errors),
+                'data' => $data,
+                'nama' => $mahasiswa->nama ?? ($data['nama_mahasiswa'] ?? '-'),
+            ];
         }
 
         return compact('mapped', 'valid', 'invalid');

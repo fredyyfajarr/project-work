@@ -76,6 +76,8 @@ const ROUTE_PATTERNS = {
     'admin.akademik.update': '/admin/akademik/:id',
     'akademik.destroy': '/admin/akademik/:id',
     'admin.akademik.destroy': '/admin/akademik/:id',
+    'akademik.verifikasi': '/admin/akademik/:id/verifikasi',
+    'admin.akademik.verifikasi': '/admin/akademik/:id/verifikasi',
 
     // Admin Beasiswa & Alumni
     'beasiswa.index': '/admin/beasiswa',
@@ -135,6 +137,17 @@ const ROUTE_PATTERNS = {
     'admin.cms.update': '/admin/cms/:id',
     'cms.destroy': '/admin/cms/:id',
     'admin.cms.destroy': '/admin/cms/:id',
+
+    // Admin Legalitas Dokumen SK
+    'admin.legalitas-dokumen.store': '/admin/legalitas-dokumen',
+    'admin.legalitas-dokumen.update': '/admin/legalitas-dokumen/:id',
+    'admin.legalitas-dokumen.destroy': '/admin/legalitas-dokumen/:id',
+
+    // Admin Template Surat
+    'admin.template-surat.index': '/admin/template-surat',
+    'admin.template-surat.store': '/admin/template-surat',
+    'admin.template-surat.update': '/admin/template-surat/:id',
+    'admin.template-surat.destroy': '/admin/template-surat/:id',
 
     // Admin Nomor Surat
     'nomor-surat.index': '/admin/nomor-surat',

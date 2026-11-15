@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import PageHeader from '../../../Components/PageHeader';
 import DataTable from '../../../Components/DataTable';
 import Badge from '../../../Components/Badge';
+import Modal from '../../../Components/Modal';
+import { confirmAction } from '../../../lib/confirm';
 import { route } from '../../../lib/route';
 
 function formatDate(dateStr) {
@@ -40,6 +42,9 @@ function formatWa(phone) {
 }
 
 export default function Detail({ m = null, mahasiswa = null }) {
+    const { auth } = usePage().props;
+    const isAdmin = auth?.user?.role === 'admin';
+
     const mhs = m || mahasiswa || {};
     const kel = mhs.keluarga || {};
     const riwayat = Array.isArray(mhs.akademik) ? mhs.akademik : [];
@@ -54,6 +59,41 @@ export default function Detail({ m = null, mahasiswa = null }) {
     const tracer = mhs.tracerTerbaru || null;
 
     const [activeTab, setActiveTab] = useState('profil');
+    const [verifikasiLoading, setVerifikasiLoading] = useState(false);
+    const [showTolakModal, setShowTolakModal] = useState(false);
+    const [alasanTolak, setAlasanTolak] = useState('Foto tidak memenuhi kriteria pas foto resmi almamater UNPAM (harus mengenakan jas almamater/kemeja rapi dengan latar belakang polos).');
+
+    const handleSetujuiFoto = () => {
+        confirmAction({
+            title: 'Setujui Pas Foto Resmi',
+            message: `Apakah Anda yakin ingin menyetujui pas foto "${mhs.nama}" sebagai foto profil resmi almamater mahasiswa?`,
+            confirmText: 'Ya, Setujui',
+            type: 'success',
+            onConfirm: () => {
+                setVerifikasiLoading(true);
+                router.post(`/admin/mahasiswa/${mhs.idMahasiswa}/verifikasi-foto`, {
+                    aksi: 'setujui',
+                }, {
+                    onFinish: () => setVerifikasiLoading(false),
+                });
+            },
+        });
+    };
+
+    const handleTolakFotoSubmit = (e) => {
+        e.preventDefault();
+        if (!alasanTolak.trim()) return;
+        setVerifikasiLoading(true);
+        router.post(`/admin/mahasiswa/${mhs.idMahasiswa}/verifikasi-foto`, {
+            aksi: 'tolak',
+            catatan: alasanTolak.trim(),
+        }, {
+            onFinish: () => {
+                setVerifikasiLoading(false);
+                setShowTolakModal(false);
+            },
+        });
+    };
 
     // Analisis status kelengkapan berkas identitas
     const hasKtp = Boolean(mhs.fileKtp);
@@ -86,8 +126,8 @@ export default function Detail({ m = null, mahasiswa = null }) {
     return (
         <AdminLayout title={`Rekam Jejak - ${mhs.nama || 'Mahasiswa'}`}>
             <PageHeader
-                title={mhs.nama || 'Rekam Jejak Mahasiswa'}
-                subtitle={`NIM: ${mhs.nim || '-'} • Program Studi: ${mhs.jurusan || '-'} • Angkatan ${mhs.angkatan || '-'}`}
+                title="Rekam Jejak Mahasiswa"
+                subtitle="Profil komprehensif, riwayat studi, berkas, jadwal, dan linimasa aktivitas mahasiswa disabilitas."
                 actions={[
                     ...(waNumber
                         ? [
@@ -107,12 +147,16 @@ export default function Detail({ m = null, mahasiswa = null }) {
                         variant: 'secondary',
                         external: true,
                     },
-                    {
-                        label: 'Edit Data',
-                        href: route('mahasiswa.edit', mhs.idMahasiswa),
-                        icon: 'bi-pencil',
-                        variant: 'primary',
-                    },
+                    ...(isAdmin
+                        ? [
+                              {
+                                  label: 'Edit Data',
+                                  href: route('mahasiswa.edit', mhs.idMahasiswa),
+                                  icon: 'bi-pencil',
+                                  variant: 'primary',
+                              },
+                          ]
+                        : []),
                     {
                         label: 'Kembali',
                         href: route('mahasiswa.index'),
@@ -123,13 +167,79 @@ export default function Detail({ m = null, mahasiswa = null }) {
             />
 
             <div className="space-y-6">
+                {/* Banner Verifikasi Pas Foto Resmi (Jika ada pengajuan pending) */}
+                {mhs.fotoProfilStatus === 'pending' && mhs.fotoProfilPending && (
+                    <div className="rounded-3xl border-2 border-amber-300 bg-amber-50/90 p-5 shadow-sm">
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                            <div className="flex items-start gap-4">
+                                <div className="rounded-2xl bg-amber-500 p-3 text-white shadow-xs shrink-0">
+                                    <i className="bi bi-camera-fill text-2xl" />
+                                </div>
+                                <div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <h4 className="font-bold text-amber-950 text-base">Permohonan Verifikasi Pas Foto Akademik</h4>
+                                        <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 animate-pulse">Menunggu ACC Admin</span>
+                                    </div>
+                                    <p className="text-xs text-amber-800 mt-1 max-w-2xl leading-relaxed">
+                                        Mahasiswa ini telah mengajukan pas foto profil resmi. Harap verifikasi apakah foto telah memenuhi standar akademik (jas almamater/kemeja rapi, background polos, wajah tampak jelas).
+                                    </p>
+                                    <div className="mt-3.5 flex items-center gap-5">
+                                        <div>
+                                            <span className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Foto Aktif</span>
+                                            {mhs.fotoProfil ? (
+                                                <img src={`/storage/${mhs.fotoProfil}`} alt="Foto Aktif" className="h-16 w-16 rounded-xl object-cover border border-slate-200 shadow-xs" />
+                                            ) : (
+                                                <div className="h-16 w-16 rounded-xl bg-slate-200 flex items-center justify-center text-slate-400 text-xs italic">Belum Ada</div>
+                                            )}
+                                        </div>
+                                        <div className="text-amber-500 font-bold text-xl"><i className="bi bi-arrow-right" /></div>
+                                        <div>
+                                            <span className="text-[10px] font-bold text-amber-900 uppercase block mb-1">Pas Foto Diajukan</span>
+                                            <a href={`/storage/${mhs.fotoProfilPending}`} target="_blank" rel="noopener noreferrer" title="Klik untuk membuka ukuran penuh" className="block group">
+                                                <img src={`/storage/${mhs.fotoProfilPending}`} alt="Pas Foto Baru" className="h-16 w-16 rounded-xl object-cover border-2 border-amber-400 shadow-sm group-hover:scale-105 transition" />
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-row lg:flex-col gap-2 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-amber-200">
+                                <button
+                                    type="button"
+                                    onClick={handleSetujuiFoto}
+                                    disabled={verifikasiLoading}
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition cursor-pointer disabled:opacity-50"
+                                >
+                                    <i className="bi bi-check-circle-fill" /> Setujui Pas Foto
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowTolakModal(true)}
+                                    disabled={verifikasiLoading}
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-300 bg-white px-4 py-2.5 text-xs font-bold text-rose-600 shadow-xs hover:bg-rose-50 transition cursor-pointer disabled:opacity-50"
+                                >
+                                    <i className="bi bi-x-circle-fill" /> Tolak Foto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
                 {/* 1. Header Ringkasan Profil & Lifespan Mahasiswa */}
                 <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                         <div className="flex items-start sm:items-center gap-4">
-                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-2xl font-bold text-white shadow-md">
-                                {String(mhs.nama || '?').slice(0, 1).toUpperCase()}
-                            </div>
+                            {mhs.fotoProfil ? (
+                                <img
+                                    src={`/storage/${mhs.fotoProfil}`}
+                                    alt={mhs.nama}
+                                    className="h-16 w-16 shrink-0 rounded-2xl object-cover border-2 border-white shadow-md shadow-blue-500/20"
+                                />
+                            ) : (
+                                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-2xl font-bold text-white shadow-md shadow-blue-500/20">
+                                    {String(mhs.nama || '?').slice(0, 1).toUpperCase()}
+                                </div>
+                            )}
                             <div>
                                 <div className="flex flex-wrap items-center gap-2">
                                     <h3 className="text-xl font-bold text-slate-800">{mhs.nama || '-'}</h3>
@@ -138,12 +248,14 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                         {mhs.jenisReguler || 'Reguler A'}
                                     </span>
                                 </div>
-                                <div className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                                    <span>NIM: <strong className="text-slate-700">{mhs.nim || '-'}</strong></span>
+                                <div className="text-xs text-slate-500 mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                                    <span>NIM: <strong className="text-slate-700 font-mono">{mhs.nim || '-'}</strong></span>
                                     <span>•</span>
-                                    <span>Prodi: <strong className="text-slate-700">{mhs.jurusan || '-'}</strong></span>
+                                    <span>Program Studi: <strong className="text-slate-700">{mhs.jurusan || '-'}</strong></span>
                                     <span>•</span>
-                                    <span>Hambatan: <strong className="text-blue-600 font-semibold">{mhs.disabilitas || mhs.jenisHambatan || 'Disabilitas'}</strong></span>
+                                    <span>Angkatan: <strong className="text-slate-700">{mhs.angkatan || '-'}</strong></span>
+                                    <span>•</span>
+                                    <span>Ragam: <strong className="text-blue-600 font-semibold">{mhs.disabilitas || mhs.jenisHambatan || 'Disabilitas'}</strong></span>
                                 </div>
                             </div>
                         </div>
@@ -241,27 +353,41 @@ export default function Detail({ m = null, mahasiswa = null }) {
                 {activeTab === 'profil' && (
                     <div className="grid gap-6 md:grid-cols-3">
                         <div className="md:col-span-2 space-y-6">
+                            {/* Asesmen Ragam Disabilitas & Kebutuhan Khusus */}
                             <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
                                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4 flex items-center gap-2">
-                                    <i className="bi bi-info-circle text-blue-600" />
-                                    Informasi Pribadi & Akademik Awal
+                                    <i className="bi bi-universal-access text-blue-600" />
+                                    Asesmen Ragam Disabilitas & Kemampuan
                                 </h4>
                                 <div className="grid gap-2.5 sm:grid-cols-2">
                                     {[
-                                        ['NIM', mhs.nim],
-                                        ['Nama Lengkap', mhs.nama],
-                                        ['Program Studi', mhs.jurusan],
-                                        ['Angkatan Masuk', mhs.angkatan],
-                                        ['Jenis Perkuliahan', mhs.jenisReguler || 'Reguler A'],
-                                        ['Ragam Disabilitas', mhs.disabilitas || mhs.jenisHambatan],
-                                        ['Tingkat/Level Hambatan', mhs.levelHambatan],
-                                        ['Jalur Masuk', mhs.jalurMasuk],
+                                        ['Tingkat / Level Hambatan', mhs.levelHambatan],
+                                        ['Kemampuan Mobilitas', mhs.kemampuanMobilitas],
+                                        ['Kemampuan Bahasa & Komunikasi', mhs.kemampuanBahasa],
+                                        ['Jalur Masuk Mahasiswa', mhs.jalurMasuk],
+                                    ].map(([l, v]) => (
+                                        <div key={l} className="flex justify-between items-center rounded-xl bg-slate-50/80 px-3.5 py-2.5 text-xs border border-slate-100">
+                                            <span className="text-slate-500">{l}</span>
+                                            <span className="font-semibold text-slate-800 text-right">{v || '-'}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Data Kontak & Administrasi Kependudukan */}
+                            <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
+                                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4 flex items-center gap-2">
+                                    <i className="bi bi-person-vcard text-blue-600" />
+                                    Kontak & Administrasi Kependudukan
+                                </h4>
+                                <div className="grid gap-2.5 sm:grid-cols-2">
+                                    {[
                                         ['NIK KTP', mhs.nik],
                                         ['Nomor Telepon / WA', mhs.noHp],
                                         ['Alamat Email', mhs.email],
                                         ['Alamat Domisili', mhs.alamat],
                                     ].map(([l, v]) => (
-                                        <div key={l} className="flex justify-between rounded-xl bg-slate-50/80 px-3.5 py-2 text-xs border border-slate-100">
+                                        <div key={l} className="flex justify-between items-center rounded-xl bg-slate-50/80 px-3.5 py-2.5 text-xs border border-slate-100">
                                             <span className="text-slate-500">{l}</span>
                                             <span className="font-semibold text-slate-800 text-right">{v || '-'}</span>
                                         </div>
@@ -391,10 +517,12 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                     Rekam capaian indeks prestasi semester (IPS) dan indeks prestasi kumulatif (IPK).
                                 </p>
                             </div>
-                            <Link href={route('akademik.show', mhs.idMahasiswa)} className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition">
-                                <i className="bi bi-pencil-square" />
-                                Kelola Nilai Mahasiswa
-                            </Link>
+                            {isAdmin && (
+                                <Link href={route('akademik.show', mhs.idMahasiswa)} className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition">
+                                    <i className="bi bi-pencil-square" />
+                                    Kelola Nilai Mahasiswa
+                                </Link>
+                            )}
                         </div>
                         <DataTable
                             searchable={false}
@@ -519,11 +647,28 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                 { key: 'jenis_surat', label: 'Jenis Surat', render: (r) => <span className="font-bold text-slate-800">{r?.jenis_surat}</span> },
                                 { key: 'keperluan', label: 'Keperluan', render: (r) => <span className="text-slate-600 text-xs">{r?.keperluan}</span> },
                                 { key: 'nomor_surat', label: 'Nomor Surat Terbit', render: (r) => <span className="text-xs font-mono font-semibold text-indigo-700">{r?.nomor_surat || '-'}</span> },
-                                { key: 'lampiran', label: 'Lampiran Mahasiswa', render: (r) => r?.file_lampiran ? (
-                                    <a href={`/storage/${r.file_lampiran}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline">
-                                        <i className="bi bi-paperclip" /> Lampiran
-                                    </a>
-                                ) : <span className="text-slate-400 text-xs">-</span> },
+                                { key: 'lampiran', label: 'Lampiran Mahasiswa', render: (r) => {
+                                    const list = Array.isArray(r?.lampiran_list) && r.lampiran_list.length > 0
+                                        ? r.lampiran_list
+                                        : (r?.file_lampiran ? [r.file_lampiran] : []);
+                                    if (list.length === 0) return <span className="text-slate-400 text-xs">-</span>;
+                                    return (
+                                        <div className="flex flex-wrap gap-1">
+                                            {list.map((f, idx) => (
+                                                <a
+                                                    key={idx}
+                                                    href={`/storage/${f}`}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-xs text-blue-600 hover:bg-blue-50 hover:underline"
+                                                >
+                                                    <i className="bi bi-paperclip" />
+                                                    {list.length > 1 ? `Lampiran #${idx + 1}` : 'Lampiran'}
+                                                </a>
+                                            ))}
+                                        </div>
+                                    );
+                                }},
                                 { key: 'file_surat', label: 'Surat Selesai (LLD)', render: (r) => r?.file_surat_selesai ? (
                                     <a href={`/storage/${r.file_surat_selesai}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 hover:underline">
                                         <i className="bi bi-file-earmark-check-fill" /> Unduh Surat
@@ -585,7 +730,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                             <div className="text-[11px] text-slate-400">Periode: {r?.periode || '-'}</div>
                                         </div>
                                     ) },
-                                    { key: 'rekening', label: 'Rekening Bank', render: (r) => (
+                                    { key: 'namaBank', label: 'Rekening Bank', render: (r) => (
                                         <div className="text-xs">
                                             <span className="font-semibold text-slate-800">{r?.namaBank}</span> - {r?.noRekening}
                                             <div className="text-[11px] text-slate-400">a.n. {r?.atasNama}</div>
@@ -652,6 +797,87 @@ export default function Detail({ m = null, mahasiswa = null }) {
                     </div>
                 )}
             </div>
+
+            {/* Modal Tolak Pas Foto Profil Custom (Tanpa Alert Browser) */}
+            <Modal
+                open={showTolakModal}
+                onClose={() => setShowTolakModal(false)}
+                title="Tolak Pengajuan Pas Foto Profil"
+            >
+                <form onSubmit={handleTolakFotoSubmit} className="space-y-4">
+                    <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3 border border-slate-100">
+                        {mhs.fotoProfilPending ? (
+                            <img
+                                src={`/storage/${mhs.fotoProfilPending}`}
+                                alt="Foto Diajukan"
+                                className="h-14 w-14 rounded-xl object-cover border border-slate-200 shadow-2xs"
+                            />
+                        ) : null}
+                        <div className="text-xs">
+                            <p className="font-bold text-slate-800">{mhs.nama}</p>
+                            <p className="text-slate-500 font-mono">{mhs.nim}</p>
+                            <p className="text-slate-500">{mhs.jurusan}</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Alasan Penolakan <span className="text-rose-500">*</span>
+                        </label>
+                        <textarea
+                            rows={3}
+                            required
+                            value={alasanTolak}
+                            onChange={(e) => setAlasanTolak(e.target.value)}
+                            placeholder="Tuliskan catatan mengapa foto ini ditolak..."
+                            className="w-full rounded-xl border border-slate-200 p-3 text-xs outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-100"
+                        />
+                        <p className="mt-1 text-[11px] text-slate-400">
+                            Catatan ini akan langsung tampil di portal mahasiswa agar mahasiswa mengunggah foto yang sesuai.
+                        </p>
+                    </div>
+
+                    {/* Quick Template Buttons */}
+                    <div>
+                        <span className="block text-[11px] font-semibold text-slate-500 mb-1.5">Pilihan Cepat Alasan:</span>
+                        <div className="flex flex-wrap gap-1.5">
+                            {[
+                                'Wajib mengenakan jas almamater resmi UNPAM.',
+                                'Foto buram atau wajah tidak tampak dengan jelas.',
+                                'Latar belakang foto harus polos (bukan pemandangan/pola).',
+                                'Foto berupa swafoto santai, bukan pas foto resmi.',
+                            ].map((tpl) => (
+                                <button
+                                    key={tpl}
+                                    type="button"
+                                    onClick={() => setAlasanTolak(tpl)}
+                                    className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                                >
+                                    {tpl.slice(0, 32)}...
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                        <button
+                            type="button"
+                            onClick={() => setShowTolakModal(false)}
+                            disabled={verifikasiLoading}
+                            className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={verifikasiLoading}
+                            className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-700 transition cursor-pointer disabled:opacity-50"
+                        >
+                            {verifikasiLoading ? 'Memproses...' : 'Kirim Penolakan'}
+                        </button>
+                    </div>
+                </form>
+            </Modal>
         </AdminLayout>
     );
 }

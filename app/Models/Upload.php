@@ -2,10 +2,20 @@
 
 namespace App\Models;
 
+use App\Models\Mahasiswa;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[Fillable([
+    'mahasiswa_id',
+    'original_name',
+    'file_name',
+    'file_path',
+    'mime_type',
+    'size_bytes',
+])]
 class Upload extends Model
 {
     use HasFactory;
@@ -13,15 +23,6 @@ class Upload extends Model
     protected $table = 'uploads';
 
     protected $primaryKey = 'id';
-
-    protected $fillable = [
-        'mahasiswa_id',
-        'original_name',
-        'file_name',
-        'file_path',
-        'mime_type',
-        'size_bytes',
-    ];
 
     protected function casts(): array
     {

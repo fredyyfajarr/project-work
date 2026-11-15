@@ -53,9 +53,26 @@ class JadwalMonitoringController extends Controller
                 ->orWhere('jurusan', 'like', "%{$search}%"));
         }
 
+        // Filter Spesifikasi KAK: Program Studi, Angkatan, dan Ragam Disabilitas
+        if ($request->filled('jurusan')) {
+            $jurusan = $request->input('jurusan');
+            $queryJadwal->whereHas('mahasiswa', fn ($m) => $m->where('jurusan', $jurusan));
+            $queryBelumUpload->where('jurusan', $jurusan);
+        }
+        if ($request->filled('angkatan')) {
+            $angkatan = $request->input('angkatan');
+            $queryJadwal->whereHas('mahasiswa', fn ($m) => $m->where('angkatan', $angkatan));
+            $queryBelumUpload->where('angkatan', $angkatan);
+        }
+        if ($request->filled('disabilitas')) {
+            $dis = $request->input('disabilitas');
+            $queryJadwal->whereHas('mahasiswa', fn ($m) => $m->where('disabilitas', 'like', "%{$dis}%")->orWhere('jenisHambatan', 'like', "%{$dis}%"));
+            $queryBelumUpload->where(fn ($m) => $m->where('disabilitas', 'like', "%{$dis}%")->orWhere('jenisHambatan', 'like', "%{$dis}%"));
+        }
+
         return Inertia::render('Admin/MonitoringJadwal/Index', [
-            'jadwal' => $queryJadwal->paginate(15)->withQueryString(),
-            'belumUpload' => $queryBelumUpload->paginate(15)->withQueryString(),
+            'jadwal' => $queryJadwal->get(),
+            'belumUpload' => $queryBelumUpload->get(),
             'stats' => [
                 'totalAktif' => $mahasiswaAktifTotal,
                 'sudahUpload' => $sudahUploadCount,
@@ -63,7 +80,9 @@ class JadwalMonitoringController extends Controller
                 'totalFile' => JadwalMahasiswa::count(),
             ],
             'tab' => $tab,
-            'filters' => $request->only('search', 'semester', 'tab'),
+            'jurusanList' => Mahasiswa::select('jurusan')->whereNotNull('jurusan')->distinct()->orderBy('jurusan')->pluck('jurusan'),
+            'angkatanList' => Mahasiswa::select('angkatan')->whereNotNull('angkatan')->distinct()->orderByDesc('angkatan')->pluck('angkatan'),
+            'filters' => $request->only('search', 'semester', 'jurusan', 'angkatan', 'disabilitas', 'tab'),
         ]);
     }
 }

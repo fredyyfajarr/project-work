@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Middleware\RedirectIfAuthenticatedToDashboard;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -18,7 +20,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+            'public.guest' => RedirectIfAuthenticatedToDashboard::class,
         ]);
+        $middleware->redirectGuestsTo('/login');
+        $middleware->redirectUsersTo(function (Request $request) {
+            return RedirectIfAuthenticatedToDashboard::getDashboardUrlForUser($request->user());
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

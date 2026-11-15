@@ -31,7 +31,7 @@ class MilestoneController extends Controller
         }
 
         return Inertia::render('Admin/Milestone/Index', [
-            'milestones' => $query->paginate(15)->withQueryString(),
+            'milestones' => $query->get(),
             'filters' => $request->only('jenis', 'status', 'search'),
             'stats' => [
                 'total' => MilestoneAkademik::count(),

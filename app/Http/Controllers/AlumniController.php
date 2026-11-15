@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Aktivitas;
 use App\Models\Aspirasi;
 use App\Models\Mahasiswa;
+use App\Models\PermohonanSurat;
+use App\Models\TemplateSurat;
 use App\Models\TracerStudy;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -25,15 +27,25 @@ class AlumniController extends Controller
 
         $tracer = $mahasiswa ? TracerStudy::where('idMahasiswa', $mahasiswa->idMahasiswa)->latest()->first() : null;
         $aspirasiCount = $mahasiswa ? Aspirasi::where('mahasiswa_id', $mahasiswa->idMahasiswa)->count() : 0;
+        $suratCount = $mahasiswa ? PermohonanSurat::where('idMahasiswa', $mahasiswa->idMahasiswa)->count() : 0;
+
+        $baseYear = preg_match('/(\d{4})/', (string) $mahasiswa?->angkatan, $matches) ? (int) $matches[1] : null;
+        $tahunLulus = $tracer?->tahunMulai ?? ($baseYear ? ($baseYear + 4) : (int) date('Y'));
+        if ($mahasiswa) {
+            $mahasiswa->tahunLulus = $tahunLulus;
+        }
 
         return Inertia::render('Alumni/Dashboard', [
             'mahasiswa' => $mahasiswa,
             'tracer' => $tracer,
             'stats' => [
                 'hasFilledTracer' => (bool) $tracer,
-                'statusPekerjaan' => $tracer?->statusPekerjaan ?? 'Belum Diisi',
+                'statusPekerjaan' => $tracer?->statusPekerjaan ?? 'Belum Mengisi',
                 'instansi' => $tracer?->namaInstansi ?? '-',
                 'aspirasiCount' => $aspirasiCount,
+                'suratCount' => $suratCount,
+                'tahunLulus' => $tahunLulus,
+                'lastUpdatedTracer' => $tracer?->updated_at ? $tracer->updated_at->isoFormat('D MMMM Y') : null,
             ],
         ]);
     }
@@ -43,10 +55,12 @@ class AlumniController extends Controller
     {
         $mahasiswa = $request->user()->mahasiswa;
         $tracer = $mahasiswa ? TracerStudy::where('idMahasiswa', $mahasiswa->idMahasiswa)->latest()->first() : null;
+        $riwayat = $mahasiswa ? TracerStudy::where('idMahasiswa', $mahasiswa->idMahasiswa)->orderByDesc('updated_at')->get() : [];
 
         return Inertia::render('Alumni/TracerStudy', [
             'mahasiswa' => $mahasiswa,
             'tracer' => $tracer,
+            'riwayat' => $riwayat,
         ]);
     }
 
@@ -100,6 +114,13 @@ class AlumniController extends Controller
     {
         $user = $request->user();
         $mahasiswa = $user->mahasiswa;
+
+        $tracer = $mahasiswa ? TracerStudy::where('idMahasiswa', $mahasiswa->idMahasiswa)->latest()->first() : null;
+        $baseYear = preg_match('/(\d{4})/', (string) $mahasiswa?->angkatan, $matches) ? (int) $matches[1] : null;
+        $tahunLulus = $tracer?->tahunMulai ?? ($baseYear ? ($baseYear + 4) : (int) date('Y'));
+        if ($mahasiswa) {
+            $mahasiswa->tahunLulus = $tahunLulus;
+        }
 
         return Inertia::render('Alumni/Profil', [
             'user' => $user,
@@ -193,6 +214,83 @@ class AlumniController extends Controller
         return back()->with('success', 'Aspirasi Anda berhasil dikirim ke pihak LLD.');
     }
 
+    /** Riwayat Akademik Kelulusan Alumni (Read-only) */
+    public function akademik(Request $request): Response
+    {
+        $mahasiswa = $request->user()->mahasiswa;
+        if (! $mahasiswa) {
+            abort(403, 'Akses khusus alumni terdaftar.');
+        }
+
+        $akademik = $mahasiswa->akademik()->orderBy('semester')->get();
+        $luaran = $mahasiswa->luaran()->where('status', 'diterima')->get();
+
+        return Inertia::render('Alumni/Akademik', [
+            'mahasiswa' => $mahasiswa,
+            'akademik' => $akademik,
+            'luaran' => $luaran,
+        ]);
+    }
+
+    /** Permohonan Surat Khusus Alumni */
+    public function surat(Request $request): Response
+    {
+        $mahasiswa = $request->user()->mahasiswa;
+        if (! $mahasiswa) {
+            abort(403, 'Akses khusus alumni terdaftar.');
+        }
+
+        $suratList = PermohonanSurat::where('idMahasiswa', $mahasiswa->idMahasiswa)
+            ->orderByDesc('created_at')
+            ->get();
+
+        return Inertia::render('Alumni/Surat', [
+            'mahasiswa' => $mahasiswa,
+            'suratList' => $suratList,
+            'templates' => TemplateSurat::where('status', 'aktif')->orderBy('urutan')->get(),
+        ]);
+    }
+
+    /** Simpan Pengajuan Surat Alumni */
+    public function storeSurat(Request $request): RedirectResponse
+    {
+        $mahasiswa = $request->user()->mahasiswa;
+        if (! $mahasiswa) {
+            abort(403, 'Akses khusus alumni terdaftar.');
+        }
+
+        $validated = $request->validate([
+            'jenis_surat' => ['required', 'string', 'max:150'],
+            'keperluan' => ['required', 'string', 'max:1000'],
+            'file_lampiran' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ], [
+            'jenis_surat.required' => 'Jenis surat wajib diisi.',
+            'keperluan.required' => 'Keperluan permohonan surat wajib diisi.',
+            'file_lampiran.mimes' => 'Berkas lampiran harus berformat PDF, JPG, atau PNG.',
+            'file_lampiran.max' => 'Ukuran berkas lampiran maksimal 5MB.',
+        ]);
+
+        $fileLampiran = null;
+        if ($request->hasFile('file_lampiran')) {
+            $fileLampiran = $request->file('file_lampiran')->store('surat/lampiran', 'public');
+        }
+
+        PermohonanSurat::create([
+            'idMahasiswa' => $mahasiswa->idMahasiswa,
+            'jenis_surat' => '[ALUMNI] '.$validated['jenis_surat'],
+            'keperluan' => $validated['keperluan'],
+            'file_lampiran' => $fileLampiran,
+            'status' => 'diajukan',
+        ]);
+
+        Aktivitas::create([
+            'user_id' => $request->user()->idUser,
+            'aktivitas' => 'Alumni "'.$mahasiswa->nama.'" mengajukan permohonan surat: '.$validated['jenis_surat'],
+        ]);
+
+        return back()->with('success', 'Permohonan surat alumni berhasil diajukan ke LLD.');
+    }
+
     /** Admin & Pimpinan Monitoring Alumni & Tracer Study */
     public function adminIndex(Request $request): Response
     {
@@ -202,6 +300,10 @@ class AlumniController extends Controller
 
         if ($request->filled('jurusan')) {
             $query->where('jurusan', $request->input('jurusan'));
+        }
+
+        if ($request->filled('angkatan')) {
+            $query->where('angkatan', $request->input('angkatan'));
         }
 
         if ($request->filled('statusPekerjaan')) {
@@ -220,25 +322,23 @@ class AlumniController extends Controller
             });
         }
 
-        $alumniList = $query->paginate(15)->withQueryString();
-
-        // Statistik Tracer Study untuk Visual Chart
         $totalAlumni = Mahasiswa::where('status', 'lulus')->count();
         $tracerStats = [
             'totalLulus' => $totalAlumni,
             'sudahTracer' => TracerStudy::distinct('idMahasiswa')->count('idMahasiswa'),
             'bekerja' => TracerStudy::where('statusPekerjaan', 'Bekerja')->count(),
             'wirausaha' => TracerStudy::where('statusPekerjaan', 'Wirausaha')->count(),
-            'studiLanjut' => TracerStudy::where('statusPekerjaan', 'Melanjutkan Studi')->count(),
+            'studiLanjut' => TracerStudy::whereIn('statusPekerjaan', ['Melanjutkan Studi', 'Studi Lanjut'])->count(),
             'belumBekerja' => TracerStudy::where('statusPekerjaan', 'Belum Bekerja')->count(),
             'sesuaiBidang' => TracerStudy::whereIn('kesesuaianBidang', ['Sangat Sesuai', 'Sesuai'])->count(),
         ];
 
         return Inertia::render('Admin/Alumni/Index', [
-            'data' => $alumniList,
+            'data' => $query->get(),
             'stats' => $tracerStats,
-            'filters' => $request->only('jurusan', 'statusPekerjaan', 'search'),
+            'filters' => $request->only('jurusan', 'angkatan', 'statusPekerjaan', 'search'),
             'jurusanList' => Mahasiswa::where('status', 'lulus')->whereNotNull('jurusan')->distinct()->pluck('jurusan'),
+            'angkatanList' => Mahasiswa::where('status', 'lulus')->whereNotNull('angkatan')->distinct()->orderBy('angkatan', 'desc')->pluck('angkatan'),
         ]);
     }
 
@@ -269,7 +369,7 @@ class AlumniController extends Controller
             foreach ($records as $m) {
                 $t = $m->tracerTerbaru;
                 fputcsv($handle, [
-                    $m->nim ?? '-',
+                    $m->nim ? '="'.$m->nim.'"' : '-',
                     $m->nama ?? '-',
                     $m->jurusan ?? '-',
                     $m->angkatan ?? '-',
@@ -280,7 +380,7 @@ class AlumniController extends Controller
                     $t?->bidangPekerjaan ?? '-',
                     $t?->masaTungguBulan !== null ? $t->masaTungguBulan.' Bulan' : '-',
                     $t?->kesesuaianBidang ?? '-',
-                    $m->noHp ?? '-',
+                    $m->noHp ? '="'.$m->noHp.'"' : '-',
                     $m->email ?? '-',
                 ]);
             }

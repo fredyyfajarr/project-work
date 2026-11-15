@@ -1,5 +1,8 @@
+import { useEffect, useRef, useState } from 'react';
+import { router } from '@inertiajs/react';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { route } from '../../lib/route';
+import { useDebounce } from '../../lib/useDebounce';
 
 function assetSrc(gambar) {
     if (!gambar) return null;
@@ -13,8 +16,29 @@ function isExternal(url) {
 }
 
 export default function Search({ query = '', results = [] }) {
-    const q = query ?? '';
+    const [searchTerm, setSearchTerm] = useState(query ?? '');
     const rows = Array.isArray(results) ? results : [];
+
+    const debouncedQuery = useDebounce(searchTerm, 350);
+    const isFirstRun = useRef(true);
+
+    useEffect(() => {
+        if (isFirstRun.current) {
+            isFirstRun.current = false;
+            return;
+        }
+
+        router.get(
+            route('search'),
+            { q: debouncedQuery },
+            { preserveState: true, replace: true, preserveScroll: true, showProgress: false }
+        );
+    }, [debouncedQuery]);
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        router.get(route('search'), { q: searchTerm }, { preserveState: true, replace: true, preserveScroll: true, showProgress: false });
+    };
 
     return (
         <PublicLayout>
@@ -32,15 +56,27 @@ export default function Search({ query = '', results = [] }) {
                             Cari informasi pada halaman profil lembaga, menu Luaran, Layanan, Program, Berita Acara, dan konten publik lainnya.
                         </p>
 
-                        <form action={route('search')} method="GET" className="flex flex-col sm:flex-row gap-3 max-w-2xl mx-auto">
-                            <input
-                                type="text"
-                                name="q"
-                                defaultValue={q}
-                                placeholder="Masukkan kata kunci pencarian..."
-                                autoFocus
-                                className="flex-1 px-5 py-3.5 rounded-full bg-white dark:bg-slate-900/80 border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm font-medium focus:outline-none focus:border-[#2196f3] dark:focus:border-sky-400 focus:ring-2 focus:ring-[#2196f3]/20 shadow-sm"
-                            />
+                        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-2xl mx-auto">
+                            <div className="relative flex-1">
+                                <input
+                                    type="text"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    placeholder="Masukkan kata kunci pencarian..."
+                                    autoFocus
+                                    className="w-full px-5 py-3.5 pr-10 rounded-full bg-white dark:bg-slate-900/80 border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm font-medium focus:outline-none focus:border-[#2196f3] dark:focus:border-sky-400 focus:ring-2 focus:ring-[#2196f3]/20 shadow-sm"
+                                />
+                                {searchTerm && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSearchTerm('')}
+                                        title="Hapus pencarian"
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                                    >
+                                        <i className="bi bi-x-circle-fill text-base" />
+                                    </button>
+                                )}
+                            </div>
                             <button
                                 type="submit"
                                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#2196f3] hover:bg-[#1976d2] text-white text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
@@ -52,7 +88,7 @@ export default function Search({ query = '', results = [] }) {
                     </div>
 
                     {/* Results / Empty States */}
-                    {q === '' ? (
+                    {searchTerm === '' ? (
                         <div className="bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/10 rounded-3xl p-8 sm:p-10 text-center max-w-2xl mx-auto shadow-md dark:backdrop-blur-md">
                             <div className="w-14 h-14 rounded-full bg-[#e3f2fd] border border-[#bbdefb] dark:bg-sky-500/20 dark:border-sky-400/30 flex items-center justify-center mx-auto mb-4 text-[#1976d2] dark:text-sky-300 text-2xl">
                                 <i className="bi bi-search"></i>

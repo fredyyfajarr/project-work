@@ -103,7 +103,8 @@ class ExcelDataSyncSeeder extends Seeder
                 $countTracer = 0;
 
                 for ($r = 13; $r <= $highestRow; $r++) {
-                    $nama = trim((string)$sheet->getCell('C' . $r)->getValue());
+                    $rawNama = trim((string)$sheet->getCell('C' . $r)->getValue());
+                    $nama = trim(preg_replace('/\s*\(.*?\)\s*/', ' ', $rawNama));
                     $jk = trim((string)$sheet->getCell('D' . $r)->getValue());
                     $nim = trim((string)$sheet->getCell('E' . $r)->getValue());
                     $tahunMasuk = trim((string)$sheet->getCell('F' . $r)->getValue());
@@ -117,6 +118,10 @@ class ExcelDataSyncSeeder extends Seeder
                     $pekerjaan = trim((string)$sheet->getCell('N' . $r)->getValue());
                     $namaPt = trim((string)$sheet->getCell('O' . $r)->getValue());
                     $beasiswa = trim((string)$sheet->getCell('P' . $r)->getValue());
+
+                    if (empty($beasiswa) && stripos($rawNama, 'tidak beasiswa') !== false) {
+                        $beasiswa = 'Non Beasiswa';
+                    }
 
                     if (empty($nama) && empty($nim)) {
                         continue;
@@ -132,7 +137,14 @@ class ExcelDataSyncSeeder extends Seeder
                         $tahunLulus = (int)$matches[1];
                     }
 
-                    $mhs = Mahasiswa::where('nim', $nim)->first();
+                    $mhs = null;
+                    if (!empty($nim)) {
+                        $mhs = Mahasiswa::where('nim', $nim)->first();
+                    }
+                    if (!$mhs && !empty($nama)) {
+                        $mhs = Mahasiswa::where('nama', $nama)->orWhere('nama', 'like', "%{$nama}%")->first();
+                    }
+
                     if ($mhs) {
                         $mhs->update([
                             'nama' => $nama ?: $mhs->nama,
@@ -207,8 +219,8 @@ class ExcelDataSyncSeeder extends Seeder
                                 'bidangPekerjaan' => $prodi ?: null,
                                 'jenisPekerjaan' => 'Penuh Waktu',
                                 'kesesuaianBidang' => 'Sesuai',
-                                'saranLayanan' => trim($ketTambahan . ' ' . $beasiswa) ?: null,
-                                'tahunLulus' => $tahunLulus,
+                                'saranLayanan' => trim(($tahunLulus ? "Lulus Tahun {$tahunLulus}. " : "") . $ketTambahan . ' ' . $beasiswa) ?: null,
+                                'tahunMulai' => $tahunLulus,
                             ]
                         );
                         $countTracer++;

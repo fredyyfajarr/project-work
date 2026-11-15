@@ -1,6 +1,17 @@
 import PublicLayout from '../../../Layouts/PublicLayout';
 
-export default function Sambutan() {
+export default function Sambutan({ cms = {} }) {
+    const judul = cms?.judul || 'Sambutan Kepala Lembaga';
+    const deskripsi = cms?.deskripsi;
+    const gambar = cms?.gambar ? (cms.gambar.startsWith('/') ? cms.gambar : `/${cms.gambar}`) : '/assets/kepalaLembaga.jpg';
+
+    const speechParagraphs = deskripsi
+        ? deskripsi.split('\n\n').filter((p) => p.trim() !== '')
+        : [
+              'Puji syukur kita panjatkan ke hadirat Allah SWT, karena pada hari ini kita diberikan kesempatan berharga untuk menyampaikan komitmen bersama: peluncuran Lembaga Layanan Disabilitas (LLD) Universitas Pamulang. Didirikan pada bulan Agustus Tahun 2017, LLD lahir dari visi Universitas Pamulang Humanis dan Religius untuk menciptakan kampus inklusif, yang setara, demokratis, dan memperjuangkan keadilan bagi seluruh civitas, khususnya saudara-saudara penyandang disabilitas.',
+              'Kami percaya bahwa setiap individu, dengan segala keunikannya, memiliki potensi besar untuk berkembang. LLD hadir sebagai wujud nyata dedikasi Universitas Pamulang untuk memberikan akses pendidikan berkualitas dan mendukung mahasiswa disabilitas agar dapat meraih prestasi secara maksimal.',
+          ];
+
     return (
         <PublicLayout>
             <section className="relative min-h-screen pt-28 pb-20 px-4 sm:px-8 bg-[#eef5fb] dark:bg-[#050d24] transition-colors duration-300">
@@ -10,7 +21,7 @@ export default function Sambutan() {
                             Pimpinan Lembaga
                         </span>
                         <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                            Sambutan Kepala Lembaga
+                            {judul}
                         </h1>
                     </div>
 
@@ -18,11 +29,19 @@ export default function Sambutan() {
                         <div className="grid md:grid-cols-12 gap-8 items-start">
                             <div className="md:col-span-4 flex flex-col items-center">
                                 <div className="overflow-hidden rounded-2xl border-2 border-[#2196f3]/30 shadow-md w-full max-w-[280px] dark:border-sky-400/30">
-                                    <img src="/assets/kepalaLembaga.jpg" alt="Kepala Lembaga LLD UNPAM" className="w-full h-auto object-cover" />
+                                    <img
+                                        src={gambar}
+                                        alt="Kepala Lembaga LLD UNPAM"
+                                        className="w-full h-auto object-cover"
+                                    />
                                 </div>
                                 <div className="mt-4 text-center">
-                                    <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-wide">Dr. NANI RUSNAENI, S.E., M.M.</h2>
-                                    <p className="text-xs text-[#1976d2] dark:text-sky-400 font-bold mt-0.5">Kepala Lembaga Layanan Disabilitas</p>
+                                    <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-wide">
+                                        {cms?.link_berita || 'Dr. NANI RUSNAENI, S.E., M.M.'}
+                                    </h2>
+                                    <p className="text-xs text-[#1976d2] dark:text-sky-400 font-bold mt-0.5">
+                                        Kepala Lembaga Layanan Disabilitas
+                                    </p>
                                 </div>
                             </div>
                             <div className="md:col-span-8 space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed text-justify dark:text-slate-200">
@@ -30,12 +49,9 @@ export default function Sambutan() {
                                     Assalamu&apos;alaikum Warahmatullahi Wabarakatuh,<br />
                                     Salam sejahtera bagi kita semua.
                                 </div>
-                                <p>
-                                    Puji syukur kita panjatkan ke hadirat Allah SWT, karena pada hari ini kita diberikan kesempatan berharga untuk menyampaikan komitmen bersama: peluncuran Lembaga Layanan Disabilitas (LLD) Universitas Pamulang. Didirikan pada bulan Agustus Tahun 2017, LLD lahir dari visi Universitas Pamulang Humanis dan Religius untuk menciptakan kampus inklusif, yang setara, demokratis, dan memperjuangkan keadilan bagi seluruh civitas, khususnya saudara-saudara penyandang disabilitas.
-                                </p>
-                                <p>
-                                    Kami percaya bahwa setiap individu, dengan segala keunikannya, memiliki potensi besar untuk berkembang. LLD hadir sebagai wujud nyata dedikasi Universitas Pamulang untuk memberikan akses pendidikan berkualitas dan mendukung mahasiswa disabilitas agar dapat meraih prestasi secara maksimal.
-                                </p>
+                                {speechParagraphs.map((p, idx) => (
+                                    <p key={idx}>{p}</p>
+                                ))}
                             </div>
                         </div>
 
@@ -50,7 +66,9 @@ export default function Sambutan() {
                                 Akhir kata, semoga Lembaga Layanan Disabilitas (LLD) Universitas Pamulang tidak hanya menjadi tempat layanan, tetapi juga menjadi simbol harapan, membuka jalan bagi generasi inklusif yang unggul, berakhlak mulia, dan berdampak bagi bangsa dan negara.
                             </p>
                             <div className="pt-4 text-right">
-                                <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Wassalamu&apos;alaikum Warahmatullahi Wabarakatuh.</p>
+                                <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+                                    Wassalamu&apos;alaikum Warahmatullahi Wabarakatuh.
+                                </p>
                                 <p className="text-xs text-[#1976d2] dark:text-sky-400 font-bold mt-1">Hormat Kami,</p>
                                 <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">Kepala LLD Universitas Pamulang</p>
                             </div>

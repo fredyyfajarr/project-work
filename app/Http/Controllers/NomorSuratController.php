@@ -12,9 +12,23 @@ use Inertia\Response;
 
 class NomorSuratController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        return Inertia::render('Admin/NomorSurat/Index', ['data' => NomorSurat::latest()->paginate(15)]);
+        $query = NomorSurat::latest();
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('nomorSurat', 'like', "%{$search}%")
+                    ->orWhere('perihal', 'like', "%{$search}%")
+                    ->orWhere('jenisSurat', 'like', "%{$search}%")
+                    ->orWhere('tujuanSurat', 'like', "%{$search}%");
+            });
+        }
+
+        return Inertia::render('Admin/NomorSurat/Index', [
+            'data' => $query->get(),
+            'filters' => $request->only('search'),
+        ]);
     }
 
     public function create(): Response

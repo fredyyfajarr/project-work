@@ -45,6 +45,13 @@ export default function ConfirmModal({
             badgeText: 'text-blue-600',
             btnBg: 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/25',
         },
+        success: {
+            icon: 'bi-check-circle-fill',
+            badgeBg: 'bg-emerald-50',
+            badgeBorder: 'border-emerald-100',
+            badgeText: 'text-emerald-600',
+            btnBg: 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/25',
+        },
     };
 
     const style = iconMap[type] || iconMap.danger;

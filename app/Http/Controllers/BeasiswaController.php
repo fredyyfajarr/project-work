@@ -7,6 +7,7 @@ use App\Models\Beasiswa;
 use App\Models\Mahasiswa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -16,33 +17,232 @@ class BeasiswaController extends Controller
     /** Admin & Kabid Viktor Beasiswa Management */
     public function adminIndex(Request $request): Response
     {
-        $query = Beasiswa::with('mahasiswa')->latest();
+        $statsRow = Beasiswa::selectRaw("
+            COUNT(*) as total,
+            COALESCE(SUM(CASE WHEN status = 'Menunggu Verifikasi' THEN 1 ELSE 0 END), 0) as menunggu,
+            COALESCE(SUM(CASE WHEN status = 'Disetujui' THEN 1 ELSE 0 END), 0) as disetujui,
+            COALESCE(SUM(CASE WHEN status = 'Ditolak' THEN 1 ELSE 0 END), 0) as ditolak
+        ")->first();
+
+        // Auto-sinkron jika belum ada data sama sekali dari master data
+        if ((int) ($statsRow->total ?? 0) === 0) {
+            $this->performMasterSync();
+            $statsRow = Beasiswa::selectRaw("
+                COUNT(*) as total,
+                COALESCE(SUM(CASE WHEN status = 'Menunggu Verifikasi' THEN 1 ELSE 0 END), 0) as menunggu,
+                COALESCE(SUM(CASE WHEN status = 'Disetujui' THEN 1 ELSE 0 END), 0) as disetujui,
+                COALESCE(SUM(CASE WHEN status = 'Ditolak' THEN 1 ELSE 0 END), 0) as ditolak
+            ")->first();
+        }
+
+        $query = Beasiswa::with('mahasiswa:idMahasiswa,nim,nama,jurusan,disabilitas,nik')->latest();
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
         }
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->whereHas('mahasiswa', function ($q) use ($search) {
-                $q->where('nama', 'like', "%{$search}%")
-                  ->orWhere('nim', 'like', "%{$search}%")
-                  ->orWhere('jurusan', 'like', "%{$search}%");
-            })->orWhere('noRekening', 'like', "%{$search}%")
-              ->orWhere('namaBank', 'like', "%{$search}%")
-              ->orWhere('atasNama', 'like', "%{$search}%");
+        if ($request->filled('jenis')) {
+            $query->where('jenisBeasiswa', $request->input('jenis'));
         }
 
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($outer) use ($search) {
+                $outer->whereHas('mahasiswa', function ($q) use ($search) {
+                    $q->where('nama', 'like', "%{$search}%")
+                      ->orWhere('nim', 'like', "%{$search}%")
+                      ->orWhere('jurusan', 'like', "%{$search}%");
+                })->orWhere('noRekening', 'like', "%{$search}%")
+                  ->orWhere('namaBank', 'like', "%{$search}%")
+                  ->orWhere('atasNama', 'like', "%{$search}%")
+                  ->orWhere('jenisBeasiswa', 'like', "%{$search}%");
+            });
+        }
+
+        $mahasiswaOptions = Mahasiswa::orderBy('nama')
+            ->get(['idMahasiswa', 'nim', 'nama', 'jurusan', 'jalurMasuk']);
+
         return Inertia::render('Admin/Beasiswa/Index', [
-            'data' => $query->paginate(15)->withQueryString(),
-            'filters' => $request->only('status', 'search'),
+            'data' => $query->get(),
+            'mahasiswaOptions' => $mahasiswaOptions,
+            'filters' => $request->only('status', 'jenis', 'search'),
             'stats' => [
-                'total' => Beasiswa::count(),
-                'menunggu' => Beasiswa::where('status', 'Menunggu Verifikasi')->count(),
-                'disetujui' => Beasiswa::where('status', 'Disetujui')->count(),
-                'ditolak' => Beasiswa::where('status', 'Ditolak')->count(),
+                'total' => (int) ($statsRow->total ?? 0),
+                'menunggu' => (int) ($statsRow->menunggu ?? 0),
+                'disetujui' => (int) ($statsRow->disetujui ?? 0),
+                'ditolak' => (int) ($statsRow->ditolak ?? 0),
             ],
         ]);
+    }
+
+    /** Sinkronisasi otomatis data beasiswa dari master data mahasiswa */
+    public function syncMaster(Request $request): RedirectResponse
+    {
+        $count = $this->performMasterSync();
+
+        Aktivitas::create([
+            'user_id' => $request->user()->idUser,
+            'aktivitas' => "Sinkronisasi master data beasiswa ({$count} data tersinkron)",
+        ]);
+
+        return back()->with('success', "Berhasil menyinkronkan {$count} data penerima beasiswa dari database master mahasiswa.");
+    }
+
+    private function performMasterSync(): int
+    {
+        $recipients = Mahasiswa::whereNotNull('jalurMasuk')
+            ->where('jalurMasuk', 'like', '%beasiswa%')
+            ->where('jalurMasuk', 'not like', '%non beasiswa%')
+            ->get();
+
+        $synced = 0;
+        foreach ($recipients as $m) {
+            $cleanJenis = trim(str_replace("\n", ' ', $m->jalurMasuk));
+            Beasiswa::updateOrCreate(
+                ['idMahasiswa' => $m->idMahasiswa],
+                [
+                    'nikKtp' => $m->nik,
+                    'namaBank' => 'Dalam Pendataan',
+                    'noRekening' => '-',
+                    'atasNama' => $m->nama,
+                    'jenisBeasiswa' => $cleanJenis,
+                    'status' => 'Disetujui',
+                    'catatan' => 'Penerima beasiswa aktif hasil sinkronisasi database master mahasiswa UNPAM.',
+                    'periode' => 'Tahun 2024/2025',
+                ]
+            );
+            $synced++;
+        }
+
+        return $synced;
+    }
+
+    /** Tambah / Tetapkan Penerima Beasiswa Baru oleh Admin */
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'idMahasiswa' => ['required', 'exists:mahasiswa,idMahasiswa'],
+            'jenisBeasiswa' => ['required', 'string', 'max:150'],
+            'status' => ['required', 'string', 'in:Disetujui,Menunggu Verifikasi,Ditolak'],
+            'namaBank' => ['nullable', 'string', 'max:100'],
+            'noRekening' => ['nullable', 'string', 'max:50'],
+            'atasNama' => ['nullable', 'string', 'max:150'],
+            'periode' => ['nullable', 'string', 'max:50'],
+            'catatan' => ['nullable', 'string', 'max:500'],
+            'nomorSkRektor' => ['nullable', 'string', 'max:100'],
+            'fileSkRektor' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
+        ]);
+
+        $m = Mahasiswa::findOrFail($validated['idMahasiswa']);
+
+        $filePath = null;
+        if ($request->hasFile('fileSkRektor')) {
+            $filePath = $request->file('fileSkRektor')->store('documents/beasiswa/sk_rektor', 'public');
+        }
+
+        $beasiswa = Beasiswa::updateOrCreate(
+            ['idMahasiswa' => $m->idMahasiswa],
+            [
+                'nikKtp' => $m->nik,
+                'namaBank' => ($validated['namaBank'] ?? null) ?: 'Dalam Pendataan',
+                'noRekening' => ($validated['noRekening'] ?? null) ?: '-',
+                'atasNama' => ($validated['atasNama'] ?? null) ?: $m->nama,
+                'jenisBeasiswa' => $validated['jenisBeasiswa'],
+                'status' => $validated['status'],
+                'catatan' => $validated['catatan'] ?? null,
+                'periode' => ($validated['periode'] ?? null) ?: '2024/2025 Ganjil',
+                'nomorSkRektor' => $validated['nomorSkRektor'] ?? null,
+                'fileSkRektor' => $filePath,
+            ]
+        );
+
+        // Selaraskan juga kolom jalurMasuk di tabel mahasiswa
+        $m->update(['jalurMasuk' => $validated['jenisBeasiswa']]);
+
+        Aktivitas::create([
+            'user_id' => $request->user()->idUser,
+            'aktivitas' => 'Menetapkan penerima beasiswa "'.$m->nama.'" ('.$validated['jenisBeasiswa'].')',
+        ]);
+
+        return back()->with('success', 'Data penerima beasiswa berhasil ditetapkan dan disinkronkan ke master data.');
+    }
+
+    /** Edit / Sesuaikan Data Beasiswa oleh Admin */
+    public function update(Request $request, int $id): RedirectResponse
+    {
+        $validated = $request->validate([
+            'jenisBeasiswa' => ['required', 'string', 'max:150'],
+            'status' => ['required', 'string', 'in:Disetujui,Menunggu Verifikasi,Ditolak'],
+            'namaBank' => ['nullable', 'string', 'max:100'],
+            'noRekening' => ['nullable', 'string', 'max:50'],
+            'atasNama' => ['nullable', 'string', 'max:150'],
+            'periode' => ['nullable', 'string', 'max:50'],
+            'catatan' => ['nullable', 'string', 'max:500'],
+            'nomorSkRektor' => ['nullable', 'string', 'max:100'],
+            'fileSkRektor' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
+            'hapusFileSkRektor' => ['nullable', 'boolean'],
+        ]);
+
+        $beasiswa = Beasiswa::with('mahasiswa')->findOrFail($id);
+        $updateData = [
+            'jenisBeasiswa' => $validated['jenisBeasiswa'],
+            'status' => $validated['status'],
+            'namaBank' => ($validated['namaBank'] ?? null) ?: $beasiswa->namaBank,
+            'noRekening' => ($validated['noRekening'] ?? null) ?: $beasiswa->noRekening,
+            'atasNama' => ($validated['atasNama'] ?? null) ?: $beasiswa->atasNama,
+            'periode' => ($validated['periode'] ?? null) ?: $beasiswa->periode,
+            'catatan' => $validated['catatan'] ?? null,
+            'nomorSkRektor' => $validated['nomorSkRektor'] ?? $beasiswa->nomorSkRektor,
+        ];
+
+        if ($request->hasFile('fileSkRektor')) {
+            if ($beasiswa->fileSkRektor) {
+                Storage::disk('public')->delete($beasiswa->fileSkRektor);
+            }
+            $updateData['fileSkRektor'] = $request->file('fileSkRektor')->store('documents/beasiswa/sk_rektor', 'public');
+        } elseif ($request->boolean('hapusFileSkRektor')) {
+            if ($beasiswa->fileSkRektor) {
+                Storage::disk('public')->delete($beasiswa->fileSkRektor);
+            }
+            $updateData['fileSkRektor'] = null;
+        }
+
+        $beasiswa->update($updateData);
+
+        if ($beasiswa->mahasiswa) {
+            $beasiswa->mahasiswa->update(['jalurMasuk' => $validated['jenisBeasiswa']]);
+        }
+
+        Aktivitas::create([
+            'user_id' => $request->user()->idUser,
+            'aktivitas' => 'Memperbarui data beasiswa mahasiswa "'.$beasiswa->mahasiswa?->nama.'"',
+        ]);
+
+        return back()->with('success', 'Data beasiswa berhasil diperbarui.');
+    }
+
+    /** Hapus / Batalkan Beasiswa */
+    public function destroy(Request $request, int $id): RedirectResponse
+    {
+        $beasiswa = Beasiswa::with('mahasiswa')->findOrFail($id);
+        $nama = $beasiswa->mahasiswa?->nama ?? '-';
+
+        if ($beasiswa->fileSkRektor) {
+            Storage::disk('public')->delete($beasiswa->fileSkRektor);
+        }
+
+        if ($beasiswa->mahasiswa) {
+            $beasiswa->mahasiswa->update(['jalurMasuk' => 'Non Beasiswa']);
+        }
+
+        $beasiswa->delete();
+
+        Aktivitas::create([
+            'user_id' => $request->user()->idUser,
+            'aktivitas' => 'Menghapus data beasiswa mahasiswa "'.$nama.'"',
+        ]);
+
+        return back()->with('success', 'Data beasiswa berhasil dihapus dan status mahasiswa dikembalikan ke Non Beasiswa.');
     }
 
     /** Verifikasi status beasiswa oleh Admin / Kabid Viktor */
@@ -74,11 +274,16 @@ class BeasiswaController extends Controller
             abort(403, 'Akses khusus mahasiswa aktif.');
         }
 
+        $jalur = trim((string) $mahasiswa->jalurMasuk);
+        $isBeasiswaMaster = ! empty($jalur) && ! in_array(strtolower($jalur), ['reguler', 'non beasiswa', 'reguler a', 'reguler b', 'reguler c', 'mandiri', '-'], true);
+
         $beasiswa = Beasiswa::where('idMahasiswa', $mahasiswa->idMahasiswa)->latest()->first();
 
         return Inertia::render('Mahasiswa/Beasiswa', [
             'beasiswa' => $beasiswa,
             'mahasiswa' => $mahasiswa,
+            'isBeasiswaMaster' => $isBeasiswaMaster,
+            'namaBeasiswa' => $isBeasiswaMaster ? $jalur : ($beasiswa?->jenisBeasiswa ?? 'Beasiswa Disabilitas'),
         ]);
     }
 
@@ -91,17 +296,21 @@ class BeasiswaController extends Controller
         }
 
         $validated = $request->validate([
-            'nikKtp' => ['nullable', 'string', 'max:30'],
+            'nikKtp' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'max:16'],
             'namaBank' => ['required', 'string', 'max:100'],
-            'noRekening' => ['required', 'string', 'max:50'],
-            'atasNama' => ['required', 'string', 'max:150'],
+            'noRekening' => ['required', 'string', 'regex:/^[0-9]+$/', 'max:25'],
+            'atasNama' => ['required', 'string', 'max:100', "regex:/^[a-zA-Z\s.,'`-]+$/"],
             'jenisBeasiswa' => ['nullable', 'string', 'max:100'],
             'periode' => ['nullable', 'string', 'max:50'],
             'fileBukuTabungan' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ], [
+            'nikKtp.regex' => 'NIK KTP harus berupa angka.',
+            'nikKtp.max' => 'NIK KTP maksimal 16 digit angka.',
             'namaBank.required' => 'Nama bank wajib diisi.',
             'noRekening.required' => 'Nomor rekening wajib diisi.',
+            'noRekening.regex' => 'Nomor rekening harus berupa angka.',
             'atasNama.required' => 'Nama pemilik rekening wajib diisi.',
+            'atasNama.regex' => 'Nama pemilik rekening hanya boleh berisi huruf (tidak boleh angka atau simbol).',
             'fileBukuTabungan.mimes' => 'File buku tabungan harus berformat PDF, JPG, JPEG, atau PNG.',
             'fileBukuTabungan.max' => 'Ukuran file maksimal 5MB.',
         ]);

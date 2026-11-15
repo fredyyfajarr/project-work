@@ -23,7 +23,7 @@ class StoreLuaranRequest extends FormRequest
             'judul' => ['required', 'string', 'max:150'],
             'jenisLuaran' => ['required', 'string', 'max:100'],
             'tingkat' => ['nullable', 'string', 'max:50'],
-            'tahun' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+            'tahun' => ['nullable', 'string', 'max:50'],
             'deskripsi' => ['nullable', 'string'],
             'fileBukti' => array_merge(['nullable'], $fileBukti),
             'status' => ['sometimes', 'string', 'in:pending,diterima,ditolak'],

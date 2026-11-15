@@ -189,4 +189,120 @@ class MilestoneAndSuratTest extends TestCase
             'catatan_admin' => 'Nomor Surat: 042/LLD-UNPAM/IX/2026',
         ]);
     }
+
+    public function test_student_can_request_letter_with_multiple_lampiran(): void
+    {
+        Storage::fake('public');
+
+        $mhs = Mahasiswa::create([
+            'nim' => '231011400005',
+            'nama' => 'Multi Lampiran Mahasiswa',
+            'jurusan' => 'Teknik Informatika',
+            'status' => 'aktif',
+        ]);
+
+        $user = User::create([
+            'username' => '231011400005',
+            'email' => 'mhs5@unpam.ac.id',
+            'password' => bcrypt('password123'),
+            'role' => 'mahasiswa',
+            'idMahasiswa' => $mhs->idMahasiswa,
+            'status' => 'aktif',
+        ]);
+        $user->assignRole('mahasiswa');
+
+        $file1 = UploadedFile::fake()->create('ktm.pdf', 200, 'application/pdf');
+        $file2 = UploadedFile::fake()->create('krs.png', 150, 'image/png');
+
+        $response = $this->actingAs($user)->post('/mahasiswa/surat', [
+            'jenis_surat' => 'Surat Keterangan Aktif Mahasiswa Disabilitas',
+            'keperluan' => 'Pengajuan Beasiswa Eksternal',
+            'files_lampiran' => [$file1, $file2],
+        ]);
+
+        $response->assertRedirect();
+
+        $surat = PermohonanSurat::where('idMahasiswa', $mhs->idMahasiswa)->first();
+        $this->assertNotNull($surat);
+        $this->assertIsArray($surat->lampiran_list);
+        $this->assertCount(2, $surat->lampiran_list);
+        foreach ($surat->lampiran_list as $path) {
+            Storage::disk('public')->assertExists($path);
+        }
+    }
+
+    public function test_student_can_upload_pas_foto_and_admin_can_verify_it(): void
+    {
+        Storage::fake('public');
+
+        $mhs = Mahasiswa::create([
+            'nim' => '231011400006',
+            'nama' => 'Pas Foto Mahasiswa',
+            'jurusan' => 'Sistem Informasi',
+            'status' => 'aktif',
+        ]);
+
+        $user = User::create([
+            'username' => '231011400006',
+            'email' => 'mhs6@unpam.ac.id',
+            'password' => bcrypt('password123'),
+            'role' => 'mahasiswa',
+            'idMahasiswa' => $mhs->idMahasiswa,
+            'status' => 'aktif',
+        ]);
+        $user->assignRole('mahasiswa');
+
+        $admin = User::create([
+            'username' => 'admin_foto',
+            'email' => 'admin_foto@unpam.ac.id',
+            'password' => bcrypt('admin123'),
+            'role' => 'admin',
+            'status' => 'aktif',
+        ]);
+        $admin->assignRole('admin');
+
+        // 1. Mahasiswa mengunggah pas foto formal
+        $fotoFile = UploadedFile::fake()->image('pas_foto_almamater.jpg', 600, 800);
+        $resUpload = $this->actingAs($user)->post('/mahasiswa/foto-profil', [
+            'fotoProfil' => $fotoFile,
+        ]);
+        $resUpload->assertRedirect();
+
+        $mhs->refresh();
+        $this->assertEquals('pending', $mhs->fotoProfilStatus);
+        $this->assertNotNull($mhs->fotoProfilPending);
+        $this->assertNull($mhs->fotoProfil);
+        Storage::disk('public')->assertExists($mhs->fotoProfilPending);
+
+        // 2. Admin menyetujui pas foto
+        $resApprove = $this->actingAs($admin)->post("/admin/mahasiswa/{$mhs->idMahasiswa}/verifikasi-foto", [
+            'aksi' => 'setujui',
+        ]);
+        $resApprove->assertRedirect();
+
+        $mhs->refresh();
+        $this->assertEquals('approved', $mhs->fotoProfilStatus);
+        $this->assertNotNull($mhs->fotoProfil);
+        $this->assertNull($mhs->fotoProfilPending);
+        Storage::disk('public')->assertExists($mhs->fotoProfil);
+
+        // 3. Mahasiswa mengajukan foto baru lagi, lalu admin menolak dengan catatan
+        $fotoBaru = UploadedFile::fake()->image('foto_kaos.jpg', 600, 800);
+        $this->actingAs($user)->post('/mahasiswa/foto-profil', [
+            'fotoProfil' => $fotoBaru,
+        ]);
+        $mhs->refresh();
+        $this->assertEquals('pending', $mhs->fotoProfilStatus);
+
+        $resReject = $this->actingAs($admin)->post("/admin/mahasiswa/{$mhs->idMahasiswa}/verifikasi-foto", [
+            'aksi' => 'tolak',
+            'catatan' => 'Foto tidak memakai jas almamater resmi UNPAM.',
+        ]);
+        $resReject->assertRedirect();
+
+        $mhs->refresh();
+        $this->assertEquals('rejected', $mhs->fotoProfilStatus);
+        $this->assertNull($mhs->fotoProfilPending);
+        $this->assertEquals('Foto tidak memakai jas almamater resmi UNPAM.', $mhs->fotoProfilCatatan);
+    }
 }

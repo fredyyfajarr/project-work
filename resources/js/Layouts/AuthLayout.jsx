@@ -3,7 +3,7 @@ import Flash from '../Components/Flash';
 import { useTheme } from '../lib/theme';
 import AccessibilityWidget from '../Components/AccessibilityWidget';
 
-export default function AuthLayout({ children, title = 'Login Sistem', subtitle = 'Admin & Mahasiswa LLD UNPAM', flash }) {
+export default function AuthLayout({ children, title = 'Login Sistem', subtitle = 'Portal Layanan Disabilitas Universitas Pamulang', flash }) {
     const { isDark, toggleTheme } = useTheme();
 
     return (
@@ -27,12 +27,12 @@ export default function AuthLayout({ children, title = 'Login Sistem', subtitle 
                         className="h-14 sm:h-16 w-auto object-contain drop-shadow-lg"
                     />
                     <img
-                        src="/assets/Logo UNPAM.png"
+                        src="/assets/logo-unpam-sm.png"
                         alt="Logo UNPAM"
                         className="h-14 sm:h-16 w-auto object-contain drop-shadow-lg"
                     />
                     <img
-                        src="/assets/Logo LLD.png"
+                        src="/assets/logo-lld-sm.png"
                         alt="Logo LLD"
                         className="h-14 sm:h-16 w-auto object-contain drop-shadow-lg"
                     />
@@ -100,17 +100,30 @@ export default function AuthLayout({ children, title = 'Login Sistem', subtitle 
                 {/* Centered Form Card Container */}
                 <div className="my-auto mx-auto w-full max-w-[440px] py-2">
                     <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xl shadow-slate-200/50 dark:border-white/10 dark:bg-slate-900/80 dark:shadow-2xl dark:shadow-black/50 dark:backdrop-blur-xl">
-                        {/* Brand Logo & Header */}
+                        {/* Institutional Brand Header */}
                         <div className="mb-6 text-center">
-                            <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-2xl bg-[#e3f2fd] px-3.5 py-1.5 border border-[#bbdefb] dark:bg-sky-500/20 dark:border-sky-400/30">
-                                <img src="/assets/Logo LLD.png" alt="Logo LLD" className="h-6 w-6 object-contain" />
-                                <span className="text-xs font-bold tracking-wider text-[#1976d2] dark:text-sky-300 uppercase">LLD UNPAM</span>
+                            <div className="mx-auto mb-4 flex items-center justify-center gap-3.5">
+                                <img
+                                    src="/assets/logo-unpam-sm.png"
+                                    alt="Universitas Pamulang"
+                                    className="h-10 w-auto object-contain select-none"
+                                />
+                                <div className="h-6 w-[1.5px] bg-slate-200 dark:bg-white/15" />
+                                <img
+                                    src="/assets/logo-lld-sm.png"
+                                    alt="Lembaga Layanan Disabilitas"
+                                    className="h-10 w-auto object-contain select-none"
+                                />
                             </div>
-                            <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{title}</h2>
-                            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
+                            <h2 className="text-2xl sm:text-[27px] font-black tracking-tight text-slate-900 dark:text-white leading-tight">
+                                {title}
+                            </h2>
+                            <p className="mt-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                                {subtitle}
+                            </p>
                         </div>
 
-                        <Flash success={flash?.success} error={flash?.error} />
+                        <Flash flash={flash} success={flash?.success} error={flash?.error} />
                         {children}
                     </div>
                 </div>

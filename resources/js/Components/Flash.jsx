@@ -1,6 +1,43 @@
 import { useEffect, useState } from 'react';
 
 let toastEmitter = null;
+const consumedTokenSet = new Set();
+
+// Baca token yang telah dikonsumsi dari sessionStorage agar tahan terhadap re-mount dan page cache
+if (typeof window !== 'undefined') {
+    try {
+        const stored = sessionStorage.getItem('__lld_consumed_toasts');
+        if (stored) {
+            JSON.parse(stored).forEach((t) => consumedTokenSet.add(t));
+        }
+    } catch {
+        // Silently ignore
+    }
+}
+
+function markTokenConsumed(token) {
+    if (!token) return;
+    consumedTokenSet.add(token);
+    if (typeof window !== 'undefined') {
+        try {
+            const arr = Array.from(consumedTokenSet).slice(-100);
+            sessionStorage.setItem('__lld_consumed_toasts', JSON.stringify(arr));
+        } catch {
+            // Silently ignore
+        }
+    }
+}
+
+// Deteksi navigasi maju/mundur browser (History Popstate / Traversal)
+let isHistoryTraversal = false;
+if (typeof window !== 'undefined') {
+    window.addEventListener('popstate', () => {
+        isHistoryTraversal = true;
+        setTimeout(() => {
+            isHistoryTraversal = false;
+        }, 600);
+    });
+}
 
 export function showToast(toast) {
     if (toastEmitter) {
@@ -8,8 +45,12 @@ export function showToast(toast) {
     }
 }
 
-export default function Flash({ success, error, errors }) {
+export default function Flash({ flash = {}, success, error, errors }) {
     const [toasts, setToasts] = useState([]);
+
+    const flashSuccess = success || flash?.success;
+    const flashError = error || flash?.error;
+    const flashToken = flash?.token;
 
     const addToast = (toast) => {
         const id = Date.now() + Math.random();
@@ -21,6 +62,23 @@ export default function Flash({ success, error, errors }) {
         }, 4500);
     };
 
+    const clearHistoryFlashState = () => {
+        try {
+            if (typeof window !== 'undefined' && window.history?.state) {
+                const state = window.history.state;
+                if (state?.page?.props?.flash) {
+                    state.page.props.flash = { success: null, error: null, token: null };
+                    window.history.replaceState(state, '');
+                } else if (state?.props?.flash) {
+                    state.props.flash = { success: null, error: null, token: null };
+                    window.history.replaceState(state, '');
+                }
+            }
+        } catch {
+            // Silently ignore
+        }
+    };
+
     useEffect(() => {
         toastEmitter = addToast;
         return () => {
@@ -28,35 +86,63 @@ export default function Flash({ success, error, errors }) {
         };
     }, []);
 
+    // Tangani flash success
     useEffect(() => {
-        if (success) {
-            addToast({
-                type: 'success',
-                title: 'Berhasil',
-                message: success,
-            });
-        }
-    }, [success]);
+        if (!flashSuccess) return;
 
+        const token = flashToken || `success:${flashSuccess}`;
+
+        // Jika navigasi back/forward browser atau token sudah pernah ditampilkan, JANGAN tampilkan lagi
+        if (isHistoryTraversal || consumedTokenSet.has(token)) {
+            clearHistoryFlashState();
+            return;
+        }
+
+        markTokenConsumed(token);
+        addToast({
+            type: 'success',
+            title: 'Berhasil',
+            message: flashSuccess,
+        });
+        clearHistoryFlashState();
+    }, [flashSuccess, flashToken]);
+
+    // Tangani flash error
     useEffect(() => {
-        if (error) {
-            addToast({
-                type: 'error',
-                title: 'Terjadi Kesalahan',
-                message: error,
-            });
-        }
-    }, [error]);
+        if (!flashError) return;
 
+        const token = flashToken || `error:${flashError}`;
+
+        if (isHistoryTraversal || consumedTokenSet.has(token)) {
+            clearHistoryFlashState();
+            return;
+        }
+
+        markTokenConsumed(token);
+        addToast({
+            type: 'error',
+            title: 'Terjadi Kesalahan',
+            message: flashError,
+        });
+        clearHistoryFlashState();
+    }, [flashError, flashToken]);
+
+    // Tangani errors validasi
     useEffect(() => {
         const list = errors && typeof errors === 'object' ? Object.values(errors) : [];
-        if (list.length > 0) {
-            addToast({
-                type: 'error',
-                title: 'Validasi Belum Lengkap',
-                message: list.join(', '),
-            });
+        if (list.length === 0) return;
+
+        const token = `val:${list.join('|')}`;
+        if (isHistoryTraversal || consumedTokenSet.has(token)) {
+            return;
         }
+
+        markTokenConsumed(token);
+        addToast({
+            type: 'error',
+            title: 'Validasi Belum Lengkap',
+            message: list.join(', '),
+        });
     }, [errors]);
 
     const removeToast = (id) => {
@@ -97,20 +183,9 @@ export default function Flash({ success, error, errors }) {
                         >
                             <i className="bi bi-x-lg text-xs" />
                         </button>
-
-                        {/* Animated progress line */}
-                        <div className="absolute bottom-0 left-0 right-0 h-1 bg-slate-100 overflow-hidden">
-                            <div
-                                className={`h-full ${isSuccess ? 'bg-emerald-500' : 'bg-rose-500'}`}
-                                style={{
-                                    animation: 'shrinkToast 4.5s linear forwards',
-                                }}
-                            />
-                        </div>
                     </div>
                 );
             })}
         </div>
     );
 }
-

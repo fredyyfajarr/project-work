@@ -6,8 +6,8 @@ import DataTable from '../../../Components/DataTable';
 import Badge from '../../../Components/Badge';
 import Modal from '../../../Components/Modal';
 
-export default function Index({ milestones = {}, filters = {}, stats = {} }) {
-    const data = milestones?.data || [];
+export default function Index({ milestones = [], filters = {}, stats = {} }) {
+    const data = Array.isArray(milestones) ? milestones : (Array.isArray(milestones?.data) ? milestones.data : []);
     const [selected, setSelected] = useState(null);
 
     const form = useForm({
@@ -75,11 +75,11 @@ export default function Index({ milestones = {}, filters = {}, stats = {} }) {
                     data={data}
                     searchable={true}
                     searchPlaceholder="Cari nama atau NIM mahasiswa..."
-                    searchValue={filters.search || ''}
-                    onSearch={(q) => router.get('/admin/milestone', { ...filters, search: q }, { preserveState: true })}
-                    pagination={milestones}
+                    paginate={true}
+                    perPage={15}
                     columns={[
                         {
+                            key: 'mahasiswa.nama',
                             label: 'Mahasiswa',
                             render: (it) => (
                                 <div>
@@ -94,6 +94,7 @@ export default function Index({ milestones = {}, filters = {}, stats = {} }) {
                             ),
                         },
                         {
+                            key: 'jenis',
                             label: 'Tahapan & Catatan',
                             render: (it) => (
                                 <div>
@@ -110,6 +111,7 @@ export default function Index({ milestones = {}, filters = {}, stats = {} }) {
                             ),
                         },
                         {
+                            key: 'status',
                             label: 'Status',
                             render: (it) => <Badge status={it?.status || 'terdaftar'} />,
                         },
