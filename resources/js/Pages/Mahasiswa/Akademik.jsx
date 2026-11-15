@@ -13,12 +13,15 @@ export default function Akademik({ mahasiswa = {}, akademik = [] }) {
 
     const [showForm, setShowForm] = useState(false);
     const [editingItem, setEditingItem] = useState(null);
+    const [showGuide, setShowGuide] = useState(false);
     const form = useForm({
         semester: '',
         ips: '',
         ipk: '',
         fileKhs: null,
     });
+
+    const guideTtsText = 'Panduan Mengunduh Berkas KHS dari MyUnpam. Langkah satu: buka website my.unpam.ac.id dan masuk dengan akun NIM Anda. Langkah dua: buka menu KHS pada bilah menu akademik. Langkah tiga: pilih semester yang ingin dilihat, lalu klik tombol Cetak atau Simpan PDF. Langkah empat: unggah berkas PDF tersebut ke form di portal ini agar dapat diverifikasi oleh admin Lembaga Layanan Disabilitas.';
 
     // Hitung proyeksi IPK kumulatif live (Σ IPS / Jumlah Semester Ditempuh)
     const calculateProjectedIpk = (newSemester, newIps) => {
@@ -243,25 +246,110 @@ export default function Akademik({ mahasiswa = {}, akademik = [] }) {
                         <p className="text-xs text-slate-500">Daftar IPS dan IPK resmi yang tercatat di sistem LLD Universitas Pamulang.</p>
                     </div>
 
-                    <button
-                        onClick={() => {
-                            if (showForm) {
-                                cancelEdit();
-                                setShowForm(false);
-                            } else {
-                                setShowForm(true);
-                            }
-                        }}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-bold text-[#2196f3] hover:bg-blue-100 transition cursor-pointer self-start sm:self-auto"
-                    >
-                        <i className={`bi ${showForm ? 'bi-x-lg' : 'bi-plus-circle'}`} />
-                        <span>{showForm ? 'Tutup Form' : 'Input Nilai Mandiri'}</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                        <button
+                            type="button"
+                            onClick={() => setShowGuide(!showGuide)}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                        >
+                            <i className="bi bi-question-circle-fill text-blue-600" />
+                            <span>{showGuide ? 'Tutup Panduan' : 'Cara Ambil KHS MyUnpam'}</span>
+                        </button>
+
+                        <button
+                            onClick={() => {
+                                if (showForm) {
+                                    cancelEdit();
+                                    setShowForm(false);
+                                } else {
+                                    setShowForm(true);
+                                }
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-bold text-[#2196f3] hover:bg-blue-100 transition cursor-pointer"
+                        >
+                            <i className={`bi ${showForm ? 'bi-x-lg' : 'bi-plus-circle'}`} />
+                            <span>{showForm ? 'Tutup Form' : 'Input Nilai Mandiri'}</span>
+                        </button>
+                    </div>
                 </div>
+
+                {/* Mini Panduan Visual "Cara Download KHS dari MyUnpam" */}
+                {showGuide && (
+                    <div className="mb-5 rounded-3xl border-2 border-blue-200 bg-gradient-to-br from-blue-50/70 to-indigo-50/40 p-5 shadow-xs animate-in fade-in">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 border-b border-blue-100 pb-3">
+                            <div className="flex items-center gap-2.5">
+                                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white font-bold text-base shadow-xs">
+                                    <i className="bi bi-file-earmark-pdf-fill" />
+                                </div>
+                                <div>
+                                    <h4 className="font-bold text-slate-800 text-xs sm:text-sm">
+                                        Panduan Mengunduh Berkas KHS Resmi dari MyUnpam
+                                    </h4>
+                                    <p className="text-[11px] text-slate-500">Ikuti 4 langkah mudah berikut sebelum mengisi form nilai mandiri:</p>
+                                </div>
+                            </div>
+                            <TextToSpeechButton text={guideTtsText} label="Dengar Panduan KHS" />
+                        </div>
+
+                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+                            <div className="rounded-2xl border border-white/80 bg-white/90 p-3.5 shadow-2xs">
+                                <div className="flex items-center gap-2 mb-1.5 text-blue-700 font-bold">
+                                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 text-[11px]">1</span>
+                                    <span>Buka MyUnpam</span>
+                                </div>
+                                <p className="text-slate-600 text-[11px] leading-relaxed">
+                                    Kunjungi portal <strong>my.unpam.ac.id</strong> dan login menggunakan NIM dan kata sandi mahasiswa Anda.
+                                </p>
+                            </div>
+                            <div className="rounded-2xl border border-white/80 bg-white/90 p-3.5 shadow-2xs">
+                                <div className="flex items-center gap-2 mb-1.5 text-blue-700 font-bold">
+                                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 text-[11px]">2</span>
+                                    <span>Menu Nilai / KHS</span>
+                                </div>
+                                <p className="text-slate-600 text-[11px] leading-relaxed">
+                                    Pada navigasi samping atau dashboard akademik, pilih menu <strong>KHS (Kartu Hasil Studi)</strong>.
+                                </p>
+                            </div>
+                            <div className="rounded-2xl border border-white/80 bg-white/90 p-3.5 shadow-2xs">
+                                <div className="flex items-center gap-2 mb-1.5 text-blue-700 font-bold">
+                                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 text-[11px]">3</span>
+                                    <span>Cetak / Unduh PDF</span>
+                                </div>
+                                <p className="text-slate-600 text-[11px] leading-relaxed">
+                                    Pilih semester yang bersangkutan, lalu klik tombol <strong>Cetak / Simpan PDF KHS</strong> ke HP/laptop Anda.
+                                </p>
+                            </div>
+                            <div className="rounded-2xl border border-white/80 bg-white/90 p-3.5 shadow-2xs">
+                                <div className="flex items-center gap-2 mb-1.5 text-emerald-700 font-bold">
+                                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-[11px]">4</span>
+                                    <span>Upload ke LLD</span>
+                                </div>
+                                <p className="text-slate-600 text-[11px] leading-relaxed">
+                                    Unggah file PDF tersebut di form bawah ini agar IPS dan IPK Anda <strong>diverifikasi resmi</strong> oleh admin.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* Form Input Tambah / Edit Nilai Mandiri */}
                 {showForm && (
                     <form onSubmit={submit} className="mb-5 rounded-2xl bg-slate-50/80 p-4 border border-slate-200/80">
+                        {editingItem?.statusVerifikasi === 'ditolak' && (
+                            <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 flex items-start gap-2.5">
+                                <i className="bi bi-exclamation-octagon-fill text-rose-600 text-base mt-0.5 shrink-0" />
+                                <div>
+                                    <span className="font-bold block">Memperbaiki Berkas KHS Semester {editingItem.semester}</span>
+                                    <p className="mt-0.5 text-rose-800">
+                                        <strong>Catatan Admin LLD:</strong> {editingItem.catatanVerifikasi || 'Berkas KHS belum memenuhi standar verifikasi.'}
+                                    </p>
+                                    <span className="text-[11px] text-rose-700 block mt-1">
+                                        Harap periksa kembali angka IPS dan unggah file PDF KHS resmi terbaru di bawah ini.
+                                    </span>
+                                </div>
+                            </div>
+                        )}
+
                         <div className="flex items-center justify-between mb-3 border-b border-slate-200/60 pb-2">
                             <div className="flex items-center gap-2">
                                 <i className={`bi ${editingItem ? 'bi-pencil-square text-amber-500' : 'bi-plus-circle text-[#2196f3]'}`} />
@@ -532,18 +620,30 @@ export default function Akademik({ mahasiswa = {}, akademik = [] }) {
                                             </span>
                                         )}
                                         {status === 'ditolak' && (
-                                            <div>
+                                            <div className="flex flex-col items-start gap-1">
                                                 <span
-                                                    className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 border border-rose-200"
+                                                    className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 border border-rose-200"
                                                     title={r?.catatanVerifikasi || ''}
                                                 >
-                                                    <i className="bi bi-x-circle-fill text-rose-600 text-[10px]" /> Ditolak
+                                                    <i className="bi bi-x-circle-fill text-rose-600 text-[10px]" /> KHS Ditolak Admin
                                                 </span>
                                                 {r?.catatanVerifikasi && (
-                                                    <p className="text-[10px] text-rose-600 mt-0.5 max-w-[150px] line-clamp-1" title={r.catatanVerifikasi}>
-                                                        {r.catatanVerifikasi}
+                                                    <p className="text-[11px] text-rose-700 font-medium bg-rose-50/80 p-1.5 rounded-lg border border-rose-200 max-w-xs" title={r.catatanVerifikasi}>
+                                                        <strong>Alasan:</strong> {r.catatanVerifikasi}
                                                     </p>
                                                 )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        startEdit(r);
+                                                        setShowForm(true);
+                                                        window.scrollTo({ top: 350, behavior: 'smooth' });
+                                                    }}
+                                                    className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1 text-[11px] font-bold shadow-2xs transition cursor-pointer mt-0.5"
+                                                >
+                                                    <i className="bi bi-arrow-repeat" />
+                                                    <span>Perbaiki & Upload Ulang KHS</span>
+                                                </button>
                                             </div>
                                         )}
                                         {r?.fileKhs && (

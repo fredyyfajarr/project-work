@@ -250,6 +250,19 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
                             </span>
                         </div>
 
+                        {/* Banner Informasi Opsi Pengambilan Surat Resmi */}
+                        <div className="mb-4 rounded-2xl border border-blue-100 bg-blue-50/60 p-3 text-xs text-blue-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+                            <div className="flex items-start gap-2">
+                                <i className="bi bi-info-circle-fill text-blue-600 text-sm mt-0.5 shrink-0" />
+                                <div>
+                                    <strong>Ketentuan Berkas Digital vs Fisik LLD:</strong>
+                                    <p className="text-[11px] text-slate-600 mt-0.5">
+                                        Surat yang terbit dapat langsung diunduh dalam bentuk <strong>PDF digital sah</strong>. Apabila instansi Anda mewajibkan cap stempel basah, dokumen fisik dapat diambil di <strong>Kantor LLD, Gedung Viktor Lt. 1 Ruang 114</strong>.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
                         <DataTable
                             perPage={10}
                             data={rows}
@@ -319,26 +332,32 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
                                     label: 'Hasil & Aksi',
                                     className: 'text-right',
                                     render: (it) => (
-                                        <div className="flex items-center justify-end gap-2">
+                                        <div className="flex flex-col items-end gap-1.5">
                                             {it?.file_surat_jadi ? (
-                                                <a
-                                                    href={`/storage/${it.file_surat_jadi}`}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 shadow-xs"
-                                                >
-                                                    <i className="bi bi-download" /> Unduh Surat
-                                                </a>
+                                                <div className="flex flex-col items-end gap-1">
+                                                    <a
+                                                        href={`/storage/${it.file_surat_jadi}`}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 shadow-xs transition"
+                                                    >
+                                                        <i className="bi bi-download" /> Unduh Berkas PDF
+                                                    </a>
+                                                    <span className="text-[10px] text-slate-400 font-medium">
+                                                        📄 Sah Digital • Fisik di LLD Viktor Lt. 1
+                                                    </span>
+                                                </div>
                                             ) : (
-                                                <span className="text-xs text-slate-400 italic">Sedang Diproses</span>
+                                                <span className="text-xs text-slate-400 italic">Sedang Diproses LLD</span>
                                             )}
                                             {it?.status === 'diajukan' && (
                                                 <button
                                                     onClick={() => hapus(it?.id)}
                                                     title="Batalkan Permohonan"
-                                                    className="rounded-lg p-1.5 text-red-500 hover:bg-red-50 hover:text-red-700 transition cursor-pointer"
+                                                    className="inline-flex items-center gap-1 text-[11px] text-red-500 hover:text-red-700 transition cursor-pointer"
                                                 >
-                                                    <i className="bi bi-x-circle text-base" />
+                                                    <i className="bi bi-x-circle" />
+                                                    <span>Batalkan</span>
                                                 </button>
                                             )}
                                         </div>

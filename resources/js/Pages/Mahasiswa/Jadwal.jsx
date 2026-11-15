@@ -315,23 +315,41 @@ export default function Jadwal({ mahasiswa = {}, jadwal = [] }) {
                             columns={[
                                 {
                                     label: 'Semester & Dokumen',
-                                    render: (it) => (
-                                        <div>
-                                            <div className="font-semibold text-slate-800 text-xs">
-                                                {it?.judul_jadwal || `Jadwal Semester ${it?.semester}`}
-                                            </div>
-                                            <div className="text-[11px] text-slate-500 mt-0.5">
-                                                <span className="font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded-md mr-1.5">
-                                                    Semester {it?.semester}
-                                                </span>
-                                                {it?.keterangan ? (
-                                                    <span className="text-slate-600 line-clamp-1 max-w-[200px]" title={it.keterangan}>
-                                                        {it.keterangan}
+                                    render: (it) => {
+                                        const hasAkomodasi = it?.keterangan && (
+                                            it.keterangan.includes('JBI') ||
+                                            it.keterangan.includes('Ramp') ||
+                                            it.keterangan.includes('Lantai 1') ||
+                                            it.keterangan.includes('Screen Reader') ||
+                                            it.keterangan.includes('Rekam Audio') ||
+                                            it.keterangan.includes('Waktu Ujian') ||
+                                            it.keterangan.includes('Volunteer')
+                                        );
+
+                                        return (
+                                            <div>
+                                                <div className="font-semibold text-slate-800 text-xs">
+                                                    {it?.judul_jadwal || `Jadwal Semester ${it?.semester}`}
+                                                </div>
+                                                <div className="text-[11px] text-slate-500 mt-0.5">
+                                                    <span className="font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded-md mr-1.5">
+                                                        Semester {it?.semester}
                                                     </span>
-                                                ) : '-'}
+                                                    {it?.keterangan ? (
+                                                        <span className="text-slate-600 line-clamp-1 max-w-[200px]" title={it.keterangan}>
+                                                            {it.keterangan}
+                                                        </span>
+                                                    ) : '-'}
+                                                </div>
+                                                {hasAkomodasi && (
+                                                    <div className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-md px-2 py-0.5 w-fit">
+                                                        <i className="bi bi-universal-access" />
+                                                        <span>Akomodasi Khusus Terdaftar (Dipantau LLD)</span>
+                                                    </div>
+                                                )}
                                             </div>
-                                        </div>
-                                    ),
+                                        );
+                                    },
                                 },
                                 {
                                     label: 'Waktu Upload',
