@@ -58,10 +58,18 @@ class MahasiswaDashboardController extends Controller
         $luaranList = $mahasiswa->luaran()->latest()->get();
         $aspirasiTerbaru = $mahasiswa->aspirasi()->latest()->first();
 
+        $month = (int) date('n');
+        $year = (int) date('Y');
+        $semesterAktif = $month >= 9
+            ? "Semester Ganjil {$year}/".($year + 1)
+            : ($month <= 2
+                ? 'Semester Ganjil '.($year - 1)."/{$year}"
+                : 'Semester Genap '.($year - 1)."/{$year}");
+
         return Inertia::render('Mahasiswa/Dashboard', [
             'mahasiswa' => $mahasiswa,
             'akademik' => $akademik,
-            'latest' => $akademik->sortByDesc('semester')->first(),
+            'latest' => $akademik->where('statusVerifikasi', '!=', 'ditolak')->sortByDesc('semester')->first() ?? $akademik->sortByDesc('semester')->first(),
             'luaranCount' => $luaranList->count(),
             'luaranPending' => $luaranList->where('status', 'pending')->count(),
             'luaranValid' => $luaranList->where('status', 'diterima')->count(),
@@ -71,7 +79,7 @@ class MahasiswaDashboardController extends Controller
             'jadwalCount' => $mahasiswa->jadwal()->count(),
             'latestJadwal' => $latestJadwal,
             'informasiLayanan' => [
-                'semesterAktif' => 'Semester Ganjil 2025/2026',
+                'semesterAktif' => $semesterAktif,
                 'layananDisabilitas' => 'Lembaga Layanan Disabilitas (LLD) UNPAM',
                 'kontakHelpdesk' => 'Helpdesk LLD Gedung Viktor Lt. 1 & Serang',
                 'jadwalUploadStatus' => $latestJadwal ? 'Sudah Mengunggah' : 'Belum Mengunggah',
@@ -327,6 +335,10 @@ class MahasiswaDashboardController extends Controller
         $mahasiswa = $this->currentMahasiswa();
         $m = MilestoneAkademik::where('idMahasiswa', $mahasiswa->idMahasiswa)->findOrFail($id);
 
+        if ($m->status !== 'terdaftar') {
+            return back()->with('error', 'Tahapan yang sudah diproses atau disetujui LLD tidak dapat dihapus.');
+        }
+
         if ($m->berkas_bukti && ! Str::startsWith($m->berkas_bukti, ['http://', 'https://'])) {
             Storage::disk('public')->delete($m->berkas_bukti);
         }
@@ -406,6 +418,10 @@ class MahasiswaDashboardController extends Controller
         $mahasiswa = $this->currentMahasiswa();
         $s = PermohonanSurat::where('idMahasiswa', $mahasiswa->idMahasiswa)->findOrFail($id);
 
+        if ($s->status !== 'diajukan') {
+            return back()->with('error', 'Permohonan surat yang sudah diproses atau selesai tidak dapat dibatalkan.');
+        }
+
         if ($s->file_lampiran) {
             foreach ($s->lampiran_list as $fPath) {
                 if (! Str::startsWith($fPath, ['http://', 'https://'])) {
@@ -457,6 +473,11 @@ class MahasiswaDashboardController extends Controller
     {
         $mahasiswa = $this->currentMahasiswa();
         $akademik = Akademik::where('idMahasiswa', $mahasiswa->idMahasiswa)->findOrFail($id);
+
+        if ($akademik->statusVerifikasi === 'valid') {
+            return back()->with('error', 'Data akademik yang sudah diverifikasi resmi LLD/BAAK tidak dapat diubah mandiri.');
+        }
+
         $data = $request->validated();
         $duplikat = Akademik::where('idMahasiswa', $mahasiswa->idMahasiswa)->where('semester', $data['semester'])->where('idAkademik', '!=', $akademik->idAkademik)->exists();
         if ($duplikat) {
@@ -491,6 +512,11 @@ class MahasiswaDashboardController extends Controller
     {
         $mahasiswa = $this->currentMahasiswa();
         $akademik = Akademik::where('idMahasiswa', $mahasiswa->idMahasiswa)->findOrFail($id);
+
+        if ($akademik->statusVerifikasi === 'valid') {
+            return back()->with('error', 'Data akademik yang sudah diverifikasi resmi LLD/BAAK tidak dapat dihapus mandiri.');
+        }
+
         $sem = $akademik->semester;
 
         if ($akademik->fileKhs && ! Str::startsWith($akademik->fileKhs, ['http://', 'https://'])) {
@@ -545,7 +571,7 @@ class MahasiswaDashboardController extends Controller
             'judul' => ['required', 'string', 'max:255'],
             'jenisLuaran' => ['required', 'string', 'max:100'],
             'tingkat' => ['nullable', 'string', 'max:100'],
-            'tahun' => ['nullable', 'numeric'],
+            'tahun' => ['nullable', 'string', 'max:50'],
             'deskripsi' => ['nullable', 'string'],
             'fileBukti' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
         ]);

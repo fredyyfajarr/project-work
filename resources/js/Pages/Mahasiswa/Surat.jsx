@@ -347,6 +347,14 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
                                                         📄 Sah Digital • Fisik di LLD Viktor Lt. 1
                                                     </span>
                                                 </div>
+                                            ) : it?.status === 'ditolak' ? (
+                                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600">
+                                                    <i className="bi bi-x-circle-fill" /> Ditolak (Lihat Catatan)
+                                                </span>
+                                            ) : it?.status === 'selesai' ? (
+                                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                                                    <i className="bi bi-building-check" /> Ambil Fisik di LLD Viktor Lt. 1
+                                                </span>
                                             ) : (
                                                 <span className="text-xs text-slate-400 italic">Sedang Diproses LLD</span>
                                             )}

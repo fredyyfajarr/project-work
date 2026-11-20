@@ -167,8 +167,8 @@ export default function Detail({ m = null, mahasiswa = null }) {
             />
 
             <div className="space-y-6">
-                {/* Banner Verifikasi Pas Foto Resmi (Jika ada pengajuan pending) */}
-                {mhs.fotoProfilStatus === 'pending' && mhs.fotoProfilPending && (
+                {/* Banner Verifikasi Pas Foto Resmi (Khusus Admin, jika ada pengajuan pending) */}
+                {isAdmin && mhs.fotoProfilStatus === 'pending' && mhs.fotoProfilPending && (
                     <div className="rounded-3xl border-2 border-amber-300 bg-amber-50/90 p-5 shadow-sm">
                         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                             <div className="flex items-start gap-4">

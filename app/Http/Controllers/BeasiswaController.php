@@ -98,7 +98,7 @@ class BeasiswaController extends Controller
         $synced = 0;
         foreach ($recipients as $m) {
             $cleanJenis = trim(str_replace("\n", ' ', $m->jalurMasuk));
-            Beasiswa::updateOrCreate(
+            $record = Beasiswa::firstOrCreate(
                 ['idMahasiswa' => $m->idMahasiswa],
                 [
                     'nikKtp' => $m->nik,
@@ -111,7 +111,9 @@ class BeasiswaController extends Controller
                     'periode' => 'Tahun 2024/2025',
                 ]
             );
-            $synced++;
+            if ($record->wasRecentlyCreated) {
+                $synced++;
+            }
         }
 
         return $synced;

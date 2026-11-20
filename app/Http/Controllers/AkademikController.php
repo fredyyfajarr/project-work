@@ -115,6 +115,9 @@ class AkademikController extends Controller
             'catatanVerifikasi' => $request->catatan,
         ]);
 
+        Akademik::recalculateForMahasiswa((int) $akademik->idMahasiswa);
+        Cache::forget('statistik.detail');
+
         $statusLabel = $request->status === 'valid' ? 'disetujui' : 'ditolak';
         $mahasiswa = Mahasiswa::find($akademik->idMahasiswa);
 

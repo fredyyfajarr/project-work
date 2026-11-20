@@ -31,13 +31,15 @@ Dokumen pelacakan fitur dan hasil evolusi dari versi lama (Laravel 10 Blade) men
 ---
 
 ## 3. Portal Mahasiswa Self-Service (`Mahasiswa/*`)
-- [x] Dashboard Mahasiswa (Ringkasan IPK, IPS terakhir, status akademik, pengumuman, pintasan layanan)
-- [x] Pengelolaan Profil Mandiri (pembaruan email, no. WhatsApp, alamat domisili, foto profil, dan ganti password)
-- [x] Kelola Nilai & KHS Mandiri (CRUD nilai per semester, kalkulasi IPK/IPS, pencegahan input semester ganda)
-- [x] Kelola Jadwal Perkuliahan (Unggah jadwal PDF/gambar per semester, preview, unduh terproteksi IDOR)
-- [x] Kelola Luaran & Prestasi (Unggah bukti sertifikat/foto, status validasi pending/diterima/ditolak)
-- [x] Pengajuan Beasiswa (Input data rekening bank, upload cover buku tabungan, pantau status verifikasi)
-- [x] Kelola Aspirasi Mahasiswa (Kirim keluhan/masukan, pantau status Diajukan/Diproses/Selesai, dan lihat tanggapan resmi dari pihak LLD)
+- [x] Dashboard Mahasiswa Inklusif (Ringkasan IPK, IPS terakhir, **Checklist Panduan Mandiri Semester**, **Early Warning System (EWS)** otomatis saat IPK < 2.75 dengan pintasan tutor sebaya, dan **Asisten Suara TTS Bahasa Indonesia**)
+- [x] Pengelolaan Profil Mandiri (pembaruan email, no. WhatsApp, alamat domisili, pengajuan pas foto resmi almamater dengan ACC Admin, upload KTP/KK/ID Card/TOEFL, dan ganti password)
+- [x] Kelola Nilai & KHS Mandiri (CRUD nilai per semester dengan preset klik cepat, **Panduan Visual Unduh KHS MyUnpam + Audio TTS**, verifikasi KHS oleh admin, **alur perbaikan KHS ditolak**, penguncian nilai terverifikasi `valid`, serta pengecualian KHS ditolak dari IPK kumulatif)
+- [x] Kelola Jadwal Perkuliahan (Unggah jadwal PDF/gambar per semester, preset kebutuhan akomodasi disabilitas `JBI / Ramp / Screen Reader / Rekam Audio / Tambahan Waktu Ujian`, penanda akomodasi terkoordinasi LLD, preview, unduh terproteksi IDOR)
+- [x] Kelola Luaran & Prestasi (Preset luaran disabilitas, dikte suara anti-titik liar, format tahun akademik TS, unggah bukti sertifikat/foto, status validasi pending/diterima/ditolak)
+- [x] Pengajuan Beasiswa (Input data rekening bank, upload cover buku tabungan, pantau status verifikasi & SK Ketentuan Rektor)
+- [x] Permohonan Surat Resmi ke LLD (Pilih template dinamis, multi-lampiran hingga 5 berkas, dikte suara, **Audio TTS pembaca status & catatan admin**, unduh PDF surat jadi, serta penanda berkas digital sah vs pengambilan fisik di LLD Viktor Lt. 1)
+- [x] Milestone Akademik Kelulusan (Pendaftaran & pelacakan tahapan Seminar Proposal, Sidang Skripsi, dan Wisuda beserta unggah bukti)
+- [x] Kelola Aspirasi Mahasiswa (Preset keluhan aksesibilitas kampus, dikte suara, prefill otomatis dari EWS, pantau status Diajukan/Diproses/Selesai, dan **Audio TTS tanggapan resmi LLD**)
 
 ---
 
@@ -72,8 +74,9 @@ Dokumen pelacakan fitur dan hasil evolusi dari versi lama (Laravel 10 Blade) men
 - [x] Role-Based Access Control (RBAC) Spatie multi-level:
   - Proteksi middleware pada level rute di `routes/web.php` (HTTP 403 Forbidden bila akses tidak sah)
   - Auto-synchronization peran ke tabel `model_has_roles` via hook `booted()` model `User.php`
-- [x] Proteksi IDOR pada unduhan berkas jadwal perkuliahan (`FileController::jadwal`)
+- [x] Proteksi IDOR pada unduhan berkas jadwal perkuliahan (`FileController::jadwal` untuk peran `mahasiswa` & `alumni`)
 - [x] Validasi ekstensi MIME dan batas ukuran file ketat (2MB - 5MB) pada seluruh FormRequest
+- [x] Zero Browser Native Alert/Confirm (100% modal dialog kustom & global interceptor)
 - [x] Clean Architecture: Controllers tipis, FormRequests Bahasa Indonesia, Dedicated Services Layer
-- [x] Automated Test Suite: 14 feature test cases (33 assertions) — 100% PASS
-- [x] Kompilasi Frontend Vite: 715 modules transformed tanpa error
+- [x] Automated Test Suite: **34 feature & unit test cases — 100% PASS**
+- [x] Kompilasi Frontend Vite: 733 modules transformed tanpa error

@@ -195,11 +195,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
                     Route::get('/{id}/edit', [MahasiswaController::class, 'edit'])->name('edit')->whereNumber('id');
                     Route::put('/{id}', [MahasiswaController::class, 'update'])->name('update')->whereNumber('id');
                     Route::delete('/{id}', [MahasiswaController::class, 'destroy'])->name('destroy')->whereNumber('id');
+                    Route::post('/{id}/verifikasi-foto', [MahasiswaController::class, 'verifikasiFoto'])->name('verifikasi-foto')->whereNumber('id');
                 });
 
                 Route::get('/{id}', [MahasiswaController::class, 'detail'])->name('show')->whereNumber('id');
                 Route::get('/{id}/cetak-biodata', [MahasiswaController::class, 'cetakBiodata'])->name('cetak')->whereNumber('id');
-                Route::post('/{id}/verifikasi-foto', [MahasiswaController::class, 'verifikasiFoto'])->name('verifikasi-foto')->whereNumber('id');
             });
 
             Route::prefix('alumni')->name('alumni.')->group(function () {

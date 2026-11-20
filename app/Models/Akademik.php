@@ -53,6 +53,10 @@ class Akademik extends Model
         $count = 0;
 
         foreach ($records as $item) {
+            if ($item->statusVerifikasi === 'ditolak') {
+                continue;
+            }
+
             $runningSum += (float) $item->ips;
             $count++;
             $calculatedIpk = round($runningSum / $count, 2);

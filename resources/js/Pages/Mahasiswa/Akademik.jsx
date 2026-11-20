@@ -679,22 +679,31 @@ export default function Akademik({ mahasiswa = {}, akademik = [] }) {
                             label: 'Aksi',
                             className: 'text-right',
                             render: (r) => (
-                                <div className="flex items-center justify-end gap-1">
-                                    <button
-                                        onClick={() => startEdit(r)}
-                                        title="Edit Nilai Semester"
-                                        className="rounded-lg p-1.5 text-blue-600 hover:bg-blue-50 transition cursor-pointer"
+                                r?.statusVerifikasi === 'valid' ? (
+                                    <span
+                                        title="Nilai sudah diverifikasi resmi LLD/BAAK sehingga terkunci dari perubahan mandiri"
+                                        className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500"
                                     >
-                                        <i className="bi bi-pencil-square text-sm" />
-                                    </button>
-                                    <button
-                                        onClick={() => hapus(r?.idAkademik || r?.id)}
-                                        title="Hapus Catatan Semester"
-                                        className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                                    >
-                                        <i className="bi bi-trash text-sm" />
-                                    </button>
-                                </div>
+                                        <i className="bi bi-lock-fill text-[10px]" /> Terkunci
+                                    </span>
+                                ) : (
+                                    <div className="flex items-center justify-end gap-1">
+                                        <button
+                                            onClick={() => startEdit(r)}
+                                            title="Edit Nilai Semester"
+                                            className="rounded-lg p-1.5 text-blue-600 hover:bg-blue-50 transition cursor-pointer"
+                                        >
+                                            <i className="bi bi-pencil-square text-sm" />
+                                        </button>
+                                        <button
+                                            onClick={() => hapus(r?.idAkademik || r?.id)}
+                                            title="Hapus Catatan Semester"
+                                            className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                                        >
+                                            <i className="bi bi-trash text-sm" />
+                                        </button>
+                                    </div>
+                                )
                             ),
                         },
                     ]}

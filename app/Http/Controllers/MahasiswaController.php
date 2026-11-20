@@ -216,6 +216,10 @@ class MahasiswaController extends Controller
             $m->luaran()->delete();
             $m->jadwal()->delete();
             $m->aspirasi()->delete();
+            $m->beasiswa()->delete();
+            $m->milestone()->delete();
+            $m->permohonanSurat()->delete();
+            \App\Models\TracerStudy::where('idMahasiswa', $m->idMahasiswa)->delete();
             $m->akun()->delete();
             $m->delete();
             Aktivitas::create(['user_id' => $adminId, 'aktivitas' => 'Menghapus mahasiswa "'.$nama.'" beserta data terkait']);

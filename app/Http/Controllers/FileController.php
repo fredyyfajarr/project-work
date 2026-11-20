@@ -16,7 +16,7 @@ class FileController extends Controller
 
         abort_if(! $user, 403);
 
-        if (($user->role ?? '') === 'mahasiswa' && (int) $jadwal->idMahasiswa !== (int) $user->idMahasiswa) {
+        if (in_array($user->role ?? '', ['mahasiswa', 'alumni'], true) && (int) $jadwal->idMahasiswa !== (int) $user->idMahasiswa) {
             abort(403, 'Anda tidak berhak mengunduh file ini.');
         }
 
@@ -39,7 +39,7 @@ class FileController extends Controller
 
         abort_if(! $user, 403);
 
-        if (($user->role ?? '') === 'mahasiswa' && (int) $jadwal->idMahasiswa !== (int) $user->idMahasiswa) {
+        if (in_array($user->role ?? '', ['mahasiswa', 'alumni'], true) && (int) $jadwal->idMahasiswa !== (int) $user->idMahasiswa) {
             abort(403, 'Anda tidak berhak melihat file ini.');
         }
 

@@ -178,4 +178,72 @@ class AkademikRecalculateTest extends TestCase
         $this->assertEquals('ditolak', $akademik->fresh()->statusVerifikasi);
         $this->assertEquals('KHS buram, mohon upload ulang screenshot yang jelas', $akademik->fresh()->catatanVerifikasi);
     }
+
+    public function test_verified_akademik_locked_and_rejected_excluded_from_ipk(): void
+    {
+        $admin = User::create([
+            'username' => 'admin_lock_test',
+            'email' => 'admin_lock@unpam.ac.id',
+            'password' => Hash::make('password123'),
+            'role' => 'admin',
+            'status' => 'aktif',
+        ]);
+
+        $mhs = Mahasiswa::create([
+            'nim' => '231011400777',
+            'nama' => 'Siti Aminah',
+            'jurusan' => 'S1 Akuntansi',
+            'status' => 'aktif',
+        ]);
+
+        $student = User::create([
+            'username' => '231011400777',
+            'email' => 'siti@unpam.ac.id',
+            'password' => Hash::make('password123'),
+            'role' => 'mahasiswa',
+            'idMahasiswa' => $mhs->idMahasiswa,
+            'status' => 'aktif',
+        ]);
+
+        // Semester 1 valid (IPS 3.60)
+        $this->actingAs($admin)->post('/admin/akademik', [
+            'idMahasiswa' => $mhs->idMahasiswa,
+            'semester' => 1,
+            'ips' => 3.60,
+        ]);
+        $sem1 = Akademik::where('idMahasiswa', $mhs->idMahasiswa)->where('semester', 1)->first();
+
+        // Mahasiswa tidak boleh edit atau hapus semester 1 yang sudah valid
+        $this->actingAs($student)->put("/mahasiswa/akademik/{$sem1->idAkademik}", [
+            'semester' => 1,
+            'ips' => 4.00,
+        ])->assertSessionHas('error');
+        $this->assertEquals(3.60, (float) $sem1->fresh()->ips);
+
+        $this->actingAs($student)->delete("/mahasiswa/akademik/{$sem1->idAkademik}")
+            ->assertSessionHas('error');
+        $this->assertNotNull(Akademik::find($sem1->idAkademik));
+
+        // Mahasiswa input semester 2 (IPS 1.00) lalu ditolak admin, dan semester 3 (IPS 3.80) valid
+        $this->actingAs($student)->post('/mahasiswa/akademik', [
+            'semester' => 2,
+            'ips' => 1.00,
+        ]);
+        $sem2 = Akademik::where('idMahasiswa', $mhs->idMahasiswa)->where('semester', 2)->first();
+
+        $this->actingAs($admin)->post("/admin/akademik/{$sem2->idAkademik}/verifikasi", [
+            'status' => 'ditolak',
+            'catatan' => 'Nilai tidak sesuai KHS',
+        ]);
+
+        $this->actingAs($admin)->post('/admin/akademik', [
+            'idMahasiswa' => $mhs->idMahasiswa,
+            'semester' => 3,
+            'ips' => 3.80,
+        ]);
+        $sem3 = Akademik::where('idMahasiswa', $mhs->idMahasiswa)->where('semester', 3)->first();
+
+        // IPK semester 3 harus (3.60 + 3.80) / 2 = 3.70 (semester 2 yang ditolak tidak dihitung)
+        $this->assertEquals(3.70, (float) $sem3->fresh()->ipk);
+    }
 }

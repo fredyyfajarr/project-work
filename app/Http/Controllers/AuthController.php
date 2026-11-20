@@ -63,6 +63,14 @@ class AuthController extends Controller
         $isAlumni = $user->role === 'alumni' || ($user->role === 'mahasiswa' && strtolower((string) $user->mahasiswa?->status) === 'lulus');
 
         if ($isAlumni) {
+            if ($user->role !== 'alumni') {
+                $user->role = 'alumni';
+                $user->save();
+                try {
+                    $user->syncRoles(['alumni']);
+                } catch (\Throwable) {
+                }
+            }
             if ($intended && ! str_contains($intended, '/alumni')) {
                 $request->session()->forget('url.intended');
             }

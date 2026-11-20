@@ -63,6 +63,9 @@ class PermohonanSuratController extends Controller
         ];
 
         if ($request->hasFile('file_surat_jadi')) {
+            if ($surat->file_surat_jadi && ! \Illuminate\Support\Str::startsWith($surat->file_surat_jadi, ['http://', 'https://'])) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($surat->file_surat_jadi);
+            }
             $payload['file_surat_jadi'] = $request->file('file_surat_jadi')->store('surat/selesai', 'public');
         }
 
