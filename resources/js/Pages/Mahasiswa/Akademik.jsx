@@ -6,20 +6,95 @@ import Badge from '../../Components/Badge';
 import TextToSpeechButton from '../../Components/TextToSpeechButton';
 import { confirmAction } from '../../lib/confirm';
 
-export default function Akademik({ mahasiswa = {}, akademik = [] }) {
+export default function Akademik({ mahasiswa = {}, akademik = [], maxSemester = 8 }) {
     const m = mahasiswa || {};
     const rows = Array.isArray(akademik) ? akademik : [];
     const latest = rows.length > 0 ? rows[rows.length - 1] : null;
+    const allowedMax = Math.max(1, Math.min(14, Number(maxSemester) || 8));
 
     const [showForm, setShowForm] = useState(false);
+    const [formMode, setFormMode] = useState('single'); // 'single' | 'bulk'
     const [editingItem, setEditingItem] = useState(null);
     const [showGuide, setShowGuide] = useState(false);
+    const [bulkEntries, setBulkEntries] = useState({});
+    const [bulkProcessing, setBulkProcessing] = useState(false);
+    const [bulkError, setBulkError] = useState('');
     const form = useForm({
         semester: '',
         ips: '',
         ipk: '',
         fileKhs: null,
     });
+
+    const bulkEligibleSemesters = Array.from({ length: allowedMax }, (_, i) => i + 1).filter((s) => {
+        const rec = rows.find((r) => Number(r.semester) === s);
+        return !rec || rec.statusVerifikasi === 'ditolak';
+    });
+
+    const updateBulkRow = (semester, field, value) => {
+        setBulkError('');
+        setBulkEntries((prev) => ({
+            ...prev,
+            [semester]: {
+                ips: prev[semester]?.ips ?? '',
+                fileKhs: prev[semester]?.fileKhs ?? null,
+                [field]: value,
+            },
+        }));
+    };
+
+    const filledBulkCount = bulkEligibleSemesters.filter((s) => {
+        const entry = bulkEntries[s];
+        return entry && String(entry.ips || '').trim() !== '' && entry.fileKhs;
+    }).length;
+
+    const submitBulk = (e) => {
+        e.preventDefault();
+        setBulkError('');
+
+        const activeRows = bulkEligibleSemesters
+            .map((s) => ({ semester: s, ...(bulkEntries[s] || {}) }))
+            .filter((item) => String(item.ips || '').trim() !== '' || item.fileKhs);
+
+        if (activeRows.length === 0) {
+            setBulkError('Isi nilai IPS dan unggah bukti KHS minimal untuk satu semester.');
+            return;
+        }
+
+        for (const item of activeRows) {
+            const ipsNum = parseFloat(item.ips);
+            if (isNaN(ipsNum) || ipsNum < 0 || ipsNum > 4) {
+                setBulkError(`Nilai IPS Semester ${item.semester} wajib diisi antara 0.00 hingga 4.00.`);
+                return;
+            }
+            if (!item.fileKhs) {
+                setBulkError(`Bukti KHS resmi MyUNPAM wajib diunggah untuk Semester ${item.semester}.`);
+                return;
+            }
+        }
+
+        const payload = new FormData();
+        activeRows.forEach((item, idx) => {
+            payload.append(`entries[${idx}][semester]`, String(item.semester));
+            payload.append(`entries[${idx}][ips]`, String(item.ips));
+            payload.append(`entries[${idx}][fileKhs]`, item.fileKhs);
+        });
+
+        router.post('/mahasiswa/akademik/bulk', payload, {
+            preserveScroll: true,
+            forceFormData: true,
+            onStart: () => setBulkProcessing(true),
+            onFinish: () => setBulkProcessing(false),
+            onSuccess: () => {
+                setBulkEntries({});
+                setShowForm(false);
+            },
+            onError: (errors) => {
+                const firstErr = Object.values(errors || {})[0];
+                if (firstErr) setBulkError(String(firstErr));
+            },
+        });
+    };
 
     const guideTtsText = 'Panduan Mengunduh Berkas KHS dari MyUnpam. Langkah satu: buka website my.unpam.ac.id dan masuk dengan akun NIM Anda. Langkah dua: buka menu KHS pada bilah menu akademik. Langkah tiga: pilih semester yang ingin dilihat, lalu klik tombol Cetak atau Simpan PDF. Langkah empat: unggah berkas PDF tersebut ke form di portal ini agar dapat diverifikasi oleh admin Lembaga Layanan Disabilitas.';
 
@@ -49,6 +124,7 @@ export default function Akademik({ mahasiswa = {}, akademik = [] }) {
 
     const startEdit = (r) => {
         setEditingItem(r);
+        setFormMode('single');
         form.setData({
             semester: r?.semester ?? '',
             ips: r?.ips != null ? String(r.ips) : '',
@@ -257,18 +333,36 @@ export default function Akademik({ mahasiswa = {}, akademik = [] }) {
                         </button>
 
                         <button
+                            type="button"
                             onClick={() => {
-                                if (showForm) {
+                                cancelEdit();
+                                if (showForm && formMode === 'bulk') {
+                                    setShowForm(false);
+                                } else {
+                                    setFormMode('bulk');
+                                    setShowForm(true);
+                                }
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition cursor-pointer"
+                        >
+                            <i className={`bi ${showForm && formMode === 'bulk' ? 'bi-x-lg' : 'bi-cloud-arrow-up-fill'}`} />
+                            <span>{showForm && formMode === 'bulk' ? 'Tutup Upload Massal' : `Upload Sekaligus (Smt 1–${allowedMax})`}</span>
+                        </button>
+
+                        <button
+                            onClick={() => {
+                                if (showForm && formMode === 'single') {
                                     cancelEdit();
                                     setShowForm(false);
                                 } else {
+                                    setFormMode('single');
                                     setShowForm(true);
                                 }
                             }}
                             className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-bold text-[#2196f3] hover:bg-blue-100 transition cursor-pointer"
                         >
-                            <i className={`bi ${showForm ? 'bi-x-lg' : 'bi-plus-circle'}`} />
-                            <span>{showForm ? 'Tutup Form' : 'Input Nilai Mandiri'}</span>
+                            <i className={`bi ${showForm && formMode === 'single' ? 'bi-x-lg' : 'bi-plus-circle'}`} />
+                            <span>{showForm && formMode === 'single' ? 'Tutup Form' : 'Input 1 Semester'}</span>
                         </button>
                     </div>
                 </div>
@@ -332,8 +426,147 @@ export default function Akademik({ mahasiswa = {}, akademik = [] }) {
                     </div>
                 )}
 
-                {/* Form Input Tambah / Edit Nilai Mandiri */}
-                {showForm && (
+                {/* Form Upload Sekaligus (Bulk Upload per Semester yang Sudah Ditempuh) */}
+                {showForm && formMode === 'bulk' && !editingItem && (
+                    <form onSubmit={submitBulk} className="mb-5 rounded-2xl bg-indigo-50/40 p-4 sm:p-5 border border-indigo-200/80">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 border-b border-indigo-100 pb-3">
+                            <div>
+                                <h4 className="font-bold text-indigo-950 text-xs sm:text-sm flex items-center gap-1.5">
+                                    <i className="bi bi-cloud-arrow-up-fill text-indigo-600" />
+                                    Upload Nilai & Bukti KHS Sekaligus (Semester 1 s.d. {allowedMax})
+                                </h4>
+                                <p className="text-[11px] text-slate-600 mt-0.5">
+                                    Semester di atas <strong>Semester {allowedMax}</strong> otomatis terkunci sesuai angkatan ({m.angkatan || '-'}). Isi semester yang sudah memiliki KHS resmi lalu klik simpan sekali.
+                                </p>
+                            </div>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-white border border-indigo-200 px-3 py-1 text-[11px] font-bold text-indigo-700 shrink-0 self-start sm:self-auto">
+                                <i className="bi bi-unlock-fill text-emerald-600" /> Terbuka s.d. Smt {allowedMax}
+                            </span>
+                        </div>
+
+                        {bulkError && (
+                            <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 flex items-center gap-2">
+                                <i className="bi bi-exclamation-triangle-fill text-rose-600" />
+                                <span>{bulkError}</span>
+                            </div>
+                        )}
+
+                        {bulkEligibleSemesters.length === 0 ? (
+                            <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-center text-xs text-emerald-800">
+                                <i className="bi bi-patch-check-fill text-emerald-600 text-lg block mb-1" />
+                                <strong>Seluruh semester yang telah Anda tempuh (Semester 1 s.d. {allowedMax}) sudah terdata!</strong>
+                                <p className="text-[11px] text-emerald-700 mt-0.5">Semester berikutnya akan otomatis terbuka saat Anda memasuki semester baru.</p>
+                            </div>
+                        ) : (
+                            <>
+                                <div className="space-y-3">
+                                    {bulkEligibleSemesters.map((s) => {
+                                        const existingRec = rows.find((r) => Number(r.semester) === s);
+                                        const entry = bulkEntries[s] || { ips: '', fileKhs: null };
+                                        const isReady = String(entry.ips || '').trim() !== '' && Boolean(entry.fileKhs);
+                                        return (
+                                            <div
+                                                key={s}
+                                                className={`rounded-2xl border p-3.5 transition ${
+                                                    isReady ? 'bg-emerald-50/40 border-emerald-300' : 'bg-white border-slate-200/80'
+                                                }`}
+                                            >
+                                                <div className="grid gap-3 md:grid-cols-12 items-start">
+                                                    <div className="md:col-span-2 flex items-center gap-2 pt-1">
+                                                        <span className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-black ${
+                                                            isReady ? 'bg-emerald-600 text-white' : 'bg-indigo-100 text-indigo-800'
+                                                        }`}>
+                                                            {isReady && <i className="bi bi-check2" />}
+                                                            Semester {s}
+                                                        </span>
+                                                        {existingRec?.statusVerifikasi === 'ditolak' && (
+                                                            <span className="rounded-md bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
+                                                                Perbaikan
+                                                            </span>
+                                                        )}
+                                                    </div>
+
+                                                    <div className="md:col-span-5">
+                                                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                                            IPS Semester {s} (0.00 - 4.00)
+                                                        </label>
+                                                        <div className="flex items-center gap-1.5">
+                                                            <input
+                                                                type="number"
+                                                                step="0.01"
+                                                                min="0"
+                                                                max="4"
+                                                                value={entry.ips}
+                                                                onChange={(e) => updateBulkRow(s, 'ips', e.target.value)}
+                                                                placeholder="Contoh: 3.50"
+                                                                className="w-28 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-indigo-500"
+                                                            />
+                                                            <div className="flex flex-wrap gap-1">
+                                                                {['3.00', '3.25', '3.50', '3.75', '4.00'].map((preset) => (
+                                                                    <button
+                                                                        key={preset}
+                                                                        type="button"
+                                                                        onClick={() => updateBulkRow(s, 'ips', preset)}
+                                                                        className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold transition cursor-pointer ${
+                                                                            entry.ips === preset
+                                                                                ? 'bg-indigo-600 text-white'
+                                                                                : 'bg-slate-50 text-indigo-700 hover:bg-indigo-50 border border-indigo-200'
+                                                                        }`}
+                                                                    >
+                                                                        {preset}
+                                                                    </button>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="md:col-span-5">
+                                                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                                            Bukti KHS Resmi MyUNPAM Smt {s} <span className="text-rose-500">*</span>
+                                                        </label>
+                                                        <input
+                                                            type="file"
+                                                            accept=".pdf,.jpg,.jpeg,.png"
+                                                            onChange={(e) => updateBulkRow(s, 'fileKhs', e.target.files[0] || null)}
+                                                            className="w-full text-[11px] text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"
+                                                        />
+                                                        {entry.fileKhs && (
+                                                            <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
+                                                                <i className="bi bi-file-earmark-check-fill" /> {entry.fileKhs.name}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                <div className="mt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pt-3 border-t border-indigo-100">
+                                    <span className="text-[11px] text-slate-500">
+                                        <i className="bi bi-info-circle text-indigo-600 mr-1" />
+                                        Anda tidak wajib mengisi semua baris sekaligus; cukup isi semester yang berkas KHS-nya sudah siap.
+                                    </span>
+                                    <button
+                                        type="submit"
+                                        disabled={bulkProcessing || filledBulkCount === 0}
+                                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition cursor-pointer disabled:opacity-50"
+                                    >
+                                        <i className="bi bi-cloud-arrow-up-fill" />
+                                        <span>
+                                            {bulkProcessing
+                                                ? 'Mengunggah...'
+                                                : `Unggah ${filledBulkCount} Semester Sekaligus`}
+                                        </span>
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                    </form>
+                )}
+
+                {/* Form Input Tambah / Edit Nilai Mandiri (1 Semester) */}
+                {showForm && (formMode === 'single' || editingItem) && (
                     <form onSubmit={submit} className="mb-5 rounded-2xl bg-slate-50/80 p-4 border border-slate-200/80">
                         {editingItem?.statusVerifikasi === 'ditolak' && (
                             <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 flex items-start gap-2.5">
@@ -369,28 +602,53 @@ export default function Akademik({ mahasiswa = {}, akademik = [] }) {
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            {/* Semester Selection dengan Pill Button Group */}
+                            {/* Semester Selection dengan Pill Button Group & Penguncian Semester Belum Ditempuh */}
                             <div>
-                                <label className="text-xs font-semibold text-slate-700">Pilih Semester *</label>
+                                <div className="flex items-center justify-between">
+                                    <label className="text-xs font-semibold text-slate-700">Pilih Semester *</label>
+                                    <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">
+                                        Terbuka s.d. Smt {allowedMax}
+                                    </span>
+                                </div>
                                 <div className="flex flex-wrap items-center gap-1.5 mt-1.5 mb-2">
-                                    {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => {
+                                    {Array.from({ length: Math.max(8, allowedMax) }, (_, i) => i + 1).map((s) => {
                                         const isSelected = String(form.data.semester) === String(s);
-                                        const isFilled = rows.some((r) => Number(r.semester) === s && (!editingItem || Number(editingItem.semester) !== s));
+                                        const rec = rows.find((r) => Number(r.semester) === s);
+                                        const isFilled = Boolean(rec && (!editingItem || Number(editingItem.semester) !== s));
+                                        const isVerified = Boolean(rec && rec.statusVerifikasi === 'valid' && (!editingItem || Number(editingItem.semester) !== s));
+                                        const isLocked = s > allowedMax;
                                         return (
                                             <button
                                                 type="button"
                                                 key={s}
-                                                onClick={() => form.setData('semester', String(s))}
-                                                className={`rounded-xl px-2.5 py-1 text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
-                                                    isSelected
-                                                        ? 'bg-[#2196f3] text-white shadow-xs'
+                                                disabled={isLocked || isVerified}
+                                                title={
+                                                    isLocked
+                                                        ? `Semester ${s} belum ditempuh (Terkunci otomatis sesuai angkatan)`
+                                                        : isVerified
+                                                        ? `Semester ${s} sudah terverifikasi BAAK dan terkunci`
+                                                        : `Pilih Semester ${s}`
+                                                }
+                                                onClick={() => {
+                                                    if (!isLocked && !isVerified) {
+                                                        form.setData('semester', String(s));
+                                                    }
+                                                }}
+                                                className={`rounded-xl px-2.5 py-1 text-xs font-bold transition flex items-center gap-1 ${
+                                                    isLocked
+                                                        ? 'bg-slate-100 text-slate-300 border border-slate-200/70 cursor-not-allowed'
+                                                        : isSelected
+                                                        ? 'bg-[#2196f3] text-white shadow-xs cursor-pointer'
+                                                        : isVerified
+                                                        ? 'bg-emerald-50 text-emerald-600/80 border border-emerald-200 cursor-not-allowed'
                                                         : isFilled
-                                                        ? 'bg-slate-100 text-slate-400 hover:bg-slate-200'
-                                                        : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-400 hover:text-blue-600'
+                                                        ? 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 cursor-pointer'
+                                                        : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-400 hover:text-blue-600 cursor-pointer'
                                                 }`}
                                             >
+                                                {isLocked && <i className="bi bi-lock-fill text-[10px]" />}
                                                 <span>Smt {s}</span>
-                                                {isFilled && <i className="bi bi-check2 text-[10px]" title="Sudah ada data" />}
+                                                {!isLocked && isFilled && <i className="bi bi-check2 text-[10px]" />}
                                             </button>
                                         );
                                     })}
@@ -398,13 +656,16 @@ export default function Akademik({ mahasiswa = {}, akademik = [] }) {
                                 <input
                                     type="number"
                                     min="1"
-                                    max="14"
+                                    max={allowedMax}
                                     value={form.data.semester}
                                     onChange={(e) => form.setData('semester', e.target.value)}
                                     required
-                                    placeholder="Atau ketik semester (1-14)"
+                                    placeholder={`Pilih atau ketik semester (1–${allowedMax})`}
                                     className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-[#2196f3]"
                                 />
+                                <p className="mt-1 text-[10px] text-slate-400">
+                                    Semester di atas Smt {allowedMax} terkunci otomatis karena belum ditempuh.
+                                </p>
                                 {form.errors.semester && (
                                     <p className="mt-1 text-[11px] text-rose-500 font-medium">{form.errors.semester}</p>
                                 )}
@@ -517,8 +778,8 @@ export default function Akademik({ mahasiswa = {}, akademik = [] }) {
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1.5">
                                     <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                                         <i className="bi bi-file-earmark-arrow-up text-blue-600" />
-                                        Unggah Bukti KHS Resmi MyUNPAM
-                                        <span className="text-[11px] font-normal text-slate-400">(Screenshot/PDF)</span>
+                                        Unggah Bukti KHS Resmi MyUNPAM <span className="text-rose-500">*</span>
+                                        <span className="text-[11px] font-normal text-slate-400">(Wajib — Screenshot/PDF)</span>
                                     </label>
                                     {editingItem?.fileKhs && (
                                         <a
@@ -537,6 +798,7 @@ export default function Akademik({ mahasiswa = {}, akademik = [] }) {
                                 <input
                                     type="file"
                                     accept=".pdf,.jpg,.jpeg,.png"
+                                    required={!editingItem || !editingItem.fileKhs}
                                     onChange={(e) => form.setData('fileKhs', e.target.files[0] || null)}
                                     className="w-full text-xs text-slate-600 file:mr-3 file:rounded-xl file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#2196f3] hover:file:bg-blue-100 cursor-pointer"
                                 />

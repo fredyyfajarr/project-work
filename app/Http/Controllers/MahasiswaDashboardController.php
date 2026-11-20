@@ -439,13 +439,31 @@ class MahasiswaDashboardController extends Controller
     {
         $mahasiswa = $this->currentMahasiswa();
 
-        return Inertia::render('Mahasiswa/Akademik', ['mahasiswa' => $mahasiswa, 'akademik' => $mahasiswa->akademik()->orderBy('semester')->get()]);
+        return Inertia::render('Mahasiswa/Akademik', [
+            'mahasiswa' => $mahasiswa,
+            'akademik' => $mahasiswa->akademik()->orderBy('semester')->get(),
+            'maxSemester' => $mahasiswa->getMaxAllowedSemester(),
+        ]);
     }
 
     public function storeAkademik(StoreAkademikRequest $request): RedirectResponse
     {
         $mahasiswa = $this->currentMahasiswa();
         $data = $request->validated();
+        $maxSemester = $mahasiswa->getMaxAllowedSemester();
+
+        if ((int) $data['semester'] > $maxSemester) {
+            return back()->withErrors([
+                'semester' => "Semester {$data['semester']} belum ditempuh dan masih terkunci. Semester maksimal Anda saat ini adalah Semester {$maxSemester}.",
+            ]);
+        }
+
+        if (! $request->hasFile('fileKhs')) {
+            return back()->withErrors([
+                'fileKhs' => 'Bukti KHS resmi MyUNPAM wajib diunggah agar nilai dapat diverifikasi Admin LLD.',
+            ]);
+        }
+
         if (Akademik::where('idMahasiswa', $mahasiswa->idMahasiswa)->where('semester', $data['semester'])->exists()) {
             return back()->with('error', 'Data semester '.$data['semester'].' sudah terdaftar. Silakan gunakan tombol edit (ikon pensil) pada tabel riwayat.');
         }
@@ -453,10 +471,7 @@ class MahasiswaDashboardController extends Controller
         $data['ipk'] = $data['ipk'] ?? $data['ips'];
         $data['idMahasiswa'] = $mahasiswa->idMahasiswa;
         $data['statusVerifikasi'] = 'pending';
-
-        if ($request->hasFile('fileKhs')) {
-            $data['fileKhs'] = $request->file('fileKhs')->store('khs', 'public');
-        }
+        $data['fileKhs'] = $request->file('fileKhs')->store('khs', 'public');
 
         Akademik::create($data);
         Akademik::recalculateForMahasiswa((int) $mahasiswa->idMahasiswa);
@@ -469,6 +484,89 @@ class MahasiswaDashboardController extends Controller
         return back()->with('success', 'Data akademik berhasil disimpan dan diajukan untuk verifikasi KHS.');
     }
 
+    public function storeBulkAkademik(Request $request): RedirectResponse
+    {
+        $mahasiswa = $this->currentMahasiswa();
+        $maxSemester = $mahasiswa->getMaxAllowedSemester();
+
+        $validated = $request->validate([
+            'entries' => ['required', 'array', 'min:1'],
+            'entries.*.semester' => ['required', 'integer', 'min:1', 'max:'.$maxSemester],
+            'entries.*.ips' => ['required', 'numeric', 'min:0', 'max:4'],
+            'entries.*.fileKhs' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ], [
+            'entries.required' => 'Pilih dan isi minimal satu semester untuk diunggah.',
+            'entries.*.semester.max' => "Semester melebihi batas semester yang sudah ditempuh (Maksimal Semester {$maxSemester}).",
+            'entries.*.ips.required' => 'Nilai IPS wajib diisi pada setiap semester yang dipilih.',
+            'entries.*.ips.min' => 'Nilai IPS minimal 0.00.',
+            'entries.*.ips.max' => 'Nilai IPS maksimal 4.00.',
+            'entries.*.fileKhs.required' => 'Bukti KHS resmi MyUNPAM wajib diunggah pada setiap semester.',
+            'entries.*.fileKhs.mimes' => 'File KHS harus berformat PDF, JPG, JPEG, atau PNG.',
+            'entries.*.fileKhs.max' => 'Ukuran setiap file KHS maksimal 5MB.',
+        ]);
+
+        $savedSemesters = [];
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($request, $validated, $mahasiswa, &$savedSemesters) {
+            foreach ($validated['entries'] as $idx => $entry) {
+                $sem = (int) $entry['semester'];
+                $ips = (float) $entry['ips'];
+                $file = $request->file("entries.{$idx}.fileKhs");
+
+                $existing = Akademik::where('idMahasiswa', $mahasiswa->idMahasiswa)
+                    ->where('semester', $sem)
+                    ->first();
+
+                if ($existing && $existing->statusVerifikasi === 'valid') {
+                    continue;
+                }
+
+                $path = $file->store('khs', 'public');
+
+                if ($existing) {
+                    if ($existing->fileKhs && ! Str::startsWith($existing->fileKhs, ['http://', 'https://'])) {
+                        Storage::disk('public')->delete($existing->fileKhs);
+                    }
+                    $existing->update([
+                        'ips' => $ips,
+                        'fileKhs' => $path,
+                        'statusVerifikasi' => 'pending',
+                        'catatanVerifikasi' => null,
+                    ]);
+                } else {
+                    Akademik::create([
+                        'idMahasiswa' => $mahasiswa->idMahasiswa,
+                        'semester' => $sem,
+                        'ips' => $ips,
+                        'ipk' => $ips,
+                        'fileKhs' => $path,
+                        'statusVerifikasi' => 'pending',
+                    ]);
+                }
+
+                $savedSemesters[] = $sem;
+            }
+
+            if (count($savedSemesters) > 0) {
+                Akademik::recalculateForMahasiswa((int) $mahasiswa->idMahasiswa);
+            }
+        });
+
+        if (count($savedSemesters) === 0) {
+            return back()->with('error', 'Tidak ada data baru yang disimpan karena semester yang dipilih sudah terverifikasi resmi.');
+        }
+
+        sort($savedSemesters);
+        $labelSmt = implode(', ', $savedSemesters);
+
+        Aktivitas::create([
+            'user_id' => Auth::user()->idUser,
+            'aktivitas' => 'Mahasiswa mengunggah massal data KHS Semester '.$labelSmt,
+        ]);
+
+        return back()->with('success', count($savedSemesters).' data nilai & bukti KHS (Semester '.$labelSmt.') berhasil diunggah sekaligus dan menunggu verifikasi Admin LLD.');
+    }
+
     public function updateAkademik(StoreAkademikRequest $request, int $id): RedirectResponse
     {
         $mahasiswa = $this->currentMahasiswa();
@@ -479,6 +577,20 @@ class MahasiswaDashboardController extends Controller
         }
 
         $data = $request->validated();
+        $maxSemester = $mahasiswa->getMaxAllowedSemester();
+
+        if ((int) $data['semester'] > $maxSemester) {
+            return back()->withErrors([
+                'semester' => "Semester {$data['semester']} belum ditempuh dan masih terkunci. Semester maksimal Anda saat ini adalah Semester {$maxSemester}.",
+            ]);
+        }
+
+        if (! $request->hasFile('fileKhs') && ! $akademik->fileKhs) {
+            return back()->withErrors([
+                'fileKhs' => 'Bukti KHS resmi MyUNPAM wajib diunggah agar nilai dapat diverifikasi Admin LLD.',
+            ]);
+        }
+
         $duplikat = Akademik::where('idMahasiswa', $mahasiswa->idMahasiswa)->where('semester', $data['semester'])->where('idAkademik', '!=', $akademik->idAkademik)->exists();
         if ($duplikat) {
             return back()->with('error', 'Semester tersebut sudah digunakan.');

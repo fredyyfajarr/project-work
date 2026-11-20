@@ -153,6 +153,42 @@ class Mahasiswa extends Model
         return $this->hasMany(PermohonanSurat::class, 'idMahasiswa', 'idMahasiswa');
     }
 
+    /**
+     * Hitung semester maksimal yang sudah / sedang ditempuh mahasiswa berdasarkan angkatan UNPAM.
+     * Contoh angkatan: "2023/2024 Ganjil", "2024/2025 Genap", atau "2023".
+     * Jika angkatan kosong/tidak valid, fallback ke 14 agar tidak memutus data lama.
+     */
+    public function getMaxAllowedSemester(): int
+    {
+        $angkatan = trim((string) ($this->angkatan ?? ''));
+        $recordedMax = (int) ($this->akademik()->max('semester') ?? 0);
+
+        if ($angkatan === '' || ! preg_match('/(20\d{2})/', $angkatan, $matches)) {
+            return max(1, min(14, max($recordedMax, 14)));
+        }
+
+        $startYear = (int) $matches[1];
+        $startTerm = str_contains(strtolower($angkatan), 'genap') ? 2 : 1;
+
+        $nowMonth = (int) now()->format('n');
+        $nowYear = (int) now()->format('Y');
+
+        if ($nowMonth >= 9) {
+            $currentAcademicYear = $nowYear;
+            $currentTerm = 1;
+        } elseif ($nowMonth <= 2) {
+            $currentAcademicYear = $nowYear - 1;
+            $currentTerm = 1;
+        } else {
+            $currentAcademicYear = $nowYear - 1;
+            $currentTerm = 2;
+        }
+
+        $calculated = (($currentAcademicYear - $startYear) * 2) + ($currentTerm - $startTerm) + 1;
+
+        return max(1, min(14, max($calculated, $recordedMax)));
+    }
+
     /** @param Builder<Mahasiswa> $query */
     public function scopeActive(Builder $query): Builder
     {

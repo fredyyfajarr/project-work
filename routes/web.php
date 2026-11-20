@@ -128,6 +128,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/ganti-password', [MahasiswaDashboardController::class, 'updatePassword'])->name('password.update');
         Route::get('/akademik', [MahasiswaDashboardController::class, 'akademik'])->name('akademik');
         Route::post('/akademik', [MahasiswaDashboardController::class, 'storeAkademik'])->name('akademik.store');
+        Route::post('/akademik/bulk', [MahasiswaDashboardController::class, 'storeBulkAkademik'])->name('akademik.bulk');
         Route::put('/akademik/{id}', [MahasiswaDashboardController::class, 'updateAkademik'])->name('akademik.update');
         Route::delete('/akademik/{id}', [MahasiswaDashboardController::class, 'deleteAkademik'])->name('akademik.delete');
         Route::get('/luaran', [MahasiswaDashboardController::class, 'luaran'])->name('luaran');

@@ -98,10 +98,13 @@ class AkademikRecalculateTest extends TestCase
             'status' => 'aktif',
         ]);
 
-        // Mahasiswa input semester 1 IPS 3.60
+        Storage::fake('public');
+
+        // Mahasiswa input semester 1 IPS 3.60 + bukti KHS
         $this->actingAs($user)->post('/mahasiswa/akademik', [
             'semester' => 1,
             'ips' => 3.60,
+            'fileKhs' => UploadedFile::fake()->create('khs_1.pdf', 100, 'application/pdf'),
         ])->assertSessionHasNoErrors();
 
         $sem1 = Akademik::where('idMahasiswa', $mhs->idMahasiswa)->where('semester', 1)->first();
@@ -111,6 +114,7 @@ class AkademikRecalculateTest extends TestCase
         $this->actingAs($user)->post('/mahasiswa/akademik', [
             'semester' => 2,
             'ips' => 3.40,
+            'fileKhs' => UploadedFile::fake()->create('khs_2.pdf', 100, 'application/pdf'),
         ])->assertSessionHasNoErrors();
 
         $sem2 = Akademik::where('idMahasiswa', $mhs->idMahasiswa)->where('semester', 2)->first();
@@ -224,10 +228,13 @@ class AkademikRecalculateTest extends TestCase
             ->assertSessionHas('error');
         $this->assertNotNull(Akademik::find($sem1->idAkademik));
 
+        Storage::fake('public');
+
         // Mahasiswa input semester 2 (IPS 1.00) lalu ditolak admin, dan semester 3 (IPS 3.80) valid
         $this->actingAs($student)->post('/mahasiswa/akademik', [
             'semester' => 2,
             'ips' => 1.00,
+            'fileKhs' => UploadedFile::fake()->create('khs_2.pdf', 100, 'application/pdf'),
         ]);
         $sem2 = Akademik::where('idMahasiswa', $mhs->idMahasiswa)->where('semester', 2)->first();
 
@@ -245,5 +252,64 @@ class AkademikRecalculateTest extends TestCase
 
         // IPK semester 3 harus (3.60 + 3.80) / 2 = 3.70 (semester 2 yang ditolak tidak dihitung)
         $this->assertEquals(3.70, (float) $sem3->fresh()->ipk);
+    }
+
+    public function test_student_semester_lock_and_bulk_upload_khs(): void
+    {
+        Storage::fake('public');
+
+        // Angkatan 2024/2025 Genap -> pada Nov 2026 berada di Semester 4 (Smt 5+ harus terkunci)
+        $mhs = Mahasiswa::create([
+            'nim' => '242011400123',
+            'nama' => 'Rani Puspita',
+            'jurusan' => 'S1 Teknik Informatika',
+            'angkatan' => '2024/2025 Genap',
+            'status' => 'aktif',
+        ]);
+
+        $student = User::create([
+            'username' => '242011400123',
+            'email' => 'rani@unpam.ac.id',
+            'password' => Hash::make('password123'),
+            'role' => 'mahasiswa',
+            'idMahasiswa' => $mhs->idMahasiswa,
+            'status' => 'aktif',
+        ]);
+
+        $maxSem = $mhs->getMaxAllowedSemester();
+
+        // Coba input semester di atas batas maksimal -> wajib ditolak
+        $this->actingAs($student)->post('/mahasiswa/akademik', [
+            'semester' => $maxSem + 1,
+            'ips' => 3.80,
+            'fileKhs' => UploadedFile::fake()->create('khs_future.pdf', 100, 'application/pdf'),
+        ])->assertSessionHasErrors('semester');
+
+        // Bulk upload semester 1 & 2 sekaligus beserta bukti KHS
+        $this->actingAs($student)->post('/mahasiswa/akademik/bulk', [
+            'entries' => [
+                [
+                    'semester' => 1,
+                    'ips' => 3.50,
+                    'fileKhs' => UploadedFile::fake()->create('khs_smt1.pdf', 120, 'application/pdf'),
+                ],
+                [
+                    'semester' => 2,
+                    'ips' => 3.70,
+                    'fileKhs' => UploadedFile::fake()->create('khs_smt2.pdf', 120, 'application/pdf'),
+                ],
+            ],
+        ])->assertSessionHasNoErrors();
+
+        $sem1 = Akademik::where('idMahasiswa', $mhs->idMahasiswa)->where('semester', 1)->first();
+        $sem2 = Akademik::where('idMahasiswa', $mhs->idMahasiswa)->where('semester', 2)->first();
+
+        $this->assertNotNull($sem1);
+        $this->assertNotNull($sem2);
+        $this->assertEquals('pending', $sem1->statusVerifikasi);
+        $this->assertEquals('pending', $sem2->statusVerifikasi);
+        $this->assertEquals(3.60, (float) $sem2->ipk);
+        Storage::disk('public')->assertExists($sem1->fileKhs);
+        Storage::disk('public')->assertExists($sem2->fileKhs);
     }
 }
