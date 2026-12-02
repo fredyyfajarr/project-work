@@ -11,6 +11,19 @@ class StoreMahasiswaRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $clean = [];
+        foreach (['nik', 'noHp', 'noHpAyah', 'noHpIbu'] as $field) {
+            if ($this->has($field) && trim((string) $this->input($field)) === '-') {
+                $clean[$field] = null;
+            }
+        }
+        if ($clean !== []) {
+            $this->merge($clean);
+        }
+    }
+
     public function rules(): array
     {
         return [
@@ -40,8 +53,8 @@ class StoreMahasiswaRequest extends FormRequest
             'status' => ['nullable', 'string', 'in:aktif,cuti,nonaktif,lulus'],
             'namaAyah' => ['nullable', 'string', 'max:50', "regex:/^[a-zA-Z\s.,'`-]+$/"],
             'namaIbu' => ['nullable', 'string', 'max:50', "regex:/^[a-zA-Z\s.,'`-]+$/"],
-            'pekerjaanAyah' => ['nullable', 'string', 'max:100'],
-            'pekerjaanIbu' => ['nullable', 'string', 'max:100'],
+            'pekerjaanAyah' => ['nullable', 'string', 'max:100', "regex:/^[a-zA-Z\s.,'`\/()-]+$/"],
+            'pekerjaanIbu' => ['nullable', 'string', 'max:100', "regex:/^[a-zA-Z\s.,'`\/()-]+$/"],
             'noHpAyah' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'max:15'],
             'noHpIbu' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'max:15'],
         ];
@@ -62,6 +75,8 @@ class StoreMahasiswaRequest extends FormRequest
             'namaAyah.max' => 'Nama ayah maksimal 50 karakter.',
             'namaIbu.regex' => 'Nama ibu hanya boleh berisi huruf dan tanda baca nama.',
             'namaIbu.max' => 'Nama ibu maksimal 50 karakter.',
+            'pekerjaanAyah.regex' => 'Pekerjaan ayah hanya boleh berisi huruf (tidak boleh angka atau simbol acak).',
+            'pekerjaanIbu.regex' => 'Pekerjaan ibu hanya boleh berisi huruf (tidak boleh angka atau simbol acak).',
             'nik.regex' => 'NIK KTP harus berupa angka.',
             'nik.min' => 'NIK KTP minimal 15-16 digit angka.',
             'nik.max' => 'NIK KTP maksimal 16 digit angka.',

@@ -399,7 +399,7 @@ export default function Create() {
                             type="text"
                             maxLength={100}
                             value={form.data.pekerjaanAyah}
-                            onChange={(e) => form.setData('pekerjaanAyah', e.target.value.replace(/[^a-zA-Z0-9\s.,'`-]/g, '').slice(0, 100))}
+                            onChange={(e) => form.setData('pekerjaanAyah', e.target.value.replace(/[^a-zA-Z\s.,'`/()-]/g, '').slice(0, 100))}
                             className={input}
                             placeholder="Contoh: Wiraswasta / Karyawan / PNS"
                         />
@@ -440,7 +440,7 @@ export default function Create() {
                             type="text"
                             maxLength={100}
                             value={form.data.pekerjaanIbu}
-                            onChange={(e) => form.setData('pekerjaanIbu', e.target.value.replace(/[^a-zA-Z0-9\s.,'`-]/g, '').slice(0, 100))}
+                            onChange={(e) => form.setData('pekerjaanIbu', e.target.value.replace(/[^a-zA-Z\s.,'`/()-]/g, '').slice(0, 100))}
                             className={input}
                             placeholder="Contoh: Ibu Rumah Tangga / Guru / Pedagang"
                         />

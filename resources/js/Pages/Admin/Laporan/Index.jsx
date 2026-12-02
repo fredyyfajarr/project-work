@@ -241,6 +241,7 @@ export default function Index({ jenis = null, jenisList = [], jurusan = [], data
         status: filters?.status || '',
         kondisi_ipk: filters?.kondisi_ipk || '',
         tahun: filters?.tahun || '',
+        angkatan: filters?.angkatan || '',
         status_pekerjaan: filters?.status_pekerjaan || '',
     });
 
@@ -437,6 +438,23 @@ export default function Index({ jenis = null, jenisList = [], jurusan = [], data
                                         <option value="Wirausaha">Wirausaha</option>
                                         <option value="Melanjutkan Studi">Melanjutkan Studi</option>
                                         <option value="Belum Bekerja">Belum Bekerja</option>
+                                    </select>
+                                </div>
+                            )}
+
+                            {/* Filter Angkatan TS (Khusus Mahasiswa) */}
+                            {activeJenis === 'mahasiswa' && (
+                                <div>
+                                    <small className="text-slate-500 text-xs font-medium block mb-1">Angkatan (TS)</small>
+                                    <select
+                                        value={f.data.angkatan}
+                                        onChange={(e) => f.setData('angkatan', e.target.value)}
+                                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                                    >
+                                        <option value="">Semua Tahun Semester</option>
+                                        {ANGKATAN_UNPAM.map((ts) => (
+                                            <option key={ts} value={ts}>{ts}</option>
+                                        ))}
                                     </select>
                                 </div>
                             )}

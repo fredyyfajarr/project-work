@@ -235,7 +235,7 @@ class LaporanService
 <head>
 <meta charset="utf-8">
 <style>
-    @page { margin: 12mm 15mm 12mm 15mm; }
+    @page { size: A4 portrait; margin: 12mm 15mm 12mm 15mm; }
     body { font-family: Helvetica, Arial, sans-serif; font-size: 10.5px; color: #1e293b; margin: 0; line-height: 1.35; }
     .kop-table { width: 100%; border-collapse: collapse; margin-bottom: 0; }
     .kop-yayasan { font-size: 9.5pt; font-weight: bold; color: #1e3a8a; letter-spacing: 0.6px; text-transform: uppercase; }
@@ -354,6 +354,9 @@ HTML;
             $this->disabilitas->scope($query, $filters['disabilitas']);
         }
         $this->applyStatus($query, $filters);
+        if (isset($filters['angkatan'])) {
+            $query->where('angkatan', $filters['angkatan']);
+        }
 
         return $query;
     }

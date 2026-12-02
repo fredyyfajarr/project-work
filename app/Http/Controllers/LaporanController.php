@@ -17,7 +17,7 @@ class LaporanController extends Controller
 
     public function index(Request $request): Response
     {
-        $filters = LaporanService::normalizeFilters($request->only('jenis', 'jurusan', 'disabilitas', 'status', 'kondisi_ipk', 'tahun'));
+        $filters = LaporanService::normalizeFilters($request->only('jenis', 'jurusan', 'disabilitas', 'status', 'kondisi_ipk', 'tahun', 'angkatan', 'status_pekerjaan'));
         $jenis = $filters['jenis'] ?? null;
 
         return Inertia::render('Admin/Laporan/Index', [
@@ -31,7 +31,7 @@ class LaporanController extends Controller
 
     public function export(Request $request)
     {
-        $filters = LaporanService::normalizeFilters($request->only('jenis', 'jurusan', 'disabilitas', 'status', 'kondisi_ipk', 'tahun'));
+        $filters = LaporanService::normalizeFilters($request->only('jenis', 'jurusan', 'disabilitas', 'status', 'kondisi_ipk', 'tahun', 'angkatan', 'status_pekerjaan'));
         $jenis = $filters['jenis'] ?? 'mahasiswa';
         abort_unless(in_array($jenis, LaporanService::jenisList(), true), 404);
 
@@ -43,7 +43,7 @@ class LaporanController extends Controller
         if ($format === 'pdf') {
             [$judul, $html] = $this->laporan->exportHtml($jenis, $filters);
 
-            return Pdf::loadHtml($html)->download('laporan_'.$jenis.'.pdf');
+            return Pdf::loadHtml($html)->setPaper('a4', 'portrait')->download('laporan_'.$jenis.'.pdf');
         }
 
         // Export Native Excel (.xlsx) dengan PhpSpreadsheet agar NIM tidak berubah jadi scientific notation (2.21012E+11)

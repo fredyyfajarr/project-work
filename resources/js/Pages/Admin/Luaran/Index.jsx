@@ -73,8 +73,8 @@ export default function Index({
         idMahasiswa: '',
         judul: '',
         jenisLuaran: 'Prestasi Akademik',
-        tingkat: 'Universitas',
-        tahun: '2024/2025 Ganjil',
+        tingkat: 'Universitas / Lokal',
+        tahun: '2026/2027 Ganjil',
         deskripsi: '',
     });
 
@@ -86,8 +86,8 @@ export default function Index({
     const editForm = useForm({
         judul: '',
         jenisLuaran: 'Prestasi Akademik',
-        tingkat: 'Universitas',
-        tahun: '2024/2025 Ganjil',
+        tingkat: 'Universitas / Lokal',
+        tahun: '2026/2027 Ganjil',
         deskripsi: '',
         status: 'pending',
     });
@@ -97,8 +97,8 @@ export default function Index({
         editForm.setData({
             judul: item?.judul || '',
             jenisLuaran: item?.jenisLuaran || item?.jenis || 'Prestasi Akademik',
-            tingkat: item?.tingkat || 'Universitas',
-            tahun: item?.tahun || '2024/2025 Ganjil',
+            tingkat: item?.tingkat || 'Universitas / Lokal',
+            tahun: item?.tahun || '2026/2027 Ganjil',
             deskripsi: item?.deskripsi || '',
             status: item?.status || 'pending',
         });

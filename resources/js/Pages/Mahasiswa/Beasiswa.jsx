@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import Badge from '../../Components/Badge';
+import { ANGKATAN_UNPAM } from '../../lib/indonesiaCities';
 
 export default function Beasiswa({ beasiswa, mahasiswa = {}, isBeasiswaMaster = false, namaBeasiswa = '' }) {
     const m = mahasiswa || {};
@@ -15,7 +16,7 @@ export default function Beasiswa({ beasiswa, mahasiswa = {}, isBeasiswaMaster = 
         noRekening: b?.noRekening || '',
         atasNama: b?.atasNama || m?.nama || '',
         jenisBeasiswa: b?.jenisBeasiswa || programBeasiswa,
-        periode: b?.periode || new Date().getFullYear().toString(),
+        periode: b?.periode || ANGKATAN_UNPAM[0] || '2026/2027 Ganjil',
         fileBukuTabungan: null,
     });
 
@@ -135,17 +136,36 @@ export default function Beasiswa({ beasiswa, mahasiswa = {}, isBeasiswaMaster = 
                                 </div>
                             </div>
 
-                            {b?.fileBukuTabungan && (
-                                <div className="mt-4 pt-4 border-t border-slate-100">
-                                    <a
-                                        href={`/storage/${b.fileBukuTabungan}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-2 text-xs font-semibold text-[#2563eb] hover:underline"
-                                    >
-                                        <i className="bi bi-file-earmark-pdf text-base" />
-                                        Lihat Scan Buku Tabungan
-                                    </a>
+                            {(b?.fileBukuTabungan || b?.fileSkRektor || b?.nomorSkRektor) && (
+                                <div className="mt-4 pt-4 border-t border-slate-100 space-y-2.5">
+                                    {b?.nomorSkRektor && (
+                                        <div className="text-xs text-purple-800 bg-purple-50 border border-purple-200/80 rounded-xl px-3 py-2">
+                                            <span className="text-[11px] font-semibold block text-purple-600">No. SK Ketentuan Rektor</span>
+                                            <span className="font-mono font-bold">{b.nomorSkRektor}</span>
+                                        </div>
+                                    )}
+                                    {b?.fileSkRektor && (
+                                        <a
+                                            href={`/storage/${b.fileSkRektor}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex items-center gap-2 text-xs font-semibold text-purple-700 hover:underline"
+                                        >
+                                            <i className="bi bi-file-earmark-ruled text-base" />
+                                            Unduh SK Ketentuan Penerimaan Beasiswa Rektor
+                                        </a>
+                                    )}
+                                    {b?.fileBukuTabungan && (
+                                        <a
+                                            href={`/storage/${b.fileBukuTabungan}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex items-center gap-2 text-xs font-semibold text-[#2563eb] hover:underline"
+                                        >
+                                            <i className="bi bi-file-earmark-pdf text-base" />
+                                            Lihat Scan Buku Tabungan
+                                        </a>
+                                    )}
                                 </div>
                             )}
                         </div>
@@ -285,7 +305,7 @@ export default function Beasiswa({ beasiswa, mahasiswa = {}, isBeasiswaMaster = 
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-[#2563eb]">
-                                        Periode {b?.periode || new Date().getFullYear()}
+                                        TS: {form.data.periode || ANGKATAN_UNPAM[0]}
                                     </span>
                                     {!isBeasiswaMaster && (
                                         <button
@@ -332,6 +352,22 @@ export default function Beasiswa({ beasiswa, mahasiswa = {}, isBeasiswaMaster = 
                                     placeholder="Contoh: Beasiswa Disabilitas UNPAM"
                                     className={`mt-1.5 ${inputClass}`}
                                 />
+                            </div>
+
+                            <div className="sm:col-span-2">
+                                <label className="text-xs font-semibold text-slate-700">Periode Tahun Semester (TS)</label>
+                                <select
+                                    value={form.data.periode}
+                                    onChange={(e) => form.setData('periode', e.target.value)}
+                                    className={`mt-1.5 ${inputClass}`}
+                                >
+                                    {form.data.periode && !ANGKATAN_UNPAM.includes(form.data.periode) && (
+                                        <option value={form.data.periode}>{form.data.periode}</option>
+                                    )}
+                                    {ANGKATAN_UNPAM.map((ts) => (
+                                        <option key={ts} value={ts}>{ts}</option>
+                                    ))}
+                                </select>
                             </div>
 
                             <div>

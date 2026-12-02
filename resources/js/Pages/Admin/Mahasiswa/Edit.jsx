@@ -55,8 +55,8 @@ export default function Edit({ m = null, mahasiswa = null }) {
         namaIbu: kel.namaIbu || '',
         pekerjaanAyah: kel.pekerjaanAyah || '',
         pekerjaanIbu: kel.pekerjaanIbu || '',
-        noHpAyah: kel.noHpAyah || '',
-        noHpIbu: kel.noHpIbu || '',
+        noHpAyah: kel.noHpAyah && kel.noHpAyah !== '-' ? kel.noHpAyah : '',
+        noHpIbu: kel.noHpIbu && kel.noHpIbu !== '-' ? kel.noHpIbu : '',
         fileKtp: null,
         fileKk: null,
         fileSuratKerja: null,
@@ -429,8 +429,10 @@ export default function Edit({ m = null, mahasiswa = null }) {
                     <div>
                         <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Pekerjaan Ayah</label>
                         <input
+                            type="text"
+                            maxLength={100}
                             value={form.data.pekerjaanAyah}
-                            onChange={(e) => form.setData('pekerjaanAyah', e.target.value)}
+                            onChange={(e) => form.setData('pekerjaanAyah', e.target.value.replace(/[^a-zA-Z\s.,'`/()-]/g, '').slice(0, 100))}
                             className={input}
                             placeholder="Contoh: Wiraswasta / Karyawan / PNS"
                         />
@@ -468,8 +470,10 @@ export default function Edit({ m = null, mahasiswa = null }) {
                     <div>
                         <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Pekerjaan Ibu</label>
                         <input
+                            type="text"
+                            maxLength={100}
                             value={form.data.pekerjaanIbu}
-                            onChange={(e) => form.setData('pekerjaanIbu', e.target.value)}
+                            onChange={(e) => form.setData('pekerjaanIbu', e.target.value.replace(/[^a-zA-Z\s.,'`/()-]/g, '').slice(0, 100))}
                             className={input}
                             placeholder="Contoh: Ibu Rumah Tangga / Guru / Pedagang"
                         />

@@ -5,25 +5,20 @@ import Badge from '../../Components/Badge';
 import DataTable from '../../Components/DataTable';
 import VoiceInputButton, { appendSpeechText } from '../../Components/VoiceInputButton';
 import { confirmAction } from '../../lib/confirm';
+import {
+    ANGKATAN_UNPAM,
+    OPSI_KATEGORI_LUARAN,
+    OPSI_TINGKAT_PRESTASI,
+} from '../../lib/indonesiaCities';
 
-const KATEGORI_LUARAN = [
-    'Prestasi',
-    'Publikasi Ilmiah',
-    'Media Massa',
-    'Karya Kreatif',
-    'HAKI / Paten',
-    'Kompetisi & Lomba',
-    'Kewirausahaan / Bisnis',
-    'Organisasi / Kepanitiaan',
-    'Lainnya',
-];
+const KATEGORI_LUARAN = OPSI_KATEGORI_LUARAN;
 
-const TINGKAT_OPTIONS = ['Kampus / Lokal', 'Kota / Kabupaten', 'Provinsi', 'Nasional', 'Internasional'];
+const TINGKAT_OPTIONS = OPSI_TINGKAT_PRESTASI;
 
 const PRESET_LUARAN = [
     {
         label: '🏆 Juara Catur Disabilitas (NPCI)',
-        jenisLuaran: 'Prestasi',
+        jenisLuaran: 'Prestasi Non-Akademik',
         tingkat: 'Nasional',
         judul: 'Juara Turnamen Catur Disabilitas Netra / Peparnas',
         deskripsi: 'Meraih kejuaraan pada cabang olahraga catur disabilitas tingkat nasional yang diselenggarakan NPCI.',
@@ -36,23 +31,23 @@ const PRESET_LUARAN = [
         deskripsi: 'Karya desain grafis kampanye kesadaran fasilitas dan kesetaraan hak belajar mahasiswa disabilitas.',
     },
     {
-        label: '💻 Sertifikasi Digital Talenta Inklusif',
-        jenisLuaran: 'Prestasi',
+        label: '💻 Sertifikasi Digital / Akademik',
+        jenisLuaran: 'Prestasi Akademik',
         tingkat: 'Nasional',
         judul: 'Sertifikasi Pelatihan Digital Talent Disability Kominfo',
         deskripsi: 'Menyelesaikan pelatihan dan sertifikasi kompetensi digital inklusif bagi talenta disabilitas.',
     },
     {
-        label: '📝 Opini & Artikel Isu Disabilitas',
-        jenisLuaran: 'Media Massa',
-        tingkat: 'Wilayah',
-        judul: 'Penulis Opini Fasilitas Ramah Disabilitas di Kampus',
-        deskripsi: 'Artikel opini edukatif mengenai implementasi universal design dan aksesibilitas di perguruan tinggi.',
+        label: '📝 Opini & Karya Ilmiah Inklusi',
+        jenisLuaran: 'Publikasi Ilmiah',
+        tingkat: 'Wilayah / Regional',
+        judul: 'Penulis Artikel Fasilitas Ramah Disabilitas di Kampus',
+        deskripsi: 'Artikel edukatif mengenai implementasi universal design dan aksesibilitas di perguruan tinggi.',
     },
     {
         label: '🤝 Volunteer LLD & Kampus Inklusi',
-        jenisLuaran: 'Organisasi / Kepanitiaan',
-        tingkat: 'Kampus',
+        jenisLuaran: 'Prestasi Non-Akademik',
+        tingkat: 'Universitas / Lokal',
         judul: 'Relawan Pendampingan Teman Sebaya Disabilitas LLD',
         deskripsi: 'Aktif mendampingi rekan mahasiswa disabilitas dalam kegiatan akademik dan orientasi kampus.',
     },
@@ -69,8 +64,8 @@ export default function Luaran({ mahasiswa = {}, luaran = [] }) {
     const m = mahasiswa || {};
     const rows = Array.isArray(luaran) ? luaran : [];
 
-    const currentYear = new Date().getFullYear();
-    const yearOptions = [currentYear, currentYear - 1, currentYear - 2, currentYear - 3];
+    const tsOptions = ANGKATAN_UNPAM.slice(0, 6);
+    const defaultTs = ANGKATAN_UNPAM[0] || '2026/2027 Ganjil';
 
     const pendingCount = rows.filter((r) => r?.status === 'pending').length;
     const approvedCount = rows.filter((r) => r?.status === 'diterima').length;
@@ -79,9 +74,9 @@ export default function Luaran({ mahasiswa = {}, luaran = [] }) {
     // Form Tambah
     const form = useForm({
         judul: '',
-        jenisLuaran: 'Prestasi',
+        jenisLuaran: 'Prestasi Akademik',
         tingkat: 'Nasional',
-        tahun: currentYear,
+        tahun: defaultTs,
         deskripsi: '',
         fileBukti: null,
     });
@@ -100,9 +95,9 @@ export default function Luaran({ mahasiswa = {}, luaran = [] }) {
 
     const editForm = useForm({
         judul: '',
-        jenisLuaran: 'Prestasi',
-        tingkat: '',
-        tahun: currentYear,
+        jenisLuaran: 'Prestasi Akademik',
+        tingkat: 'Nasional',
+        tahun: defaultTs,
         deskripsi: '',
         fileBukti: null,
     });
@@ -111,9 +106,9 @@ export default function Luaran({ mahasiswa = {}, luaran = [] }) {
         setEditItem(item);
         editForm.setData({
             judul: item?.judul || '',
-            jenisLuaran: item?.jenisLuaran || 'Prestasi',
-            tingkat: item?.tingkat || '',
-            tahun: item?.tahun || currentYear,
+            jenisLuaran: item?.jenisLuaran || 'Prestasi Akademik',
+            tingkat: item?.tingkat || 'Nasional',
+            tahun: item?.tahun || defaultTs,
             deskripsi: item?.deskripsi || '',
             fileBukti: null,
         });
@@ -254,7 +249,7 @@ export default function Luaran({ mahasiswa = {}, luaran = [] }) {
                                 </select>
                             </div>
 
-                            {/* Tingkat Prestasi dengan Pill Selection */}
+                            {/* Tingkat Prestasi Dropdown + Pilihan Cepat */}
                             <div>
                                 <label className="text-xs font-semibold text-slate-700 block mb-1">
                                     Tingkat Prestasi / Cakupan
@@ -275,41 +270,52 @@ export default function Luaran({ mahasiswa = {}, luaran = [] }) {
                                         </button>
                                     ))}
                                 </div>
-                                <input
+                                <select
                                     value={form.data.tingkat}
                                     onChange={(e) => form.setData('tingkat', e.target.value)}
-                                    placeholder="Atau ketik tingkat (misal: Nasional)"
                                     className={input}
-                                />
+                                >
+                                    <option value="">-- Pilih Tingkat Prestasi --</option>
+                                    {TINGKAT_OPTIONS.map((t) => (
+                                        <option key={t} value={t}>{t}</option>
+                                    ))}
+                                </select>
                             </div>
 
-                            {/* Tahun Kegiatan dengan Pill Selection */}
+                            {/* Tahun Perolehan TS dengan Pill Selection */}
                             <div>
                                 <label className="text-xs font-semibold text-slate-700 block mb-1">
-                                    Tahun Kegiatan
+                                    Tahun Perolehan (TS)
                                 </label>
                                 <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
-                                    {yearOptions.map((y) => (
+                                    {tsOptions.map((ts) => (
                                         <button
                                             type="button"
-                                            key={y}
-                                            onClick={() => form.setData('tahun', String(y))}
-                                            className={`rounded-lg px-2.5 py-0.5 text-xs font-bold transition cursor-pointer ${
-                                                String(form.data.tahun) === String(y)
+                                            key={ts}
+                                            onClick={() => form.setData('tahun', ts)}
+                                            className={`rounded-lg px-2.5 py-0.5 text-[11px] font-bold transition cursor-pointer ${
+                                                String(form.data.tahun) === ts
                                                     ? 'bg-indigo-600 text-white'
                                                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                                             }`}
                                         >
-                                            {y}
+                                            {ts}
                                         </button>
                                     ))}
                                 </div>
                                 <input
-                                    type="number"
+                                    type="text"
+                                    list="daftar-ts-mhs-luaran"
                                     value={form.data.tahun}
                                     onChange={(e) => form.setData('tahun', e.target.value)}
+                                    placeholder="Contoh: 2026/2027 Ganjil"
                                     className={input}
                                 />
+                                <datalist id="daftar-ts-mhs-luaran">
+                                    {ANGKATAN_UNPAM.map((ts) => (
+                                        <option key={ts} value={ts} />
+                                    ))}
+                                </datalist>
                             </div>
 
                             {/* Upload Bukti Sertifikat */}
@@ -547,6 +553,9 @@ export default function Luaran({ mahasiswa = {}, luaran = [] }) {
                                     onChange={(e) => editForm.setData('jenisLuaran', e.target.value)}
                                     className={input}
                                 >
+                                    {editForm.data.jenisLuaran && !KATEGORI_LUARAN.includes(editForm.data.jenisLuaran) && (
+                                        <option value={editForm.data.jenisLuaran}>{editForm.data.jenisLuaran} (Tersimpan)</option>
+                                    )}
                                     {KATEGORI_LUARAN.map((j) => (
                                         <option key={j} value={j}>{j}</option>
                                     ))}
@@ -571,19 +580,29 @@ export default function Luaran({ mahasiswa = {}, luaran = [] }) {
                                         </button>
                                     ))}
                                 </div>
-                                <input
+                                <select
                                     value={editForm.data.tingkat}
                                     onChange={(e) => editForm.setData('tingkat', e.target.value)}
                                     className={input}
-                                />
+                                >
+                                    <option value="">-- Pilih Tingkat Prestasi --</option>
+                                    {editForm.data.tingkat && !TINGKAT_OPTIONS.includes(editForm.data.tingkat) && (
+                                        <option value={editForm.data.tingkat}>{editForm.data.tingkat} (Tersimpan)</option>
+                                    )}
+                                    {TINGKAT_OPTIONS.map((t) => (
+                                        <option key={t} value={t}>{t}</option>
+                                    ))}
+                                </select>
                             </div>
 
                             <div>
-                                <label className="text-xs font-semibold text-slate-700 block mb-1">Tahun Kegiatan</label>
+                                <label className="text-xs font-semibold text-slate-700 block mb-1">Tahun Perolehan (TS)</label>
                                 <input
-                                    type="number"
+                                    type="text"
+                                    list="daftar-ts-mhs-luaran"
                                     value={editForm.data.tahun}
                                     onChange={(e) => editForm.setData('tahun', e.target.value)}
+                                    placeholder="Contoh: 2026/2027 Ganjil"
                                     className={input}
                                 />
                             </div>

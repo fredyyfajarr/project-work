@@ -154,17 +154,19 @@ class LegalitasAndMasterDataTest extends TestCase
             'status' => 'aktif',
         ]);
 
-        // Nama > 50 char, Nama Ayah dengan angka, No HP Ibu dengan huruf
+        // Nama > 50 char, Nama Ayah dengan angka, Pekerjaan Ayah angka acak, No HP Ibu dengan huruf
         $res = $this->actingAs($admin)->post('/admin/mahasiswa', [
             'nim' => '231011400888',
             'nama' => str_repeat('A', 55),
             'namaAyah' => 'Budi Santoso 123',
+            'pekerjaanAyah' => '555555555552222',
             'noHpAyah' => '0812abcd3456',
             'namaIbu' => 'Siti Aminah 99',
+            'pekerjaanIbu' => '999999',
             'noHpIbu' => '0812xyz',
         ]);
 
-        $res->assertSessionHasErrors(['nama', 'namaAyah', 'noHpAyah', 'namaIbu', 'noHpIbu']);
+        $res->assertSessionHasErrors(['nama', 'namaAyah', 'pekerjaanAyah', 'noHpAyah', 'namaIbu', 'pekerjaanIbu', 'noHpIbu']);
     }
 
     public function test_luaran_accepts_ts_string_and_academic_categories(): void
