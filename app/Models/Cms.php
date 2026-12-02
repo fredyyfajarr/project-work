@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
     'deskripsi',
     'gambar',
     'link_berita',
+    'meta',
     'urutan',
     'status',
     'tanggalUpdate',
@@ -31,6 +32,7 @@ class Cms extends Model
     protected function casts(): array
     {
         return [
+            'meta' => 'array',
             'urutan' => 'integer',
             'tanggalUpdate' => 'datetime',
         ];

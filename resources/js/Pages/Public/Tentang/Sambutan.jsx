@@ -37,10 +37,10 @@ export default function Sambutan({ cms = {} }) {
                                 </div>
                                 <div className="mt-4 text-center">
                                     <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-wide">
-                                        {cms?.link_berita || 'Dr. NANI RUSNAENI, S.E., M.M.'}
+                                        {cms?.meta?.nama_pejabat || cms?.link_berita || 'Dr. NANI RUSNAENI, S.E., M.M.'}
                                     </h2>
                                     <p className="text-xs text-[#1976d2] dark:text-sky-400 font-bold mt-0.5">
-                                        Kepala Lembaga Layanan Disabilitas
+                                        {cms?.meta?.jabatan_pejabat || 'Kepala Lembaga Layanan Disabilitas'}
                                     </p>
                                 </div>
                             </div>

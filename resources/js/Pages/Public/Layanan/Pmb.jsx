@@ -1,16 +1,34 @@
 import PublicLayout from '../../../Layouts/PublicLayout';
 
 export default function Pmb({ cms = {} }) {
+    const meta = cms?.meta || {};
     const judul = cms?.judul || 'PMB Mahasiswa Disabilitas';
     const deskripsi = cms?.deskripsi;
     const downloadLink = cms?.link_berita || 'https://drive.google.com/drive/folders/1LXGtE-b14nrZDJIc1DcQodO65FZ9WlkM?usp=sharing';
 
-    const berkas = [
-        'KTP', 'Kartu Keluarga (KK)', 'Akta Kelahiran', 'Ijazah / SKL',
-        'Pas Foto (Background Merah)', 'Surat Izin Orang Tua',
-        'Surat Kesanggupan Biaya', 'Sertifikat Prestasi (Opsional)',
-        'Surat Keterangan Disabilitas', 'Surat Keterangan Kerja (Reguler C)',
-    ];
+    const informasiPoin = Array.isArray(meta.informasi_poin) && meta.informasi_poin.length > 0
+        ? meta.informasi_poin
+        : [
+            'Pendaftaran dilakukan secara online melalui Lembaga Layanan Disabilitas Universitas Pamulang.',
+            'Calon mahasiswa wajib mengisi data diri secara lengkap, jujur, dan benar.',
+            'Informasi yang dikumpulkan akan dijamin kerahasiaannya dan digunakan hanya untuk keperluan akademik serta layanan aksesibilitas.',
+            'Setelah pengisian formulir, calon mahasiswa akan dihubungi oleh tim terkait untuk proses verifikasi atau wawancara kebutuhan khusus.',
+        ];
+
+    const berkas = Array.isArray(meta.berkas_wajib) && meta.berkas_wajib.length > 0
+        ? meta.berkas_wajib
+        : [
+            'KTP', 'Kartu Keluarga (KK)', 'Akta Kelahiran', 'Ijazah / SKL',
+            'Pas Foto (Background Merah)', 'Surat Izin Orang Tua',
+            'Surat Kesanggupan Biaya', 'Sertifikat Prestasi (Opsional)',
+            'Surat Keterangan Disabilitas', 'Surat Keterangan Kerja (Reguler C)',
+        ];
+
+    const kontakNama = meta.kontak_nama || 'Admin LLD UNPAM';
+    const kontakLines = meta.kontak_detail
+        ? String(meta.kontak_detail).split('|').map((s) => s.trim()).filter(Boolean)
+        : ['0857-7590-5020 (Rizki)', '0813-8085-7833 (Putri)'];
+    const whatsappUrl = meta.whatsapp_url || 'https://wa.me/6285775905020';
 
     return (
         <PublicLayout>
@@ -52,12 +70,7 @@ export default function Pmb({ cms = {} }) {
                             <span>Informasi Pendaftaran</span>
                         </h2>
                         <ul className="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                            {[
-                                'Pendaftaran dilakukan secara online melalui Lembaga Layanan Disabilitas Universitas Pamulang.',
-                                'Calon mahasiswa wajib mengisi data diri secara lengkap, jujur, dan benar.',
-                                'Informasi yang dikumpulkan akan dijamin kerahasiaannya dan digunakan hanya untuk keperluan akademik serta layanan aksesibilitas.',
-                                'Setelah pengisian formulir, calon mahasiswa akan dihubungi oleh tim terkait untuk proses verifikasi atau wawancara kebutuhan khusus.',
-                            ].map((info, idx) => (
+                            {informasiPoin.map((info, idx) => (
                                 <li key={idx} className="flex items-start gap-3">
                                     <i className="bi bi-check2-circle text-[#2196f3] text-base shrink-0 mt-0.5" />
                                     <span>{info}</span>
@@ -110,13 +123,14 @@ export default function Pmb({ cms = {} }) {
                                     Informasi lebih lanjut mengenai tata cara pendaftaran:
                                 </p>
                                 <div className="space-y-1 text-xs text-slate-600 dark:text-slate-300">
-                                    <p className="font-semibold text-slate-800 dark:text-white">Admin LLD UNPAM</p>
-                                    <p>0857-7590-5020 (Rizki)</p>
-                                    <p>0813-8085-7833 (Putri)</p>
+                                    <p className="font-semibold text-slate-800 dark:text-white">{kontakNama}</p>
+                                    {kontakLines.map((line, idx) => (
+                                        <p key={idx}>{line}</p>
+                                    ))}
                                 </div>
                             </div>
                             <a
-                                href="https://wa.me/6285775905020"
+                                href={whatsappUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 px-4 text-xs font-bold text-white hover:bg-emerald-700 transition mt-4 shadow-sm"

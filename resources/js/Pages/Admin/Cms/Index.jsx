@@ -6,6 +6,89 @@ import Badge from '../../../Components/Badge';
 import Modal from '../../../Components/Modal';
 import { confirmAction } from '../../../lib/confirm';
 
+const CMS_ARRAY_KEYS = ['informasi_poin', 'berkas_wajib', 'syarat', 'alur', 'benefit'];
+
+function buildSectionMeta(def = {}, itemMeta = null) {
+    const base = def?.default_meta || {};
+    const src = itemMeta && typeof itemMeta === 'object' ? itemMeta : {};
+    const merged = { ...base, ...src };
+
+    CMS_ARRAY_KEYS.forEach((key) => {
+        if (Array.isArray(src[key]) && src[key].length > 0) {
+            merged[key] = src[key].map((v) => String(v ?? ''));
+        } else if (Array.isArray(base[key])) {
+            merged[key] = [...base[key]];
+        }
+    });
+
+    return merged;
+}
+
+function PointListEditor({ label, items = [], onChange, placeholder = 'Tulis poin...', addLabel = 'Tambah Poin', helperText = null }) {
+    const rows = Array.isArray(items) && items.length > 0 ? items : [''];
+
+    const updateItem = (idx, value) => {
+        const next = [...rows];
+        next[idx] = value;
+        onChange(next);
+    };
+
+    const addItem = () => {
+        onChange([...rows, '']);
+    };
+
+    const removeItem = (idx) => {
+        if (rows.length <= 1) {
+            onChange(['']);
+            return;
+        }
+        onChange(rows.filter((_, i) => i !== idx));
+    };
+
+    return (
+        <div className="space-y-2 rounded-2xl border border-slate-200/90 bg-slate-50/70 p-3.5 dark:border-white/10 dark:bg-slate-950/50">
+            <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-200">{label}</label>
+                <button
+                    type="button"
+                    onClick={addItem}
+                    className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#1976d2] hover:bg-blue-100 transition cursor-pointer dark:bg-sky-500/20 dark:text-sky-300 dark:hover:bg-sky-500/30"
+                >
+                    <i className="bi bi-plus-lg" />
+                    <span>{addLabel}</span>
+                </button>
+            </div>
+            {helperText && (
+                <p className="text-[10px] text-slate-500 dark:text-slate-400">{helperText}</p>
+            )}
+            <div className="space-y-2">
+                {rows.map((val, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-500 dark:bg-slate-900 dark:border-white/10 dark:text-slate-300">
+                            {idx + 1}
+                        </span>
+                        <input
+                            type="text"
+                            value={val}
+                            onChange={(e) => updateItem(idx, e.target.value)}
+                            placeholder={placeholder}
+                            className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                        />
+                        <button
+                            type="button"
+                            onClick={() => removeItem(idx)}
+                            title="Hapus poin"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer dark:border-white/10 dark:bg-slate-900 dark:hover:bg-rose-500/20 dark:hover:text-rose-400"
+                        >
+                            <i className="bi bi-trash3 text-xs" />
+                        </button>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
 // Peta Struktur Halaman & Layout Website LLD
 const WEBSITE_PAGES = [
     {
@@ -409,10 +492,18 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
         judul: '',
         deskripsi: '',
         link_berita: '',
+        meta: {},
         urutan: 1,
         status: 'aktif',
         gambar: null,
     });
+
+    const setMetaField = (key, value) => {
+        form.setData('meta', {
+            ...(form.data.meta || {}),
+            [key]: value,
+        });
+    };
 
     // Image preview state (file object URL or existing asset path)
     const [imagePreview, setImagePreview] = useState(null);
@@ -428,14 +519,17 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
     }, [selectedSlug, currentSlugItems]);
 
     const loadItemIntoForm = (item) => {
+        const slugForDef = item?.menu_slug || selectedSlug;
+        const itemDef = defs[slugForDef] || activeDef;
         if (item) {
             setEditingItem(item);
             form.setData({
                 _method: 'PUT',
-                menu_slug: item.menu_slug || selectedSlug,
+                menu_slug: slugForDef,
                 judul: item.judul || '',
                 deskripsi: item.deskripsi || '',
-                link_berita: item.link_berita || '',
+                link_berita: item.link_berita || itemDef.default_link || '',
+                meta: buildSectionMeta(itemDef, item.meta),
                 urutan: item.urutan ?? 1,
                 status: item.status || 'aktif',
                 gambar: null,
@@ -450,14 +544,15 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
             form.setData({
                 _method: 'POST',
                 menu_slug: selectedSlug,
-                judul: activeDef.default_judul || '',
-                deskripsi: activeDef.default_deskripsi || '',
-                link_berita: '',
+                judul: itemDef.default_judul || '',
+                deskripsi: itemDef.default_deskripsi || '',
+                link_berita: itemDef.default_link || '',
+                meta: buildSectionMeta(itemDef, null),
                 urutan: (currentSlugItems.length || 0) + 1,
                 status: 'aktif',
                 gambar: null,
             });
-            setImagePreview(activeDef.default_gambar ? `/${activeDef.default_gambar}` : null);
+            setImagePreview(itemDef.default_gambar ? `/${itemDef.default_gambar}` : null);
         }
     };
 
@@ -873,7 +968,7 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                             <span>Pengaturan Visi &amp; Misi Dinamis</span>
                                         </div>
                                         <p className="text-[10px] text-sky-800 dark:text-sky-300 leading-relaxed">
-                                            Bagian ini memiliki 2 entri: <strong>Visi Lembaga</strong> dan <strong>Misi Lembaga</strong>. Klik salah satu entri di bawah (daftar entri) untuk memilih mana yang ingin diedit. Pada entri <strong>Misi</strong>, tuliskan 1 butir per baris di kotak deskripsi.
+                                            Bagian ini memiliki 2 entri: <strong>Visi Lembaga</strong> dan <strong>Misi Lembaga</strong>. Klik salah satu entri di bawah (daftar entri) untuk memilih mana yang ingin diedit. Pada entri <strong>Misi</strong>, tiap poin memiliki baris input tersendiri.
                                         </p>
                                     </div>
                                 )}
@@ -882,7 +977,13 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                 <form onSubmit={submit} className="space-y-4">
                                     <div>
                                         <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                            Judul Bagian / Konten *
+                                            {activeSectionMeta.type === 'program'
+                                                ? 'Nama Program Kerja *'
+                                                : activeSectionMeta.type === 'contact'
+                                                ? 'Nama Lembaga / Judul Kontak *'
+                                                : activeSectionMeta.type === 'hero'
+                                                ? 'Judul Utama (Headline) *'
+                                                : 'Judul Bagian / Konten *'}
                                         </label>
                                         <input
                                             type="text"
@@ -895,35 +996,337 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                         {form.errors.judul && <div className="text-xs text-rose-500 mt-1">{form.errors.judul}</div>}
                                     </div>
 
-                                    <div>
-                                        <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                            Deskripsi / Teks Konten
-                                        </label>
-                                        <textarea
-                                            rows={4}
-                                            value={form.data.deskripsi}
-                                            onChange={(e) => form.setData('deskripsi', e.target.value)}
-                                            placeholder="Tuliskan isi paragraf konten di sini..."
-                                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-950 dark:text-white leading-relaxed"
-                                        />
-                                        <div className="flex justify-between items-center text-[10px] text-slate-400 mt-0.5">
-                                            <span>Pratinjau di samping ter-update otomatis saat Anda mengetik.</span>
-                                            <span>{form.data.deskripsi.length} Karakter</span>
+                                    {/* Field Khusus Hero Beranda */}
+                                    {activeSectionMeta.type === 'hero' && (
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl border border-slate-200/90 bg-slate-50/70 p-3.5 dark:border-white/10 dark:bg-slate-950/50">
+                                            <div>
+                                                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                                    Subjudul Instansi
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={form.data.meta?.subjudul || ''}
+                                                    onChange={(e) => setMetaField('subjudul', e.target.value)}
+                                                    placeholder="UNIVERSITAS PAMULANG"
+                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                                    Teks Tombol Utama (CTA)
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={form.data.meta?.cta_label || ''}
+                                                    onChange={(e) => setMetaField('cta_label', e.target.value)}
+                                                    placeholder="Statistik Lengkap LLD"
+                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                                                />
+                                            </div>
                                         </div>
-                                    </div>
+                                    )}
+
+                                    {/* Field Khusus Sambutan Kepala LLD */}
+                                    {selectedSlug === 'tentang-sambutan' && (
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl border border-slate-200/90 bg-slate-50/70 p-3.5 dark:border-white/10 dark:bg-slate-950/50">
+                                            <div>
+                                                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                                    Nama Kepala Lembaga
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={form.data.meta?.nama_pejabat || ''}
+                                                    onChange={(e) => setMetaField('nama_pejabat', e.target.value)}
+                                                    placeholder="Dr. Nani Rusnaeni, S.E., M.M."
+                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                                    Jabatan Pejabat
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={form.data.meta?.jabatan_pejabat || ''}
+                                                    onChange={(e) => setMetaField('jabatan_pejabat', e.target.value)}
+                                                    placeholder="Kepala Lembaga Layanan Disabilitas"
+                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Field Deskripsi atau Poin Misi Terpisah */}
+                                    {selectedSlug === 'tentang-visi-misi' &&
+                                    ((form.data.judul || '').toLowerCase().includes('misi') || Number(form.data.urutan) === 2) ? (
+                                        <PointListEditor
+                                            label="Poin-Poin Misi Lembaga"
+                                            items={
+                                                form.data.deskripsi
+                                                    ? form.data.deskripsi
+                                                          .split('\n')
+                                                          .map((l) => l.replace(/^\s*(\d+[\.\)]\s*|[-*•]\s*)/, ''))
+                                                    : ['']
+                                            }
+                                            onChange={(nextRows) => form.setData('deskripsi', nextRows.join('\n'))}
+                                            placeholder="Tuliskan satu butir misi..."
+                                            addLabel="Tambah Poin Misi"
+                                            helperText="Setiap poin disusun terpisah agar admin lebih mudah menambah, mengubah, atau menghapus butir misi."
+                                        />
+                                    ) : (
+                                        <div>
+                                            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                                {activeSectionMeta.type === 'program'
+                                                    ? 'Deskripsi Program Kerja'
+                                                    : activeSectionMeta.type === 'contact'
+                                                    ? 'Alamat Sekretariat Utama'
+                                                    : selectedSlug === 'tentang-visi-misi'
+                                                    ? 'Pernyataan Visi Lembaga'
+                                                    : 'Deskripsi / Teks Konten'}
+                                            </label>
+                                            <textarea
+                                                rows={4}
+                                                value={form.data.deskripsi}
+                                                onChange={(e) => form.setData('deskripsi', e.target.value)}
+                                                placeholder={
+                                                    activeSectionMeta.type === 'program'
+                                                        ? 'Jelaskan ruang lingkup dan pelaksanaan program (tanpa mencampur Target/PIC/Indikator)...'
+                                                        : 'Tuliskan isi paragraf konten di sini...'
+                                                }
+                                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-950 dark:text-white leading-relaxed"
+                                            />
+                                            <div className="flex justify-between items-center text-[10px] text-slate-400 mt-0.5">
+                                                <span>Pratinjau di samping ter-update otomatis saat Anda mengetik.</span>
+                                                <span>{form.data.deskripsi.length} Karakter</span>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Field Khusus Program Kerja: Tag, Indikator, Target, PIC */}
+                                    {activeSectionMeta.type === 'program' && (
+                                        <div className="space-y-3 rounded-2xl border border-blue-200/80 bg-blue-50/50 p-3.5 dark:border-sky-400/20 dark:bg-sky-500/10">
+                                            <div className="flex items-center gap-1.5 text-xs font-bold text-[#1976d2] dark:text-sky-300">
+                                                <i className="bi bi-sliders2-vertical" />
+                                                <span>Komponen Terstruktur Program Kerja</span>
+                                            </div>
+                                            <div>
+                                                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                                    Label / Tag Kategori
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={form.data.meta?.tag || ''}
+                                                    onChange={(e) => setMetaField('tag', e.target.value)}
+                                                    placeholder="Contoh: AKSESIBILITAS PMB"
+                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs uppercase outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                                    Indikator Keberhasilan
+                                                </label>
+                                                <textarea
+                                                    rows={2}
+                                                    value={form.data.meta?.indikator || ''}
+                                                    onChange={(e) => setMetaField('indikator', e.target.value)}
+                                                    placeholder="Contoh: Jumlah sekolah mitra (SLB/SKHN), jumlah pendaftar, laporan kegiatan"
+                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                                                />
+                                            </div>
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                <div>
+                                                    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                                        Target Capaian
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.data.meta?.target || ''}
+                                                        onChange={(e) => setMetaField('target', e.target.value)}
+                                                        placeholder="Contoh: Minimal 10 Volunteer"
+                                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                                        Penanggung Jawab (PIC)
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.data.meta?.pic || ''}
+                                                        onChange={(e) => setMetaField('pic', e.target.value)}
+                                                        placeholder="Contoh: Ibu Lilis & Tim LLD"
+                                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Field Khusus Kontak Layanan */}
+                                    {activeSectionMeta.type === 'contact' && (
+                                        <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-slate-50/70 p-3.5 dark:border-white/10 dark:bg-slate-950/50">
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                <div>
+                                                    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                                        Email Resmi
+                                                    </label>
+                                                    <input
+                                                        type="email"
+                                                        value={form.data.meta?.email || ''}
+                                                        onChange={(e) => setMetaField('email', e.target.value)}
+                                                        placeholder="lld@unpam.ac.id"
+                                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                                                    />
+                                                    {form.errors['meta.email'] && (
+                                                        <div className="text-xs text-rose-500 mt-1">{form.errors['meta.email']}</div>
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                                        Telepon / WhatsApp
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.data.meta?.telepon || ''}
+                                                        onChange={(e) => setMetaField('telepon', e.target.value)}
+                                                        placeholder="(021) 7412566"
+                                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                                    Jam Operasional Layanan
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={form.data.meta?.jam_layanan || ''}
+                                                    onChange={(e) => setMetaField('jam_layanan', e.target.value)}
+                                                    placeholder="Senin – Jumat, 08.00 – 16.00 WIB"
+                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Field Khusus Layanan PMB Disabilitas */}
+                                    {selectedSlug === 'layanan-pmb' && (
+                                        <div className="space-y-3">
+                                            <PointListEditor
+                                                label="Poin Informasi Pendaftaran"
+                                                items={form.data.meta?.informasi_poin || ['']}
+                                                onChange={(next) => setMetaField('informasi_poin', next)}
+                                                placeholder="Tuliskan poin alur/ketentuan PMB..."
+                                                addLabel="Tambah Informasi"
+                                            />
+                                            <PointListEditor
+                                                label="Daftar Berkas yang Harus Disiapkan"
+                                                items={form.data.meta?.berkas_wajib || ['']}
+                                                onChange={(next) => setMetaField('berkas_wajib', next)}
+                                                placeholder="Contoh: Surat Keterangan Disabilitas"
+                                                addLabel="Tambah Berkas"
+                                            />
+                                            <div className="space-y-2.5 rounded-2xl border border-slate-200/90 bg-slate-50/70 p-3.5 dark:border-white/10 dark:bg-slate-950/50">
+                                                <span className="block text-xs font-bold text-slate-700 dark:text-slate-200">
+                                                    Pusat Bantuan PMB
+                                                </span>
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                    <div>
+                                                        <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                                                            Nama Pengelola
+                                                        </label>
+                                                        <input
+                                                            type="text"
+                                                            value={form.data.meta?.kontak_nama || ''}
+                                                            onChange={(e) => setMetaField('kontak_nama', e.target.value)}
+                                                            placeholder="Admin LLD UNPAM"
+                                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                                                            Nomor &amp; Nama Narahubung
+                                                        </label>
+                                                        <input
+                                                            type="text"
+                                                            value={form.data.meta?.kontak_detail || ''}
+                                                            onChange={(e) => setMetaField('kontak_detail', e.target.value)}
+                                                            placeholder="0857-7590-5020 (Rizki) | ..."
+                                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                                                        URL WhatsApp Bantuan
+                                                    </label>
+                                                    <input
+                                                        type="url"
+                                                        value={form.data.meta?.whatsapp_url || ''}
+                                                        onChange={(e) => setMetaField('whatsapp_url', e.target.value)}
+                                                        placeholder="https://wa.me/6285775905020"
+                                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                                                    />
+                                                    {form.errors['meta.whatsapp_url'] && (
+                                                        <div className="text-xs text-rose-500 mt-1">{form.errors['meta.whatsapp_url']}</div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Field Khusus Layanan Volunteer */}
+                                    {selectedSlug === 'layanan-volunteer' && (
+                                        <div className="space-y-3">
+                                            <PointListEditor
+                                                label="Syarat Menjadi Volunteer"
+                                                items={form.data.meta?.syarat || ['']}
+                                                onChange={(next) => setMetaField('syarat', next)}
+                                                placeholder="Tuliskan syarat volunteer..."
+                                                addLabel="Tambah Syarat"
+                                            />
+                                            <PointListEditor
+                                                label="Alur Pendaftaran Volunteer"
+                                                items={form.data.meta?.alur || ['']}
+                                                onChange={(next) => setMetaField('alur', next)}
+                                                placeholder="Tuliskan tahapan pendaftaran..."
+                                                addLabel="Tambah Langkah"
+                                            />
+                                            <PointListEditor
+                                                label="Benefit Volunteer"
+                                                items={form.data.meta?.benefit || ['']}
+                                                onChange={(next) => setMetaField('benefit', next)}
+                                                placeholder="Contoh: Sertifikat Volunteer"
+                                                addLabel="Tambah Benefit"
+                                            />
+                                        </div>
+                                    )}
 
                                     {allowLink && (
                                         <div>
                                             <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                                Link Berita / URL Eksternal (Opsional)
+                                                {selectedSlug === 'kontak-lld'
+                                                    ? 'URL Linktree Resmi'
+                                                    : selectedSlug === 'layanan-pmb'
+                                                    ? 'URL Unduh Format Surat (Google Drive)'
+                                                    : selectedSlug === 'layanan-volunteer'
+                                                    ? 'URL Formulir Pendaftaran Volunteer'
+                                                    : 'Link Berita / URL Eksternal (Opsional)'}
                                             </label>
                                             <input
                                                 type="url"
                                                 value={form.data.link_berita}
                                                 onChange={(e) => form.setData('link_berita', e.target.value)}
-                                                placeholder="https://unpam.ac.id/berita-lld/..."
+                                                placeholder={
+                                                    selectedSlug === 'kontak-lld'
+                                                        ? 'https://linktr.ee/lld_unpam'
+                                                        : 'https://unpam.ac.id/...'
+                                                }
                                                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs outline-none transition focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15 dark:border-white/10 dark:bg-slate-950 dark:text-white"
                                             />
+                                            {form.errors.link_berita && (
+                                                <div className="text-xs text-rose-500 mt-1">{form.errors.link_berita}</div>
+                                            )}
                                         </div>
                                     )}
 
@@ -1190,7 +1593,7 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                                     )}
                                                     <div className="relative z-10 space-y-2.5">
                                                         <span className="inline-block px-2.5 py-0.5 rounded-full bg-blue-500/30 border border-blue-400/40 text-[9px] font-bold uppercase tracking-wider text-sky-200">
-                                                            Selamat Datang di Portal NADI
+                                                            {form.data.meta?.subjudul || 'UNIVERSITAS PAMULANG'}
                                                         </span>
                                                         <h2 className="text-lg sm:text-xl font-black leading-tight text-white">
                                                             {form.data.judul || 'Judul Hero Beranda'}
@@ -1200,10 +1603,7 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                                         </p>
                                                         <div className="pt-1.5 flex items-center gap-2">
                                                             <span className="px-3 py-1.5 rounded-lg bg-[#2196f3] text-white text-[10px] font-bold shadow-xs">
-                                                                Jelajahi Program
-                                                            </span>
-                                                            <span className="px-3 py-1.5 rounded-lg bg-white/10 border border-white/20 text-white text-[10px] font-semibold">
-                                                                Ajukan Layanan
+                                                                {form.data.meta?.cta_label || 'Statistik Lengkap LLD'}
                                                             </span>
                                                         </div>
                                                     </div>
@@ -1217,7 +1617,7 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                                                 <i className={`bi ${activeSectionMeta.typeIcon} text-sm`} />
                                                             </div>
                                                             <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-300">
-                                                                {activeSectionMeta.badge}
+                                                                {form.data.meta?.tag || activeSectionMeta.badge}
                                                             </span>
                                                         </div>
 
@@ -1230,19 +1630,29 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                                         </p>
 
                                                         {imagePreview && (
-                                                            <div className="mb-3 rounded-lg overflow-hidden h-28 border border-slate-200 dark:border-white/10">
+                                                            <div className="mb-3 rounded-lg overflow-hidden h-24 border border-slate-200 dark:border-white/10">
                                                                 <img src={imagePreview} alt="Ilustrasi" className="h-full w-full object-cover" />
                                                             </div>
                                                         )}
 
-                                                        <div className="rounded-lg bg-blue-50/60 p-2.5 border border-blue-100 text-[10px] dark:bg-slate-800 dark:border-white/5 space-y-1">
-                                                            <div className="flex items-center gap-1.5">
-                                                                <span className="font-bold text-slate-500 uppercase w-14">Indikator:</span>
-                                                                <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">Keterlaksanaan program secara terukur</span>
+                                                        <div className="rounded-lg bg-blue-50/60 p-2.5 border border-blue-100 text-[10px] dark:bg-slate-800 dark:border-white/5 space-y-1.5">
+                                                            <div className="flex items-start gap-1.5">
+                                                                <span className="font-bold text-slate-500 uppercase w-16 shrink-0">Indikator</span>
+                                                                <span className="font-medium text-slate-800 dark:text-slate-200 line-clamp-2">
+                                                                    {form.data.meta?.indikator || 'Keterlaksanaan program secara terukur'}
+                                                                </span>
                                                             </div>
-                                                            <div className="flex items-center gap-1.5">
-                                                                <span className="font-bold text-slate-500 uppercase w-14">Status:</span>
-                                                                <span className="font-bold text-[#1976d2] uppercase">{form.data.status}</span>
+                                                            <div className="flex items-start gap-1.5">
+                                                                <span className="font-bold text-slate-500 uppercase w-16 shrink-0">Target</span>
+                                                                <span className="font-bold text-[#1976d2] dark:text-sky-300">
+                                                                    {form.data.meta?.target || '-'}
+                                                                </span>
+                                                            </div>
+                                                            <div className="flex items-start gap-1.5">
+                                                                <span className="font-bold text-slate-500 uppercase w-16 shrink-0">PIC</span>
+                                                                <span className="font-semibold text-slate-700 dark:text-slate-300">
+                                                                    {form.data.meta?.pic || '-'}
+                                                                </span>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -1264,17 +1674,104 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                                         </div>
 
                                                         <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
-                                                            {form.data.deskripsi || 'Kampus Viktor Gd. Viktor Lt. 1, Jl. Raya Puspitek No. 46, Buaran, Serpong, Tangerang Selatan.'}
+                                                            {form.data.deskripsi || 'Kampus Viktor Gd. Viktor Lt. 1, Jl. Raya Puspitek No. 46, Buaran, Serpong, Tangerang Selatan'}
                                                         </p>
 
                                                         <div className="grid grid-cols-2 gap-2 text-[10px]">
                                                             <div className="p-2 rounded-lg bg-slate-50 border border-slate-100 dark:bg-slate-800 dark:border-white/5">
                                                                 <span className="text-[9px] text-slate-400 block">Email Resmi</span>
-                                                                <span className="font-semibold text-slate-700 dark:text-slate-300 truncate block">lld@unpam.ac.id</span>
+                                                                <span className="font-semibold text-slate-700 dark:text-slate-300 truncate block">
+                                                                    {form.data.meta?.email || 'lld@unpam.ac.id'}
+                                                                </span>
                                                             </div>
                                                             <div className="p-2 rounded-lg bg-slate-50 border border-slate-100 dark:bg-slate-800 dark:border-white/5">
                                                                 <span className="text-[9px] text-slate-400 block">Telepon</span>
-                                                                <span className="font-semibold text-slate-700 dark:text-slate-300 truncate block">(021) 7412566</span>
+                                                                <span className="font-semibold text-slate-700 dark:text-slate-300 truncate block">
+                                                                    {form.data.meta?.telepon || '(021) 7412566'}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        {(form.data.meta?.jam_layanan || form.data.link_berita) && (
+                                                            <div className="mt-2 pt-2 border-t border-slate-100 dark:border-white/10 flex items-center justify-between text-[10px] text-slate-500">
+                                                                <span>{form.data.meta?.jam_layanan || ''}</span>
+                                                                {form.data.link_berita && (
+                                                                    <span className="font-bold text-[#1976d2]">Linktree Aktif</span>
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            ) : selectedSlug === 'tentang-sambutan' ? (
+                                                /* 3B. SAMBUTAN KEPALA LLD MOCKUP */
+                                                <div className="p-4 bg-slate-50 dark:bg-slate-900/60">
+                                                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-slate-900 space-y-3">
+                                                        <div className="flex items-center gap-3">
+                                                            {imagePreview && (
+                                                                <img src={imagePreview} alt="" className="h-14 w-14 rounded-xl object-cover border border-slate-200 shrink-0" />
+                                                            )}
+                                                            <div>
+                                                                <h3 className="text-xs font-extrabold text-slate-900 dark:text-white leading-snug">
+                                                                    {form.data.judul || 'Sambutan Kepala LLD'}
+                                                                </h3>
+                                                                <p className="text-[11px] font-bold text-[#1976d2] dark:text-sky-300 mt-0.5">
+                                                                    {form.data.meta?.nama_pejabat || 'Dr. Nani Rusnaeni, S.E., M.M.'}
+                                                                </p>
+                                                                <p className="text-[9.5px] text-slate-500">
+                                                                    {form.data.meta?.jabatan_pejabat || 'Kepala Lembaga Layanan Disabilitas'}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                        <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed text-justify line-clamp-4">
+                                                            {form.data.deskripsi || 'Teks sambutan Kepala LLD...'}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            ) : selectedSlug === 'layanan-pmb' ? (
+                                                /* 3C. LAYANAN PMB MOCKUP */
+                                                <div className="p-4 bg-slate-50 dark:bg-slate-900/60 space-y-2.5">
+                                                    <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs dark:border-white/10 dark:bg-slate-900 space-y-2">
+                                                        <h3 className="text-xs font-extrabold text-slate-900 dark:text-white">
+                                                            {form.data.judul || 'PMB Mahasiswa Disabilitas'}
+                                                        </h3>
+                                                        <p className="text-[10.5px] text-slate-600 dark:text-slate-300 line-clamp-2">
+                                                            {form.data.deskripsi}
+                                                        </p>
+                                                        <div className="rounded-lg bg-slate-50 p-2 border border-slate-100 dark:bg-slate-800 dark:border-white/5 space-y-1">
+                                                            <span className="text-[9px] font-bold uppercase text-slate-400">
+                                                                Informasi Pendaftaran ({(form.data.meta?.informasi_poin || []).filter(Boolean).length} poin)
+                                                            </span>
+                                                            {(form.data.meta?.informasi_poin || []).filter(Boolean).slice(0, 3).map((pt, i) => (
+                                                                <p key={i} className="text-[9.5px] text-slate-600 dark:text-slate-300 truncate">• {pt}</p>
+                                                            ))}
+                                                        </div>
+                                                        <div className="flex items-center justify-between text-[9.5px] text-slate-500">
+                                                            <span>Berkas Wajib: <strong>{(form.data.meta?.berkas_wajib || []).filter(Boolean).length} item</strong></span>
+                                                            <span className="font-bold text-emerald-600">{form.data.meta?.kontak_nama || 'Admin LLD'}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ) : selectedSlug === 'layanan-volunteer' ? (
+                                                /* 3D. LAYANAN VOLUNTEER MOCKUP */
+                                                <div className="p-4 bg-slate-50 dark:bg-slate-900/60 space-y-2.5">
+                                                    <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs dark:border-white/10 dark:bg-slate-900 space-y-2">
+                                                        <h3 className="text-xs font-extrabold text-slate-900 dark:text-white">
+                                                            {form.data.judul || 'Volunteer LLD UNPAM'}
+                                                        </h3>
+                                                        <p className="text-[10.5px] text-slate-600 dark:text-slate-300 line-clamp-2">
+                                                            {form.data.deskripsi}
+                                                        </p>
+                                                        <div className="grid grid-cols-3 gap-1.5 text-center text-[9px]">
+                                                            <div className="rounded-lg bg-blue-50/70 p-2 dark:bg-slate-800">
+                                                                <span className="font-bold text-[#1976d2] block text-xs">{(form.data.meta?.syarat || []).filter(Boolean).length}</span>
+                                                                <span className="text-slate-500">Syarat</span>
+                                                            </div>
+                                                            <div className="rounded-lg bg-blue-50/70 p-2 dark:bg-slate-800">
+                                                                <span className="font-bold text-[#1976d2] block text-xs">{(form.data.meta?.alur || []).filter(Boolean).length}</span>
+                                                                <span className="text-slate-500">Alur</span>
+                                                            </div>
+                                                            <div className="rounded-lg bg-blue-50/70 p-2 dark:bg-slate-800">
+                                                                <span className="font-bold text-[#1976d2] block text-xs">{(form.data.meta?.benefit || []).filter(Boolean).length}</span>
+                                                                <span className="text-slate-500">Benefit</span>
                                                             </div>
                                                         </div>
                                                     </div>

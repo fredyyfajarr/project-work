@@ -18,9 +18,10 @@ function benefitText(b) {
 
 export default function Volunteer({ volunteer = {}, cms = {} }) {
     const v = volunteer || {};
-    const syarat = toArray(v.syarat);
-    const alur = toArray(v.alur);
-    const benefit = toArray(v.benefit);
+    const meta = cms?.meta || {};
+    const syarat = toArray(meta.syarat).length > 0 ? toArray(meta.syarat) : toArray(v.syarat);
+    const alur = toArray(meta.alur).length > 0 ? toArray(meta.alur) : toArray(v.alur);
+    const benefit = toArray(meta.benefit).length > 0 ? toArray(meta.benefit) : toArray(v.benefit);
 
     const judul = cms?.judul || 'Volunteer LLD UNPAM';
     const deskripsi = cms?.deskripsi || 'Program volunteer Lembaga Layanan Disabilitas (LLD) Universitas Pamulang merupakan kegiatan relawan yang bertujuan untuk membantu, mendampingi, serta mendukung mahasiswa disabilitas dalam proses pembelajaran dan aktivitas kampus secara humanis dan setara.';

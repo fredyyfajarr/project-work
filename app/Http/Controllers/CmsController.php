@@ -46,6 +46,7 @@ class CmsController extends Controller
             'judul' => $data['judul'], 'deskripsi' => $data['deskripsi'] ?? null,
             'gambar' => $this->uploadImage($request) ?: $definition['default_gambar'],
             'link_berita' => ($definition['allow_link'] ?? false) ? ($data['link_berita'] ?? null) : null,
+            'meta' => $this->cmsService->normalizeMeta($data['menu_slug'], $data['meta'] ?? null),
             'urutan' => $data['urutan'] ?? 1, 'status' => $data['status'], 'tanggalUpdate' => now(),
         ]);
 
@@ -64,6 +65,7 @@ class CmsController extends Controller
         $payload = [
             'judul' => $data['judul'], 'deskripsi' => $data['deskripsi'] ?? null,
             'link_berita' => ($definition['allow_link'] ?? false) ? ($data['link_berita'] ?? null) : null,
+            'meta' => $this->cmsService->normalizeMeta($cms->menu_slug, $data['meta'] ?? ($cms->meta ?? null)),
             'urutan' => $data['urutan'] ?? $cms->urutan, 'status' => $data['status'], 'tanggalUpdate' => now(),
         ];
         if ($request->hasFile('gambar') && ($path = $this->uploadImage($request))) {

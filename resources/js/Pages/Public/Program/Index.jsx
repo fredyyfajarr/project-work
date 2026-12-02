@@ -96,10 +96,15 @@ export default function Index({ prokerCms = {} }) {
     const programs = OFFICIAL_PROGRAMS.map((prog) => {
         const item = prokerCms?.[prog.slug];
         if (!item) return prog;
+        const meta = item.meta || {};
         return {
             ...prog,
             nama: item.judul || prog.nama,
+            tag: meta.tag || prog.tag,
             deskripsi: item.deskripsi || prog.deskripsi,
+            indikator: meta.indikator || prog.indikator,
+            target: meta.target || prog.target,
+            pic: meta.pic || prog.pic,
             gambar: item.gambar || prog.gambar,
         };
     });

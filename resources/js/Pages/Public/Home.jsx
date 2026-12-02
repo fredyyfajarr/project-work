@@ -69,7 +69,9 @@ export default function Home({ homeStats = {}, beritaHome = [], heroCms = {}, ko
         ? (heroCms.gambar.startsWith('/') ? heroCms.gambar : `/${heroCms.gambar}`)
         : '/assets/BG UNPAM.jpg';
     const heroTitle = heroCms?.judul || 'LEMBAGA LAYANAN DISABILITAS';
+    const heroSubtitle = heroCms?.meta?.subjudul || 'UNIVERSITAS PAMULANG';
     const heroDesc = heroCms?.deskripsi || 'Pusat navigasi akademik dan dukungan inklusif bagi mahasiswa penyandang disabilitas Universitas Pamulang.';
+    const heroCtaLabel = heroCms?.meta?.cta_label || 'Statistik Lengkap LLD';
 
     useEffect(() => {
         setStats(homeStats);
@@ -139,7 +141,7 @@ export default function Home({ homeStats = {}, beritaHome = [], heroCms = {}, ko
                             {heroTitle}
                         </h1>
                         <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-sky-400 mt-2 tracking-wide drop-shadow">
-                            UNIVERSITAS PAMULANG
+                            {heroSubtitle}
                         </h2>
                         <p className="max-w-2xl mx-auto mt-4 text-sm sm:text-base text-slate-200/90 leading-relaxed font-light">
                             {heroDesc}
@@ -160,7 +162,7 @@ export default function Home({ homeStats = {}, beritaHome = [], heroCms = {}, ko
                             className="inline-flex items-center gap-2 rounded-full bg-[#2196f3] hover:bg-[#1976d2] px-8 py-3 text-sm font-bold text-white shadow-xl shadow-blue-500/30 transition duration-200 hover:scale-105 active:scale-95"
                         >
                             <i className="bi bi-bar-chart-fill" />
-                            <span>Statistik Lengkap LLD</span>
+                            <span>{heroCtaLabel}</span>
                         </Link>
                     </div>
 

@@ -11,7 +11,10 @@ export default function Kontak({ cms = {} }) {
     };
 
     const judul = cms?.judul || 'KONTAK KAMI';
-    const deskripsi = cms?.deskripsi || 'Lembaga Layanan Disabilitas — Universitas Pamulang';
+    const deskripsi = cms?.deskripsi || 'Kampus Viktor Gd. Viktor Lt. 1, Jl. Raya Puspitek No. 46, Buaran, Serpong, Tangerang Selatan';
+    const email = cms?.meta?.email || 'lld@unpam.ac.id';
+    const telepon = cms?.meta?.telepon || '(021) 7412566';
+    const jamLayanan = cms?.meta?.jam_layanan || 'Senin – Jumat, 08.00 – 16.00 WIB';
     const linktree = cms?.link_berita || 'https://linktr.ee/lld_unpam';
 
     return (
@@ -26,9 +29,25 @@ export default function Kontak({ cms = {} }) {
                         <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2">
                             {judul}
                         </h1>
-                        <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-semibold tracking-wider uppercase mb-5">
+                        <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-medium max-w-2xl mx-auto mb-5">
                             {deskripsi}
                         </p>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mb-6 text-left">
+                            <div className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-xs dark:border-white/10 dark:bg-slate-900/60">
+                                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Email Resmi</span>
+                                <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 break-all">{email}</span>
+                            </div>
+                            <div className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-xs dark:border-white/10 dark:bg-slate-900/60">
+                                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Telepon / Layanan</span>
+                                <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">{telepon}</span>
+                            </div>
+                            <div className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-xs dark:border-white/10 dark:bg-slate-900/60">
+                                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Jam Operasional</span>
+                                <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">{jamLayanan}</span>
+                            </div>
+                        </div>
+
                         <a
                             href={linktree}
                             target="_blank"

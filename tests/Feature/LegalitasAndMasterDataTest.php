@@ -241,4 +241,95 @@ class LegalitasAndMasterDataTest extends TestCase
             'nomorSkRektor' => '009/SK/REK/UNPAM/2025',
         ]);
     }
+
+    public function test_admin_can_save_structured_cms_meta_for_proker_kontak_and_sambutan(): void
+    {
+        $admin = User::create([
+            'username' => 'admin_cms_meta',
+            'email' => 'admin_cms_meta@test.com',
+            'password' => bcrypt('password'),
+            'role' => 'admin',
+            'status' => 'aktif',
+        ]);
+
+        // Seed defaults via GET /admin/cms (matching real admin UI workflow)
+        $this->actingAs($admin)->get('/admin/cms')->assertOk();
+
+        // 1. Update Proker (PUT) dengan indikator, target, PIC terpisah
+        $prokerDefault = \App\Models\Cms::where('menu_slug', 'proker-volunteer')->orderByDesc('idCms')->firstOrFail();
+        $resProker = $this->actingAs($admin)->put("/admin/cms/{$prokerDefault->idCms}", [
+            'judul' => 'Perekrutan & Seleksi Volunteer Inklusif 2026',
+            'deskripsi' => 'Program perekrutan relawan pendamping perkuliahan mahasiswa disabilitas.',
+            'meta' => [
+                'tag' => 'RELAWAN INKLUSIF',
+                'indikator' => 'Dokumen seleksi dan daftar sertifikat volunteer aktif',
+                'target' => 'Minimal 25 Volunteer Terseleksi',
+                'pic' => 'Ibu Lilis & Koordinator Relawan',
+            ],
+            'urutan' => 1,
+            'status' => 'aktif',
+        ]);
+        $resProker->assertSessionHas('success');
+
+        $prokerCms = \App\Models\Cms::where('menu_slug', 'proker-volunteer')->orderByDesc('idCms')->first();
+        $this->assertNotNull($prokerCms);
+        $this->assertSame('Dokumen seleksi dan daftar sertifikat volunteer aktif', $prokerCms->meta['indikator'] ?? null);
+        $this->assertSame('Minimal 25 Volunteer Terseleksi', $prokerCms->meta['target'] ?? null);
+        $this->assertSame('Ibu Lilis & Koordinator Relawan', $prokerCms->meta['pic'] ?? null);
+
+        // 2. Update Kontak layanan (PUT) dengan email, telepon, jam layanan & Linktree terpisah
+        $kontakDefault = \App\Models\Cms::where('menu_slug', 'kontak-lld')->orderByDesc('idCms')->firstOrFail();
+        $resKontak = $this->actingAs($admin)->put("/admin/cms/{$kontakDefault->idCms}", [
+            'judul' => 'Sekretariat LLD UNPAM',
+            'deskripsi' => 'Kampus Viktor Gd. Viktor Lt. 1, Tangerang Selatan',
+            'link_berita' => 'https://linktr.ee/lld_unpam_resmi',
+            'meta' => [
+                'email' => 'layanan.lld@unpam.ac.id',
+                'telepon' => '(021) 7412566 ext. 102',
+                'jam_layanan' => 'Senin – Jumat, 08.00 – 16.00 WIB',
+            ],
+            'urutan' => 1,
+            'status' => 'aktif',
+        ]);
+        $resKontak->assertSessionHas('success');
+
+        $kontakCms = \App\Models\Cms::where('menu_slug', 'kontak-lld')->orderByDesc('idCms')->first();
+        $this->assertNotNull($kontakCms);
+        $this->assertSame('layanan.lld@unpam.ac.id', $kontakCms->meta['email'] ?? null);
+        $this->assertSame('(021) 7412566 ext. 102', $kontakCms->meta['telepon'] ?? null);
+        $this->assertSame('https://linktr.ee/lld_unpam_resmi', $kontakCms->link_berita);
+
+        // 3. Sambutan Kepala LLD (PUT) dengan nama & jabatan terpisah (bukan lagi via link_berita)
+        $sambutanDefault = \App\Models\Cms::where('menu_slug', 'tentang-sambutan')->orderByDesc('idCms')->firstOrFail();
+        $resSambutan = $this->actingAs($admin)->put("/admin/cms/{$sambutanDefault->idCms}", [
+            'judul' => 'Sambutan Kepala Lembaga',
+            'deskripsi' => 'Selamat datang di portal inklusif UNPAM.',
+            'meta' => [
+                'nama_pejabat' => 'Dr. Nani Rusnaeni, S.E., M.M.',
+                'jabatan_pejabat' => 'Kepala Lembaga Layanan Disabilitas Universitas Pamulang',
+            ],
+            'urutan' => 1,
+            'status' => 'aktif',
+        ]);
+        $resSambutan->assertSessionHas('success');
+
+        $sambutanCms = \App\Models\Cms::where('menu_slug', 'tentang-sambutan')->orderByDesc('idCms')->first();
+        $this->assertNotNull($sambutanCms);
+        $this->assertSame('Dr. Nani Rusnaeni, S.E., M.M.', $sambutanCms->meta['nama_pejabat'] ?? null);
+
+        // 4. Verifikasi halaman publik menerima props meta terstruktur
+        $this->get('/program')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Public/Program/Index')
+                ->where('prokerCms.proker-volunteer.meta.pic', 'Ibu Lilis & Koordinator Relawan')
+            );
+
+        $this->get('/kontak')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Public/Kontak')
+                ->where('cms.meta.email', 'layanan.lld@unpam.ac.id')
+            );
+    }
 }
