@@ -86,7 +86,7 @@ const OFFICIAL_PROGRAMS = [
         icon: 'bi-people-fill',
         deskripsi: 'Penyelenggaraan penerimaan dan seleksi volunteer (mahasiswa dan dosen) dalam pendampingan perkuliahan, mobilitas kampus, pencatatan materi, dan dukungan asesmen mahasiswa disabilitas.',
         indikator: 'Dokumen penerimaan volunteer, seleksi berkas, dan evaluasi berkala',
-        target: 'Minimal 10 Volunteer Terseleksi & Tersetifikasi',
+        target: 'Minimal 10 Volunteer Terseleksi & Tersertifikasi',
         pic: 'Ibu Lilis & Tim LLD',
         href: '/layanan/volunteer',
     },
