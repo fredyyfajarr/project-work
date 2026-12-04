@@ -7,6 +7,7 @@ use App\Models\Aktivitas;
 use App\Models\Beasiswa;
 use App\Models\Mahasiswa;
 use App\Models\PencairanDana;
+use App\Support\PrivateStorage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -131,7 +132,7 @@ class PencairanDanaController extends Controller
             : null;
 
         $fotoPath = $request->hasFile('foto_bukti')
-            ? $request->file('foto_bukti')->store('pencairan/bukti', 'public')
+            ? PrivateStorage::store($request->file('foto_bukti'), 'pencairan/bukti')
             : null;
 
         PencairanDana::create([
@@ -185,9 +186,7 @@ class PencairanDanaController extends Controller
     public function destroy(Request $request, int $id): RedirectResponse
     {
         $row = PencairanDana::with('mahasiswa')->findOrFail($id);
-        if ($row->foto_bukti && ! Str::startsWith($row->foto_bukti, ['http://', 'https://'])) {
-            Storage::disk('public')->delete($row->foto_bukti);
-        }
+        PrivateStorage::delete($row->foto_bukti);
         $nama = $row->mahasiswa?->nama ?? '-';
         $row->delete();
 

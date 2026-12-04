@@ -98,7 +98,7 @@ class AkademikRecalculateTest extends TestCase
             'status' => 'aktif',
         ]);
 
-        Storage::fake('public');
+        Storage::fake('local');
 
         // Mahasiswa input semester 1 IPS 3.60 + bukti KHS
         $this->actingAs($user)->post('/mahasiswa/akademik', [
@@ -123,7 +123,7 @@ class AkademikRecalculateTest extends TestCase
 
     public function test_student_khs_submission_and_admin_verification(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $admin = User::create([
             'username' => 'admin_baak',
@@ -162,7 +162,7 @@ class AkademikRecalculateTest extends TestCase
         $this->assertNotNull($akademik);
         $this->assertEquals('pending', $akademik->statusVerifikasi);
         $this->assertNotNull($akademik->fileKhs);
-        Storage::disk('public')->assertExists($akademik->fileKhs);
+        Storage::disk('local')->assertExists($akademik->fileKhs);
 
         // Admin melakukan verifikasi: disetujui (valid)
         $this->actingAs($admin)->post("/admin/akademik/{$akademik->idAkademik}/verifikasi", [
@@ -228,7 +228,7 @@ class AkademikRecalculateTest extends TestCase
             ->assertSessionHas('error');
         $this->assertNotNull(Akademik::find($sem1->idAkademik));
 
-        Storage::fake('public');
+        Storage::fake('local');
 
         // Mahasiswa input semester 2 (IPS 1.00) lalu ditolak admin, dan semester 3 (IPS 3.80) valid
         $this->actingAs($student)->post('/mahasiswa/akademik', [
@@ -256,7 +256,7 @@ class AkademikRecalculateTest extends TestCase
 
     public function test_student_semester_lock_and_bulk_upload_khs(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         // Angkatan 2024/2025 Genap -> pada Nov 2026 berada di Semester 4 (Smt 5+ harus terkunci)
         $mhs = Mahasiswa::create([
@@ -309,7 +309,7 @@ class AkademikRecalculateTest extends TestCase
         $this->assertEquals('pending', $sem1->statusVerifikasi);
         $this->assertEquals('pending', $sem2->statusVerifikasi);
         $this->assertEquals(3.60, (float) $sem2->ipk);
-        Storage::disk('public')->assertExists($sem1->fileKhs);
-        Storage::disk('public')->assertExists($sem2->fileKhs);
+        Storage::disk('local')->assertExists($sem1->fileKhs);
+        Storage::disk('local')->assertExists($sem2->fileKhs);
     }
 }

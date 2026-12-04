@@ -178,7 +178,7 @@ export default function Index({ permohonan = [], templates = [], filters = {}, s
                                                 {it.bukti_penyerahan_uang && (
                                                     <button
                                                         type="button"
-                                                        onClick={() => setBuktiModalUrl(`/storage/${it.bukti_penyerahan_uang}`)}
+                                                        onClick={() => setBuktiModalUrl(`/file/privat/surat/${it.id}/bukti-dana`)}
                                                         className="text-[10px] font-bold text-emerald-700 hover:underline cursor-pointer"
                                                     >
                                                         <i className="bi bi-receipt mr-0.5" /> Bukti Uang
@@ -208,7 +208,7 @@ export default function Index({ permohonan = [], templates = [], filters = {}, s
                                         {lampiranList.map((f, idx) => (
                                             <a
                                                 key={idx}
-                                                href={`/storage/${f}`}
+                                                href={`/file/privat/surat/${it.id}/lampiran-${idx}`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 title={`Lampiran Mahasiswa ${lampiranList.length > 1 ? '#' + (idx + 1) : ''}`}
@@ -219,7 +219,7 @@ export default function Index({ permohonan = [], templates = [], filters = {}, s
                                         ))}
                                         {it?.file_surat_jadi && (
                                             <a
-                                                href={`/storage/${it.file_surat_jadi}`}
+                                                href={`/file/privat/surat/${it.id}/jadi`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 title="Surat Terbit"
@@ -230,7 +230,7 @@ export default function Index({ permohonan = [], templates = [], filters = {}, s
                                         )}
                                         {it?.file_surat_selesai && !it?.file_surat_jadi && (
                                             <a
-                                                href={`/storage/${it.file_surat_selesai}`}
+                                                href={`/file/privat/surat/${it.id}/selesai`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 title="Surat Selesai"
@@ -391,7 +391,7 @@ export default function Index({ permohonan = [], templates = [], filters = {}, s
                                                 className="w-full rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-emerald-700"
                                             />
                                             {selected.bukti_penyerahan_uang && (
-                                                <a href={`/storage/${selected.bukti_penyerahan_uang}`} target="_blank" rel="noreferrer" className="text-[10px] font-bold text-blue-600 hover:underline mt-0.5 inline-block">
+                                                <a href={`/file/privat/surat/${selected.id}/bukti-dana`} target="_blank" rel="noreferrer" className="text-[10px] font-bold text-blue-600 hover:underline mt-0.5 inline-block">
                                                     Lihat bukti sebelumnya
                                                 </a>
                                             )}

@@ -6,6 +6,7 @@ use App\Models\Aktivitas;
 use App\Models\Beasiswa;
 use App\Models\Mahasiswa;
 use App\Models\PencairanDana;
+use App\Support\PrivateStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -140,7 +141,7 @@ class BeasiswaController extends Controller
 
         $filePath = null;
         if ($request->hasFile('fileSkRektor')) {
-            $filePath = $request->file('fileSkRektor')->store('documents/beasiswa/sk_rektor', 'public');
+            $filePath = PrivateStorage::store($request->file('fileSkRektor'), 'documents/beasiswa/sk_rektor');
         }
 
         $beasiswa = Beasiswa::updateOrCreate(
@@ -199,14 +200,10 @@ class BeasiswaController extends Controller
         ];
 
         if ($request->hasFile('fileSkRektor')) {
-            if ($beasiswa->fileSkRektor) {
-                Storage::disk('public')->delete($beasiswa->fileSkRektor);
-            }
-            $updateData['fileSkRektor'] = $request->file('fileSkRektor')->store('documents/beasiswa/sk_rektor', 'public');
+            PrivateStorage::delete($beasiswa->fileSkRektor);
+            $updateData['fileSkRektor'] = PrivateStorage::store($request->file('fileSkRektor'), 'documents/beasiswa/sk_rektor');
         } elseif ($request->boolean('hapusFileSkRektor')) {
-            if ($beasiswa->fileSkRektor) {
-                Storage::disk('public')->delete($beasiswa->fileSkRektor);
-            }
+            PrivateStorage::delete($beasiswa->fileSkRektor);
             $updateData['fileSkRektor'] = null;
         }
 
@@ -231,7 +228,7 @@ class BeasiswaController extends Controller
         $nama = $beasiswa->mahasiswa?->nama ?? '-';
 
         if ($beasiswa->fileSkRektor) {
-            Storage::disk('public')->delete($beasiswa->fileSkRektor);
+            PrivateStorage::delete($beasiswa->fileSkRektor);
         }
 
         if ($beasiswa->mahasiswa) {
@@ -327,7 +324,7 @@ class BeasiswaController extends Controller
             ? Beasiswa::where('idMahasiswa', $mahasiswa->idMahasiswa)->latest('idBeasiswa')->first()
             : null;
 
-        $fotoPath = $request->file('foto_bukti')->store('pencairan/bukti', 'public');
+        $fotoPath = PrivateStorage::store($request->file('foto_bukti'), 'pencairan/bukti');
 
         PencairanDana::create([
             'idMahasiswa' => $mahasiswa->idMahasiswa,
@@ -396,7 +393,8 @@ class BeasiswaController extends Controller
         $beasiswa->status = 'Menunggu Verifikasi';
 
         if ($request->hasFile('fileBukuTabungan')) {
-            $beasiswa->fileBukuTabungan = $request->file('fileBukuTabungan')->store('beasiswa/buku_tabungan', 'public');
+            PrivateStorage::delete($beasiswa->fileBukuTabungan);
+            $beasiswa->fileBukuTabungan = PrivateStorage::store($request->file('fileBukuTabungan'), 'beasiswa/buku_tabungan');
         }
 
         $beasiswa->save();

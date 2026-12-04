@@ -241,7 +241,7 @@ export default function Index({ data, mahasiswaOptions = [], stats = {}, filters
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {it.fileBukuTabungan && (
                             <a
-                                href={`/storage/${it.fileBukuTabungan}`}
+                                href={`/file/privat/beasiswa/${it.idBeasiswa}/buku_tabungan`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-[#2563eb] hover:bg-blue-100 transition"
@@ -252,7 +252,7 @@ export default function Index({ data, mahasiswaOptions = [], stats = {}, filters
                         )}
                         {it.fileSkRektor && (
                             <a
-                                href={`/storage/${it.fileSkRektor}`}
+                                href={`/file/privat/beasiswa/${it.idBeasiswa}/sk_rektor`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 rounded-md bg-purple-50 px-2 py-0.5 text-[11px] font-semibold text-purple-700 border border-purple-200/80 hover:bg-purple-100 transition"
@@ -675,7 +675,7 @@ export default function Index({ data, mahasiswaOptions = [], stats = {}, filters
                             {editModal.item?.fileSkRektor && !editModal.hapusFileSkRektor && (
                                 <div className="mt-1.5 mb-2 flex items-center justify-between rounded-xl bg-purple-50 border border-purple-200/80 px-3 py-2 text-xs">
                                     <a
-                                        href={`/storage/${editModal.item.fileSkRektor}`}
+                                        href={`/file/privat/beasiswa/${editModal.item.idBeasiswa}/sk_rektor`}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="font-semibold text-purple-700 hover:underline flex items-center gap-1.5"

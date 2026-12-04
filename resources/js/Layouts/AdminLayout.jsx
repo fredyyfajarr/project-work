@@ -487,7 +487,7 @@ export default function AdminLayout({ children, title = 'Dashboard' }) {
                             >
                                 {user?.mahasiswa?.fotoProfil ? (
                                     <img
-                                        src={`/storage/${user.mahasiswa.fotoProfil}`}
+                                        src={`/file/privat/profil/${user.mahasiswa.idMahasiswa}/aktif`}
                                         alt={user?.username || 'Avatar'}
                                         className="h-5 w-5 rounded-full object-cover border border-white/60"
                                     />

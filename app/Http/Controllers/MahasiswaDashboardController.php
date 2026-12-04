@@ -16,6 +16,7 @@ use App\Models\Mahasiswa;
 use App\Models\MilestoneAkademik;
 use App\Models\PermohonanSurat;
 use App\Models\TemplateSurat;
+use App\Support\PrivateStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -43,11 +44,9 @@ class MahasiswaDashboardController extends Controller
         if (! $request->hasFile($field)) {
             return $oldPath;
         }
-        if ($oldPath && ! Str::startsWith($oldPath, ['http://', 'https://'])) {
-            Storage::disk('public')->delete($oldPath);
-        }
+        PrivateStorage::delete($oldPath);
 
-        return $request->file($field)->store('jadwal', 'public');
+        return PrivateStorage::store($request->file($field), 'jadwal');
     }
 
     public function dashboard(): Response
@@ -165,10 +164,8 @@ class MahasiswaDashboardController extends Controller
 
         foreach (['fileKtp' => 'KTP', 'fileKk' => 'Kartu Keluarga', 'fileSuratKerja' => 'Surat Keterangan Kerja', 'fileIdCard' => 'ID Card'] as $field => $label) {
             if ($request->hasFile($field)) {
-                if ($mahasiswa->$field && ! Str::startsWith($mahasiswa->$field, ['http://', 'https://'])) {
-                    Storage::disk('public')->delete($mahasiswa->$field);
-                }
-                $mahasiswa->$field = $request->file($field)->store('documents/mahasiswa', 'public');
+                PrivateStorage::delete($mahasiswa->$field);
+                $mahasiswa->$field = PrivateStorage::store($request->file($field), 'documents/mahasiswa');
                 $labels[] = $label;
             }
         }
@@ -193,9 +190,7 @@ class MahasiswaDashboardController extends Controller
 
         $mahasiswa = $this->currentMahasiswa();
 
-        if ($mahasiswa->$field && ! Str::startsWith($mahasiswa->$field, ['http://', 'https://'])) {
-            Storage::disk('public')->delete($mahasiswa->$field);
-        }
+        PrivateStorage::delete($mahasiswa->$field);
 
         $mahasiswa->$field = null;
         $mahasiswa->save();
@@ -229,10 +224,8 @@ class MahasiswaDashboardController extends Controller
         ];
 
         if ($request->hasFile('fileSertifikatToefl')) {
-            if ($mahasiswa->fileSertifikatToefl && ! Str::startsWith($mahasiswa->fileSertifikatToefl, ['http://', 'https://'])) {
-                Storage::disk('public')->delete($mahasiswa->fileSertifikatToefl);
-            }
-            $payload['fileSertifikatToefl'] = $request->file('fileSertifikatToefl')->store('toefl', 'public');
+            PrivateStorage::delete($mahasiswa->fileSertifikatToefl);
+            $payload['fileSertifikatToefl'] = PrivateStorage::store($request->file('fileSertifikatToefl'), 'toefl');
         }
 
         $mahasiswa->update($payload);
@@ -258,11 +251,9 @@ class MahasiswaDashboardController extends Controller
 
         $mahasiswa = $this->currentMahasiswa();
 
-        if ($mahasiswa->fotoProfilPending && ! Str::startsWith($mahasiswa->fotoProfilPending, ['http://', 'https://'])) {
-            Storage::disk('public')->delete($mahasiswa->fotoProfilPending);
-        }
+        PrivateStorage::delete($mahasiswa->fotoProfilPending);
 
-        $path = $request->file('fotoProfil')->store('profil/pending', 'public');
+        $path = PrivateStorage::store($request->file('fotoProfil'), 'profil/pending');
 
         $mahasiswa->update([
             'fotoProfilPending' => $path,
@@ -308,7 +299,7 @@ class MahasiswaDashboardController extends Controller
         $mahasiswa = $this->currentMahasiswa();
         $fileBukti = null;
         if ($request->hasFile('berkas_bukti')) {
-            $fileBukti = $request->file('berkas_bukti')->store('milestones', 'public');
+            $fileBukti = PrivateStorage::store($request->file('berkas_bukti'), 'milestones');
         }
 
         MilestoneAkademik::create([
@@ -340,7 +331,7 @@ class MahasiswaDashboardController extends Controller
         }
 
         if ($m->berkas_bukti && ! Str::startsWith($m->berkas_bukti, ['http://', 'https://'])) {
-            Storage::disk('public')->delete($m->berkas_bukti);
+            PrivateStorage::delete($m->berkas_bukti);
         }
 
         $m->delete();
@@ -392,11 +383,11 @@ class MahasiswaDashboardController extends Controller
         if ($request->hasFile('files_lampiran')) {
             foreach ($request->file('files_lampiran') as $file) {
                 if ($file && $file->isValid()) {
-                    $lampiranPaths[] = $file->store('surat/lampiran', 'public');
+                    $lampiranPaths[] = PrivateStorage::store($file, 'surat/lampiran');
                 }
             }
         } elseif ($request->hasFile('file_lampiran')) {
-            $lampiranPaths[] = $request->file('file_lampiran')->store('surat/lampiran', 'public');
+            $lampiranPaths[] = PrivateStorage::store($request->file('file_lampiran'), 'surat/lampiran');
         }
 
         $fileLampiran = null;
@@ -440,7 +431,7 @@ class MahasiswaDashboardController extends Controller
         if ($s->file_lampiran) {
             foreach ($s->lampiran_list as $fPath) {
                 if (! Str::startsWith($fPath, ['http://', 'https://'])) {
-                    Storage::disk('public')->delete($fPath);
+                    PrivateStorage::delete($fPath);
                 }
             }
         }
@@ -486,7 +477,7 @@ class MahasiswaDashboardController extends Controller
         $data['ipk'] = $data['ipk'] ?? $data['ips'];
         $data['idMahasiswa'] = $mahasiswa->idMahasiswa;
         $data['statusVerifikasi'] = 'pending';
-        $data['fileKhs'] = $request->file('fileKhs')->store('khs', 'public');
+        $data['fileKhs'] = PrivateStorage::store($request->file('fileKhs'), 'khs');
 
         Akademik::create($data);
         Akademik::recalculateForMahasiswa((int) $mahasiswa->idMahasiswa);
@@ -536,12 +527,10 @@ class MahasiswaDashboardController extends Controller
                     continue;
                 }
 
-                $path = $file->store('khs', 'public');
+                $path = PrivateStorage::store($file, 'khs');
 
                 if ($existing) {
-                    if ($existing->fileKhs && ! Str::startsWith($existing->fileKhs, ['http://', 'https://'])) {
-                        Storage::disk('public')->delete($existing->fileKhs);
-                    }
+                    PrivateStorage::delete($existing->fileKhs);
                     $existing->update([
                         'ips' => $ips,
                         'fileKhs' => $path,
@@ -618,10 +607,8 @@ class MahasiswaDashboardController extends Controller
         ];
 
         if ($request->hasFile('fileKhs')) {
-            if ($akademik->fileKhs && ! Str::startsWith($akademik->fileKhs, ['http://', 'https://'])) {
-                Storage::disk('public')->delete($akademik->fileKhs);
-            }
-            $updateData['fileKhs'] = $request->file('fileKhs')->store('khs', 'public');
+            PrivateStorage::delete($akademik->fileKhs);
+            $updateData['fileKhs'] = PrivateStorage::store($request->file('fileKhs'), 'khs');
         }
 
         $akademik->update($updateData);
@@ -647,7 +634,7 @@ class MahasiswaDashboardController extends Controller
         $sem = $akademik->semester;
 
         if ($akademik->fileKhs && ! Str::startsWith($akademik->fileKhs, ['http://', 'https://'])) {
-            Storage::disk('public')->delete($akademik->fileKhs);
+            PrivateStorage::delete($akademik->fileKhs);
         }
 
         $akademik->delete();
@@ -673,7 +660,7 @@ class MahasiswaDashboardController extends Controller
         $mahasiswa = $this->currentMahasiswa();
         $data = $request->validated();
         if ($request->hasFile('fileBukti')) {
-            $data['fileBukti'] = $request->file('fileBukti')->store('luaran', 'public');
+            $data['fileBukti'] = PrivateStorage::store($request->file('fileBukti'), 'luaran');
         }
         Luaran::create($data + ['idMahasiswa' => $mahasiswa->idMahasiswa, 'status' => 'pending']);
 
@@ -704,10 +691,8 @@ class MahasiswaDashboardController extends Controller
         ]);
 
         if ($request->hasFile('fileBukti')) {
-            if ($luaran->fileBukti) {
-                Storage::disk('public')->delete($luaran->fileBukti);
-            }
-            $validated['fileBukti'] = $request->file('fileBukti')->store('luaran', 'public');
+            PrivateStorage::delete($luaran->fileBukti);
+            $validated['fileBukti'] = PrivateStorage::store($request->file('fileBukti'), 'luaran');
         }
 
         $luaran->update($validated + ['status' => 'pending']);
@@ -725,7 +710,7 @@ class MahasiswaDashboardController extends Controller
         }
 
         if ($luaran->fileBukti) {
-            Storage::disk('public')->delete($luaran->fileBukti);
+            PrivateStorage::delete($luaran->fileBukti);
         }
         $luaran->delete();
 
@@ -747,7 +732,7 @@ class MahasiswaDashboardController extends Controller
             return back()->with('error', 'Jadwal untuk semester tersebut sudah ada. Silakan edit file jadwal yang sudah diunggah.');
         }
         $file = $request->file('file_jadwal');
-        JadwalMahasiswa::create(['idMahasiswa' => $mahasiswa->idMahasiswa, 'semester' => $data['semester'], 'judul_jadwal' => $data['judul_jadwal'] ?: 'Jadwal Kuliah Semester '.$data['semester'], 'file_jadwal' => $file->store('jadwal', 'public'), 'nama_file' => $file->getClientOriginalName(), 'tipe_file' => $file->getClientMimeType(), 'ukuran_file' => $file->getSize(), 'keterangan' => $data['keterangan'] ?? null, 'status' => 'aktif']);
+        JadwalMahasiswa::create(['idMahasiswa' => $mahasiswa->idMahasiswa, 'semester' => $data['semester'], 'judul_jadwal' => $data['judul_jadwal'] ?: 'Jadwal Kuliah Semester '.$data['semester'], 'file_jadwal' => PrivateStorage::store($file, 'jadwal'), 'nama_file' => $file->getClientOriginalName(), 'tipe_file' => $file->getClientMimeType(), 'ukuran_file' => $file->getSize(), 'keterangan' => $data['keterangan'] ?? null, 'status' => 'aktif']);
 
         Aktivitas::create([
             'user_id' => Auth::user()->idUser,
@@ -785,9 +770,7 @@ class MahasiswaDashboardController extends Controller
     {
         $jadwal = JadwalMahasiswa::where('idMahasiswa', $this->currentMahasiswa()->idMahasiswa)->findOrFail($id);
         $sem = $jadwal->semester;
-        if ($jadwal->file_jadwal && ! Str::startsWith($jadwal->file_jadwal, ['http://', 'https://'])) {
-            Storage::disk('public')->delete($jadwal->file_jadwal);
-        }
+        PrivateStorage::delete($jadwal->file_jadwal);
         $jadwal->delete();
 
         Aktivitas::create([

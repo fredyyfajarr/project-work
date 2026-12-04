@@ -174,7 +174,7 @@ export default function Beasiswa({ beasiswa, mahasiswa = {}, isBeasiswaMaster = 
                                     )}
                                     {b?.fileSkRektor && (
                                         <a
-                                            href={`/storage/${b.fileSkRektor}`}
+                                            href={`/file/privat/beasiswa/${b.idBeasiswa}/sk_rektor`}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="flex items-center gap-2 text-xs font-semibold text-purple-700 hover:underline"
@@ -185,7 +185,7 @@ export default function Beasiswa({ beasiswa, mahasiswa = {}, isBeasiswaMaster = 
                                     )}
                                     {b?.fileBukuTabungan && (
                                         <a
-                                            href={`/storage/${b.fileBukuTabungan}`}
+                                            href={`/file/privat/beasiswa/${b.idBeasiswa}/buku_tabungan`}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="flex items-center gap-2 text-xs font-semibold text-[#2563eb] hover:underline"
@@ -668,7 +668,7 @@ export default function Beasiswa({ beasiswa, mahasiswa = {}, isBeasiswaMaster = 
                                             {item.foto_bukti && (
                                                 <button
                                                     type="button"
-                                                    onClick={() => setBuktiPreviewUrl(`/storage/${item.foto_bukti}`)}
+                                                    onClick={() => setBuktiPreviewUrl(`/file/privat/pencairan/${item.id}`)}
                                                     className="inline-flex items-center gap-1 rounded-lg bg-white border border-blue-200 px-2.5 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-50 cursor-pointer"
                                                 >
                                                     <i className="bi bi-image" /> Foto Bukti

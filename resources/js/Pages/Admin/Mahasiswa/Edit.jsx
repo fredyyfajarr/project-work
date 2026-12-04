@@ -503,7 +503,7 @@ export default function Edit({ m = null, mahasiswa = null }) {
                     <DocumentUploader
                         label="Scan KTP"
                         name="fileKtp"
-                        existingFileUrl={mhs.fileKtp ? `/storage/${mhs.fileKtp}` : null}
+                        existingFileUrl={mhs.fileKtp ? `/file/privat/dokumen/${mhs.idMahasiswa}/fileKtp` : null}
                         isDeleting={form.data.hapusKtp}
                         onDeleteToggle={(val) => form.setData('hapusKtp', val)}
                         onChange={(e) => {
@@ -515,7 +515,7 @@ export default function Edit({ m = null, mahasiswa = null }) {
                     <DocumentUploader
                         label="Scan Kartu Keluarga (KK)"
                         name="fileKk"
-                        existingFileUrl={mhs.fileKk ? `/storage/${mhs.fileKk}` : null}
+                        existingFileUrl={mhs.fileKk ? `/file/privat/dokumen/${mhs.idMahasiswa}/fileKk` : null}
                         isDeleting={form.data.hapusKk}
                         onDeleteToggle={(val) => form.setData('hapusKk', val)}
                         onChange={(e) => {
@@ -527,7 +527,7 @@ export default function Edit({ m = null, mahasiswa = null }) {
                     <DocumentUploader
                         label="Surat Kerja / ID Card"
                         name="fileSuratKerja"
-                        existingFileUrl={mhs.fileSuratKerja ? `/storage/${mhs.fileSuratKerja}` : null}
+                        existingFileUrl={mhs.fileSuratKerja ? `/file/privat/dokumen/${mhs.idMahasiswa}/fileSuratKerja` : null}
                         isDeleting={form.data.hapusSuratKerja}
                         onDeleteToggle={(val) => form.setData('hapusSuratKerja', val)}
                         disabled={!['Reguler CK', 'Reguler CS'].includes(form.data.jenisReguler)}

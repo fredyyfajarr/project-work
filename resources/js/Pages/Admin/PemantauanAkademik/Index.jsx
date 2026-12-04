@@ -293,7 +293,7 @@ export default function Index({
                                                 <div className="text-[11px] text-slate-500">Tgl: {new Date(r.semproTanggal).toLocaleDateString('id-ID')}</div>
                                             )}
                                             {r.semproBerkas && (
-                                                <a href={`/storage/${r.semproBerkas}`} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-blue-600 hover:underline block">
+                                                <a href={`/file/privat/milestone/${r.semproId}`} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-blue-600 hover:underline block">
                                                     <i className="bi bi-paperclip" /> Lihat Bukti Sempro
                                                 </a>
                                             )}
@@ -316,7 +316,7 @@ export default function Index({
                                                 <div className="text-[11px] text-slate-500">Tgl: {new Date(r.taTanggal).toLocaleDateString('id-ID')}</div>
                                             )}
                                             {r.taBerkas && (
-                                                <a href={`/storage/${r.taBerkas}`} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-blue-600 hover:underline block">
+                                                <a href={`/file/privat/milestone/${r.taId}`} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-blue-600 hover:underline block">
                                                     <i className="bi bi-paperclip" /> Lihat Bukti Sidang
                                                 </a>
                                             )}

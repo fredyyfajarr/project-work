@@ -92,7 +92,7 @@ class MilestoneAndSuratTest extends TestCase
 
     public function test_student_can_update_toefl_and_upload_id_card(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $mhs = Mahasiswa::create([
             'nim' => '231011400003',
@@ -130,7 +130,7 @@ class MilestoneAndSuratTest extends TestCase
 
         $mhs->refresh();
         $this->assertNotNull($mhs->fileIdCard);
-        Storage::disk('public')->assertExists($mhs->fileIdCard);
+        Storage::disk('local')->assertExists($mhs->fileIdCard);
     }
 
     public function test_admin_can_update_milestone_and_letter_status(): void
@@ -192,7 +192,7 @@ class MilestoneAndSuratTest extends TestCase
 
     public function test_student_can_request_letter_with_multiple_lampiran(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $mhs = Mahasiswa::create([
             'nim' => '231011400005',
@@ -227,13 +227,13 @@ class MilestoneAndSuratTest extends TestCase
         $this->assertIsArray($surat->lampiran_list);
         $this->assertCount(2, $surat->lampiran_list);
         foreach ($surat->lampiran_list as $path) {
-            Storage::disk('public')->assertExists($path);
+            Storage::disk('local')->assertExists($path);
         }
     }
 
     public function test_student_can_upload_pas_foto_and_admin_can_verify_it(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $mhs = Mahasiswa::create([
             'nim' => '231011400006',
@@ -272,7 +272,7 @@ class MilestoneAndSuratTest extends TestCase
         $this->assertEquals('pending', $mhs->fotoProfilStatus);
         $this->assertNotNull($mhs->fotoProfilPending);
         $this->assertNull($mhs->fotoProfil);
-        Storage::disk('public')->assertExists($mhs->fotoProfilPending);
+        Storage::disk('local')->assertExists($mhs->fotoProfilPending);
 
         // 2. Admin menyetujui pas foto
         $resApprove = $this->actingAs($admin)->post("/admin/mahasiswa/{$mhs->idMahasiswa}/verifikasi-foto", [
@@ -284,7 +284,7 @@ class MilestoneAndSuratTest extends TestCase
         $this->assertEquals('approved', $mhs->fotoProfilStatus);
         $this->assertNotNull($mhs->fotoProfil);
         $this->assertNull($mhs->fotoProfilPending);
-        Storage::disk('public')->assertExists($mhs->fotoProfil);
+        Storage::disk('local')->assertExists($mhs->fotoProfil);
 
         // 3. Mahasiswa mengajukan foto baru lagi, lalu admin menolak dengan catatan
         $fotoBaru = UploadedFile::fake()->image('foto_kaos.jpg', 600, 800);

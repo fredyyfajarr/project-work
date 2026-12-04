@@ -31,7 +31,7 @@ export default function Detail({ m = null, mahasiswa = null, akademik = null }) 
                     <div className="flex items-center gap-3.5">
                         {mhs.fotoProfil ? (
                             <img
-                                src={`/storage/${mhs.fotoProfil}`}
+                                src={`/file/privat/profil/${mhs.idMahasiswa}/aktif`}
                                 alt={mhs.nama}
                                 className="h-14 w-14 shrink-0 rounded-2xl object-cover border-2 border-slate-200 shadow-xs"
                             />
@@ -172,7 +172,7 @@ export default function Detail({ m = null, mahasiswa = null, akademik = null }) 
                                             </div>
                                             {r?.fileKhs && (
                                                 <a
-                                                    href={`/storage/${r.fileKhs}`}
+                                                    href={`/file/privat/khs/${r.idAkademik}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-xs font-semibold text-[#2196f3] hover:bg-blue-100"

@@ -61,7 +61,7 @@ Route::group([], function () {
     });
 
     Route::get('/kontak', [PageController::class, 'kontak'])->name('kontak');
-    Route::post('/kontak', [PageController::class, 'kirimKontak'])->name('kontak.kirim');
+    Route::post('/kontak', [PageController::class, 'kirimKontak'])->middleware('throttle:6,1')->name('kontak.kirim');
     Route::get('/statistik', [StatistikController::class, 'index'])->name('statistik.index');
     Route::get('/statistik/data', [StatistikController::class, 'data'])->name('statistik.data');
     Route::get('/search', [SearchController::class, 'index'])->name('search');
@@ -98,7 +98,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', [AuthController::class, 'forgotForm'])->name('password.request');
     Route::post('/forgot-password', [AuthController::class, 'forgotSend'])->middleware('throttle:5,1')->name('password.email');
     Route::get('/reset-password/{token}', [AuthController::class, 'resetForm'])->name('password.reset');
-    Route::post('/reset-password', [AuthController::class, 'resetStore'])->name('password.store');
+    Route::post('/reset-password', [AuthController::class, 'resetStore'])->middleware('throttle:5,1')->name('password.store');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
@@ -115,6 +115,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('dashboard.redirect');
     Route::get('/file/jadwal/{id}', [FileController::class, 'jadwal'])->name('file.jadwal');
     Route::get('/file/jadwal/{id}/preview', [FileController::class, 'previewJadwal'])->name('file.jadwal.preview');
+    Route::get('/file/privat/{type}/{id}/{field?}', [FileController::class, 'privat'])
+        ->whereNumber('id')
+        ->name('file.privat');
 
     /*
     |--------------------------------------------------------------------------

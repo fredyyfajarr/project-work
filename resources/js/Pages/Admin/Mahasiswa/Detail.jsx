@@ -187,7 +187,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                         <div>
                                             <span className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Foto Aktif</span>
                                             {mhs.fotoProfil ? (
-                                                <img src={`/storage/${mhs.fotoProfil}`} alt="Foto Aktif" className="h-16 w-16 rounded-xl object-cover border border-slate-200 shadow-xs" />
+                                                <img src={`/file/privat/profil/${mhs.idMahasiswa}/aktif`} alt="Foto Aktif" className="h-16 w-16 rounded-xl object-cover border border-slate-200 shadow-xs" />
                                             ) : (
                                                 <div className="h-16 w-16 rounded-xl bg-slate-200 flex items-center justify-center text-slate-400 text-xs italic">Belum Ada</div>
                                             )}
@@ -195,8 +195,8 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                         <div className="text-amber-500 font-bold text-xl"><i className="bi bi-arrow-right" /></div>
                                         <div>
                                             <span className="text-[10px] font-bold text-amber-900 uppercase block mb-1">Pas Foto Diajukan</span>
-                                            <a href={`/storage/${mhs.fotoProfilPending}`} target="_blank" rel="noopener noreferrer" title="Klik untuk membuka ukuran penuh" className="block group">
-                                                <img src={`/storage/${mhs.fotoProfilPending}`} alt="Pas Foto Baru" className="h-16 w-16 rounded-xl object-cover border-2 border-amber-400 shadow-sm group-hover:scale-105 transition" />
+                                            <a href={`/file/privat/profil/${mhs.idMahasiswa}/pending`} target="_blank" rel="noopener noreferrer" title="Klik untuk membuka ukuran penuh" className="block group">
+                                                <img src={`/file/privat/profil/${mhs.idMahasiswa}/pending`} alt="Pas Foto Baru" className="h-16 w-16 rounded-xl object-cover border-2 border-amber-400 shadow-sm group-hover:scale-105 transition" />
                                             </a>
                                         </div>
                                     </div>
@@ -231,7 +231,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                         <div className="flex items-start sm:items-center gap-4">
                             {mhs.fotoProfil ? (
                                 <img
-                                    src={`/storage/${mhs.fotoProfil}`}
+                                    src={`/file/privat/profil/${mhs.idMahasiswa}/aktif`}
                                     alt={mhs.nama}
                                     className="h-16 w-16 shrink-0 rounded-2xl object-cover border-2 border-white shadow-md shadow-blue-500/20"
                                 />
@@ -439,7 +439,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                             {hasKtp ? <span className="text-emerald-700 font-bold">Lengkap</span> : <span className="text-rose-600 font-bold">Belum Diunggah</span>}
                                         </div>
                                         {hasKtp ? (
-                                            <a href={`/storage/${mhs.fileKtp}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline">
+                                            <a href={`/file/privat/dokumen/${mhs.idMahasiswa}/fileKtp`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline">
                                                 <i className="bi bi-file-earmark-pdf text-base" /> Lihat Dokumen KTP
                                             </a>
                                         ) : (
@@ -453,7 +453,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                             {hasKk ? <span className="text-emerald-700 font-bold">Lengkap</span> : <span className="text-rose-600 font-bold">Belum Diunggah</span>}
                                         </div>
                                         {hasKk ? (
-                                            <a href={`/storage/${mhs.fileKk}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline">
+                                            <a href={`/file/privat/dokumen/${mhs.idMahasiswa}/fileKk`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline">
                                                 <i className="bi bi-file-earmark-pdf text-base" /> Lihat Dokumen KK
                                             </a>
                                         ) : (
@@ -467,7 +467,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                             {mhs.fileSuratKerja ? <span className="text-emerald-700 font-bold">Lengkap</span> : <span className="text-rose-600 font-bold">Belum Diunggah</span>}
                                         </div>
                                         {mhs.fileSuratKerja ? (
-                                            <a href={`/storage/${mhs.fileSuratKerja}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline">
+                                            <a href={`/file/privat/dokumen/${mhs.idMahasiswa}/fileSuratKerja`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline">
                                                 <i className="bi bi-file-earmark-pdf text-base" /> Lihat Surat Kerja
                                             </a>
                                         ) : (
@@ -481,7 +481,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                             {hasIdCard ? <span className="text-emerald-700 font-bold">Lengkap</span> : <span className="text-rose-600 font-bold">Belum Diunggah</span>}
                                         </div>
                                         {hasIdCard ? (
-                                            <a href={`/storage/${mhs.fileIdCard}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline">
+                                            <a href={`/file/privat/dokumen/${mhs.idMahasiswa}/fileIdCard`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline">
                                                 <i className="bi bi-card-heading text-base" /> Lihat ID Card
                                             </a>
                                         ) : (
@@ -499,7 +499,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                             <div className="text-[11px] text-slate-400 mt-0.5">Tanggal: {mhs.tanggalToefl}</div>
                                         )}
                                         {mhs.fileSertifikatToefl ? (
-                                            <a href={`/storage/${mhs.fileSertifikatToefl}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline">
+                                            <a href={`/file/privat/dokumen/${mhs.idMahasiswa}/fileSertifikatToefl`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline">
                                                 <i className="bi bi-file-earmark-pdf text-base" /> Unduh Sertifikat TOEFL
                                             </a>
                                         ) : (
@@ -576,7 +576,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                     </div>
                                 ) },
                                 { key: 'file', label: 'File Dokumen', render: (r) => r?.file_jadwal ? (
-                                    <a href={`/storage/${r.file_jadwal}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline">
+                                    <a href={`/file/jadwal/${r.idJadwal}/preview`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline">
                                         <i className="bi bi-file-earmark-arrow-down" /> {r.nama_file || 'Unduh Jadwal'}
                                     </a>
                                 ) : <span className="text-slate-400 text-xs">Tidak ada file</span> },
@@ -617,7 +617,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                 { key: 'tanggal_daftar', label: 'Tgl Pengajuan', render: (r) => <span className="text-slate-600 text-xs">{formatDate(r?.tanggal_daftar)}</span> },
                                 { key: 'tanggal_pelaksanaan', label: 'Tgl Pelaksanaan', render: (r) => <span className="text-slate-800 text-xs font-semibold">{formatDate(r?.tanggal_pelaksanaan)}</span> },
                                 { key: 'berkas_bukti', label: 'Bukti Berkas', render: (r) => r?.berkas_bukti ? (
-                                    <a href={`/storage/${r.berkas_bukti}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline">
+                                    <a href={`/file/privat/milestone/${r.id}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline">
                                         <i className="bi bi-file-earmark-pdf" /> Lihat Berkas
                                     </a>
                                 ) : <span className="text-slate-400 text-xs">-</span> },
@@ -664,7 +664,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                             {list.map((f, idx) => (
                                                 <a
                                                     key={idx}
-                                                    href={`/storage/${f}`}
+                                                    href={`/file/privat/surat/${r.id}/lampiran-${idx}`}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-xs text-blue-600 hover:bg-blue-50 hover:underline"
@@ -677,7 +677,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                     );
                                 }},
                                 { key: 'file_surat', label: 'Surat Selesai (LLD)', render: (r) => r?.file_surat_selesai ? (
-                                    <a href={`/storage/${r.file_surat_selesai}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 hover:underline">
+                                    <a href={`/file/privat/surat/${r.id}/selesai`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 hover:underline">
                                         <i className="bi bi-file-earmark-check-fill" /> Unduh Surat
                                     </a>
                                 ) : <span className="text-slate-400 text-xs">Belum terbit</span> },
@@ -710,7 +710,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                     ) },
                                     { key: 'tahun', label: 'Tahun', render: (r) => <span className="text-xs text-slate-700">{r?.tahun || '-'}</span> },
                                     { key: 'fileBukti', label: 'Bukti Sertifikat', render: (r) => r?.fileBukti ? (
-                                        <a href={`/storage/${r.fileBukti}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline">
+                                        <a href={`/file/privat/luaran/${r.idLuaran}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline">
                                             <i className="bi bi-file-earmark-image" /> Lihat Bukti
                                         </a>
                                     ) : <span className="text-slate-400 text-xs">-</span> },
@@ -744,7 +744,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                         </div>
                                     ) },
                                     { key: 'bukuTabungan', label: 'Buku Tabungan', render: (r) => r?.fileBukuTabungan ? (
-                                        <a href={`/storage/${r.fileBukuTabungan}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline">
+                                        <a href={`/file/privat/beasiswa/${r.idBeasiswa}/buku_tabungan`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline">
                                             <i className="bi bi-file-earmark-pdf" /> Lihat Cover
                                         </a>
                                     ) : <span className="text-slate-400 text-xs">-</span> },
@@ -815,7 +815,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                     <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3 border border-slate-100">
                         {mhs.fotoProfilPending ? (
                             <img
-                                src={`/storage/${mhs.fotoProfilPending}`}
+                                src={`/file/privat/profil/${mhs.idMahasiswa}/pending`}
                                 alt="Foto Diajukan"
                                 className="h-14 w-14 rounded-xl object-cover border border-slate-200 shadow-2xs"
                             />

@@ -491,7 +491,7 @@ export default function Luaran({ mahasiswa = {}, luaran = [] }) {
                                 <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-3">
                                     <span className="font-semibold text-slate-700 block mb-1">File Bukti Terlampir:</span>
                                     <a
-                                        href={getFileUrl(detailItem.fileBukti)}
+                                        href={`/file/privat/luaran/${detailItem.idLuaran || detailItem.id}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2196f3] hover:underline"

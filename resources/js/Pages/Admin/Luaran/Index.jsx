@@ -548,7 +548,7 @@ export default function Index({
                                                 </span>
                                             </div>
                                             <a
-                                                href={getFileUrl(detailItem.fileBukti)}
+                                                href={`/file/privat/luaran/${detailItem.idLuaran}?download=1`}
                                                 target="_blank"
                                                 rel="noreferrer"
                                                 download
@@ -563,7 +563,7 @@ export default function Index({
                                         {/\.(jpg|jpeg|png|webp)$/i.test(detailItem.fileBukti) && (
                                             <div className="mt-2 max-h-60 overflow-hidden rounded-xl border border-slate-200">
                                                 <img
-                                                    src={getFileUrl(detailItem.fileBukti)}
+                                                    src={`/file/privat/luaran/${detailItem.idLuaran}`}
                                                     alt="Dokumen Luaran"
                                                     className="w-full object-contain max-h-60"
                                                 />

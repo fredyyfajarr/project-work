@@ -161,7 +161,7 @@ class BimbinganRevisionTest extends TestCase
 
     public function test_permohonan_surat_with_nominal_dana_validation_and_bukti_penyerahan(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $admin = $this->createAdmin();
         [$user, $mhs] = $this->createStudent('231011400904', 'Dina Lestari');
@@ -196,7 +196,7 @@ class BimbinganRevisionTest extends TestCase
         $this->assertSame('disetujui', $surat->status_dana);
         $this->assertSame(600000, $surat->nominal_disetujui);
         $this->assertNotNull($surat->bukti_penyerahan_uang);
-        Storage::disk('public')->assertExists($surat->bukti_penyerahan_uang);
+        Storage::disk('local')->assertExists($surat->bukti_penyerahan_uang);
 
         // Otomatis masuk ke laporan pencairan dana
         $this->assertDatabaseHas('pencairan_dana', [
@@ -218,7 +218,7 @@ class BimbinganRevisionTest extends TestCase
 
     public function test_pencairan_beasiswa_dan_pelatihan_with_foto_bukti_and_admin_report(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $admin = $this->createAdmin();
         [$user, $mhs] = $this->createStudent('231011400905', 'Rama Wijaya');
@@ -238,7 +238,7 @@ class BimbinganRevisionTest extends TestCase
 
         $record = PencairanDana::where('idMahasiswa', $mhs->idMahasiswa)->firstOrFail();
         $this->assertSame('menunggu_verifikasi', $record->status_verifikasi);
-        Storage::disk('public')->assertExists($record->foto_bukti);
+        Storage::disk('local')->assertExists($record->foto_bukti);
 
         // 2. Admin memverifikasi catatan mahasiswa
         $this->actingAs($admin)->post("/admin/laporan-pencairan-uang/{$record->id}/verifikasi", [

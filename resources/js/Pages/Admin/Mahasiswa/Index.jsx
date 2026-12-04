@@ -198,7 +198,7 @@ export default function Index({ data = [], jurusan = [], angkatanList = [], filt
                                 <div className="flex items-center gap-2.5">
                                     {m?.fotoProfil ? (
                                         <img
-                                            src={`/storage/${m.fotoProfil}`}
+                                            src={`/file/privat/profil/${m.idMahasiswa}/aktif`}
                                             alt={m?.nama || 'Foto'}
                                             className="h-9 w-9 rounded-full object-cover border border-slate-200 shadow-xs"
                                         />

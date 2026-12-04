@@ -206,7 +206,7 @@ class LegalitasAndMasterDataTest extends TestCase
 
     public function test_beasiswa_can_attach_sk_ketentuan_rektor(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $admin = User::create([
             'username' => 'admin_beasiswa_sk',

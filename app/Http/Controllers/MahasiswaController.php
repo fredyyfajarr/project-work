@@ -11,6 +11,7 @@ use App\Models\Mahasiswa;
 use App\Services\DisabilitasService;
 use App\Services\ImportService;
 use App\Services\StudentAccountService;
+use App\Support\PrivateStorage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,7 +59,7 @@ class MahasiswaController extends Controller
         $data = $this->normalized($request->validated());
         foreach (['fileKtp', 'fileKk', 'fileSuratKerja', 'fotoProfil'] as $docKey) {
             if ($request->hasFile($docKey)) {
-                $data[$docKey] = $request->file($docKey)->store('documents/mahasiswa', 'public');
+                $data[$docKey] = PrivateStorage::store($request->file($docKey), 'documents/mahasiswa');
             }
         }
         $m = DB::transaction(function () use ($data) {
@@ -120,9 +121,7 @@ class MahasiswaController extends Controller
 
         if ($validated['aksi'] === 'setujui') {
             if ($m->fotoProfilPending) {
-                if ($m->fotoProfil && ! Str::startsWith($m->fotoProfil, ['http://', 'https://'])) {
-                    Storage::disk('public')->delete($m->fotoProfil);
-                }
+                PrivateStorage::delete($m->fotoProfil);
                 $m->update([
                     'fotoProfil' => $m->fotoProfilPending,
                     'fotoProfilPending' => null,
@@ -138,9 +137,7 @@ class MahasiswaController extends Controller
                 return back()->with('success', 'Pas foto profil mahasiswa berhasil disetujui dan kini aktif.');
             }
         } else {
-            if ($m->fotoProfilPending && ! Str::startsWith($m->fotoProfilPending, ['http://', 'https://'])) {
-                Storage::disk('public')->delete($m->fotoProfilPending);
-            }
+            PrivateStorage::delete($m->fotoProfilPending);
             $m->update([
                 'fotoProfilPending' => null,
                 'fotoProfilStatus' => 'rejected',
@@ -171,10 +168,8 @@ class MahasiswaController extends Controller
         // Handle file replacements
         foreach (['fileKtp', 'fileKk', 'fileSuratKerja', 'fotoProfil'] as $docKey) {
             if ($request->hasFile($docKey)) {
-                if ($m->$docKey) {
-                    Storage::disk('public')->delete($m->$docKey);
-                }
-                $data[$docKey] = $request->file($docKey)->store('documents/mahasiswa', 'public');
+                PrivateStorage::delete($m->$docKey);
+                $data[$docKey] = PrivateStorage::store($request->file($docKey), 'documents/mahasiswa');
             }
         }
 
@@ -187,9 +182,7 @@ class MahasiswaController extends Controller
         ];
         foreach ($deleteFileMaps as $flag => $col) {
             if ($request->boolean($flag) && ! $request->hasFile($col)) {
-                if ($m->$col) {
-                    Storage::disk('public')->delete($m->$col);
-                }
+                PrivateStorage::delete($m->$col);
                 $data[$col] = null;
             }
         }

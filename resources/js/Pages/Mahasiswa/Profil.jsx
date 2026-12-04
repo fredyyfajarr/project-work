@@ -115,7 +115,7 @@ export default function Profil({ mahasiswa = {} }) {
                         <div className="relative group shrink-0">
                             {m.fotoProfil ? (
                                 <img
-                                    src={`/storage/${m.fotoProfil}`}
+                                    src={`/file/privat/profil/${m.idMahasiswa}/aktif`}
                                     alt={m.nama || 'Foto Profil'}
                                     className="h-24 w-24 rounded-2xl object-cover border-2 border-slate-200 shadow-md shadow-blue-500/10"
                                 />
@@ -392,7 +392,7 @@ export default function Profil({ mahasiswa = {} }) {
                                             </div>
                                             {uploaded ? (
                                                 <div className="mt-2.5 flex items-center gap-3">
-                                                    <a href={`/storage/${m[doc.key]}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:underline">
+                                                    <a href={`/file/privat/dokumen/${m.idMahasiswa}/${doc.key}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:underline">
                                                         <i className="bi bi-file-earmark-check-fill" /> Lihat Berkas
                                                     </a>
                                                     <button onClick={() => hapusDokumen(doc.key)} className="text-xs font-semibold text-rose-600 hover:text-rose-800 hover:underline cursor-pointer">
@@ -519,7 +519,7 @@ export default function Profil({ mahasiswa = {} }) {
                         <div className="sm:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2">
                             {m.fileSertifikatToefl && (
                                 <a
-                                    href={`/storage/${m.fileSertifikatToefl}`}
+                                    href={`/file/privat/dokumen/${m.idMahasiswa}/fileSertifikatToefl`}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563eb] hover:underline"

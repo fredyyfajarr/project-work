@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Akademik;
 use App\Models\Mahasiswa;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RbacSecurityTest extends TestCase
@@ -124,5 +127,132 @@ class RbacSecurityTest extends TestCase
         $response = $this->actingAs($admin)->get("/admin/mahasiswa/{$mhs->idMahasiswa}/cetak-biodata");
         $response->assertStatus(200);
         $response->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_security_headers_are_present_on_web_responses(): void
+    {
+        $response = $this->get('/login');
+
+        $response->assertOk();
+        $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $response->assertHeader('X-Content-Type-Options', 'nosniff');
+        $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->assertHeader('Permissions-Policy', 'camera=(), geolocation=(), payment=(), microphone=(self)');
+    }
+
+    public function test_private_file_gateway_blocks_idor_and_stores_on_local_disk(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+
+        $admin = User::create([
+            'username' => 'admin_sec_file',
+            'email' => 'admin_sec_file@unpam.ac.id',
+            'password' => Hash::make('admin12345'),
+            'role' => 'admin',
+            'status' => 'aktif',
+        ]);
+
+        $mhsA = Mahasiswa::create([
+            'nim' => '231011400701',
+            'nama' => 'Mahasiswa Privacy A',
+            'jurusan' => 'Teknik Informatika',
+            'status' => 'aktif',
+        ]);
+        $userA = User::create([
+            'username' => '231011400701',
+            'email' => 'mhs_a@unpam.ac.id',
+            'password' => Hash::make('password123'),
+            'role' => 'mahasiswa',
+            'idMahasiswa' => $mhsA->idMahasiswa,
+            'status' => 'aktif',
+        ]);
+
+        $mhsB = Mahasiswa::create([
+            'nim' => '231011400702',
+            'nama' => 'Mahasiswa Privacy B',
+            'jurusan' => 'Teknik Informatika',
+            'status' => 'aktif',
+        ]);
+        $userB = User::create([
+            'username' => '231011400702',
+            'email' => 'mhs_b@unpam.ac.id',
+            'password' => Hash::make('password123'),
+            'role' => 'mahasiswa',
+            'idMahasiswa' => $mhsB->idMahasiswa,
+            'status' => 'aktif',
+        ]);
+
+        $this->actingAs($userA)->post('/mahasiswa/dokumen', [
+            'fileKtp' => UploadedFile::fake()->create('ktp_rahasia.pdf', 100, 'application/pdf'),
+        ])->assertRedirect();
+
+        $this->actingAs($userA)->post('/mahasiswa/akademik', [
+            'semester' => 1,
+            'ips' => 3.85,
+            'fileKhs' => UploadedFile::fake()->create('khs_rahasia.pdf', 100, 'application/pdf'),
+        ])->assertSessionHasNoErrors();
+
+        $mhsA->refresh();
+        $khsA = Akademik::where('idMahasiswa', $mhsA->idMahasiswa)->firstOrFail();
+
+        Storage::disk('local')->assertExists($mhsA->fileKtp);
+        Storage::disk('public')->assertMissing($mhsA->fileKtp);
+        Storage::disk('local')->assertExists($khsA->fileKhs);
+        Storage::disk('public')->assertMissing($khsA->fileKhs);
+
+        // Guest harus dialihkan ke halaman login
+        $this->app['auth']->forgetGuards();
+        $this->get("/file/privat/dokumen/{$mhsA->idMahasiswa}/fileKtp")->assertRedirect('/login');
+
+        // Mahasiswa B mencoba IDOR mengakses KTP dan KHS Mahasiswa A -> 403 Forbidden
+        $this->actingAs($userB)->get("/file/privat/dokumen/{$mhsA->idMahasiswa}/fileKtp")->assertStatus(403);
+        $this->actingAs($userB)->get("/file/privat/khs/{$khsA->idAkademik}")->assertStatus(403);
+
+        // Tipe atau field tidak valid -> 404
+        $this->actingAs($userA)->get("/file/privat/dokumen/{$mhsA->idMahasiswa}/password")->assertStatus(404);
+        $this->actingAs($userA)->get("/file/privat/unknown/{$mhsA->idMahasiswa}")->assertStatus(404);
+
+        // Pemilik sah dan admin -> 200 OK dengan header nosniff
+        $resOwner = $this->actingAs($userA)->get("/file/privat/dokumen/{$mhsA->idMahasiswa}/fileKtp");
+        $resOwner->assertOk();
+        $resOwner->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $this->actingAs($admin)->get("/file/privat/khs/{$khsA->idAkademik}")->assertOk();
+    }
+
+    public function test_rate_limiting_protects_contact_and_reset_password_endpoints(): void
+    {
+        for ($i = 0; $i < 6; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '10.99.99.1'])->post('/kontak', [
+                'nama' => 'Pengirim Uji',
+                'email' => 'uji@unpam.ac.id',
+                'subjek' => 'Pertanyaan Layanan',
+                'pesan' => 'Halo admin LLD, ini pesan uji coba rate limit.',
+            ])->assertStatus(302);
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.99.99.1'])->post('/kontak', [
+            'nama' => 'Pengirim Spam',
+            'email' => 'spam@unpam.ac.id',
+            'subjek' => 'Spam',
+            'pesan' => 'Melebihi batas 6 kali per menit.',
+        ])->assertStatus(429);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '10.99.99.2'])->post('/reset-password', [
+                'email' => 'tidak-ada@unpam.ac.id',
+                'token' => 'token-palsu',
+                'password' => 'PasswordBaru123!',
+                'password_confirmation' => 'PasswordBaru123!',
+            ])->assertStatus(302);
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.99.99.2'])->post('/reset-password', [
+            'email' => 'tidak-ada@unpam.ac.id',
+            'token' => 'token-palsu',
+            'password' => 'PasswordBaru123!',
+            'password_confirmation' => 'PasswordBaru123!',
+        ])->assertStatus(429);
     }
 }

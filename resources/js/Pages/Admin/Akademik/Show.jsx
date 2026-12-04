@@ -136,7 +136,7 @@ export default function Show({ mahasiswa = {}, riwayat = [], akademik = null }) 
                 <div className="flex items-center gap-3.5">
                     {m.fotoProfil ? (
                         <img
-                            src={`/storage/${m.fotoProfil}`}
+                            src={`/file/privat/profil/${m.idMahasiswa}/aktif`}
                             alt={m.nama}
                             className="h-14 w-14 shrink-0 rounded-2xl object-cover border-2 border-slate-200 shadow-xs"
                         />
@@ -282,7 +282,7 @@ export default function Show({ mahasiswa = {}, riwayat = [], akademik = null }) 
                                         <div className="flex flex-wrap items-center gap-2">
                                             {r?.fileKhs && (
                                                 <a
-                                                    href={`/storage/${r.fileKhs}`}
+                                                    href={`/file/privat/khs/${r.idAkademik}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2 py-0.5 text-xs font-semibold text-[#2196f3] hover:bg-blue-100"
@@ -459,7 +459,7 @@ export default function Show({ mahasiswa = {}, riwayat = [], akademik = null }) 
                                 <div className="mt-2.5 pt-2 border-t border-slate-200 flex items-center justify-between">
                                     <span className="text-slate-600 font-medium">Berkas Bukti KHS Terunggah:</span>
                                     <a
-                                        href={`/storage/${verifItem.fileKhs}`}
+                                        href={`/file/privat/khs/${verifItem.idAkademik}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-[#2196f3] hover:bg-blue-100"

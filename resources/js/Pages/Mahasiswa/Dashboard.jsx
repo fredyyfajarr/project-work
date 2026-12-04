@@ -133,47 +133,93 @@ export default function Dashboard({
 
     const ewsAspirasiUrl = `/mahasiswa/aspirasi?kategori=Akademik&subjek=${encodeURIComponent('Permohonan Pendampingan Belajar Sebaya (EWS LLD)')}&pesan=${encodeURIComponent(`Halo Tim Lembaga Layanan Disabilitas UNPAM, saya ${m.nama || ''} (NIM: ${m.nim || '-'}) dari program studi ${m.jurusan || '-'}.\n\nBerdasarkan pantauan Early Warning System (EWS) pada dashboard semester ${last?.semester || ''}, capaian IPK saya adalah ${ipkNumber ? ipkNumber.toFixed(2) : '-'} (di bawah 2.75).\n\nSaya memohon bantuan fasilitasi pendampingan belajar / tutor sebaya (peer tutor) dari rekan volunteer LLD untuk membantu memahami materi perkuliahan.`)}`;
 
+    const initials = String(m.nama || 'M')
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0]?.toUpperCase())
+        .join('');
+
     return (
         <AdminLayout title="Dashboard Mahasiswa">
-            {/* 1. Header Banner Profil Singkat Sesuai KAK 8.5.2.a */}
-            <section className="rounded-3xl bg-gradient-to-r from-[#2196f3] via-[#1e40af] to-[#1e3a8a] p-6 text-white shadow-sm">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <span className="inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur-xs">
-                                Sistem Layanan Disabilitas • Mahasiswa Aktif
-                            </span>
-                            <TextToSpeechButton
-                                text={`Selamat datang di Portal NADI LLD Universitas Pamulang, ${m.nama || 'Mahasiswa'}. Program Studi ${m.jurusan || ''}. IPK Anda saat ini adalah ${ipkNumber ? ipkNumber.toFixed(2) : 'belum tercatat'}.`}
-                                label="Dengar Sambutan"
-                                className="border border-white/20 bg-white/10 text-white hover:bg-white/20"
+            {/* 1. Kartu Identitas Akademik Mahasiswa (Rapi & Terstruktur) */}
+            <section className="rounded-2xl border border-slate-200/90 border-t-4 border-t-[#1976d2] bg-white p-5 sm:p-6 shadow-xs">
+                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div className="flex items-start sm:items-center gap-4">
+                        {m.fotoProfil ? (
+                            <img
+                                src={`/file/privat/profil/${m.idMahasiswa}/aktif`}
+                                alt={m.nama || 'Foto Mahasiswa'}
+                                className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl object-cover border border-slate-200 shrink-0 shadow-2xs"
                             />
-                        </div>
-                        <h1 className="mt-2 text-xl font-bold md:text-2xl">Selamat Datang, {m.nama || 'Mahasiswa'}</h1>
-                        <p className="mt-1 text-sm text-white/90">
-                            NIM: <span className="font-mono font-bold">{m.nim || '-'}</span> • Program Studi: <strong>{m.jurusan || '-'}</strong> • Angkatan {m.angkatan || '-'}
-                        </p>
-                        <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center gap-1 rounded-lg bg-white/15 px-2.5 py-1 text-xs font-medium text-white">
-                                <i className="bi bi-person-wheelchair" />
-                                {m.disabilitas || m.jenisHambatan || 'Disabilitas'}
+                        ) : (
+                            <div className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl bg-slate-100 border border-slate-200 text-lg font-extrabold text-[#1976d2]">
+                                {initials || 'M'}
+                            </div>
+                        )}
+
+                        <div className="min-w-0">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                Portal Akademik Mahasiswa • LLD UNPAM
                             </span>
-                            <Badge status={m.status || 'aktif'} />
-                            {m.jalurMasuk && !['reguler', 'non beasiswa', '-'].includes(m.jalurMasuk.toLowerCase()) && (
-                                <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-400/20 px-2.5 py-1 text-xs font-semibold text-emerald-200 border border-emerald-400/30">
-                                    <i className="bi bi-award-fill" /> {m.jalurMasuk}
+                            <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                                <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight truncate">
+                                    {m.nama || 'Mahasiswa'}
+                                </h1>
+                                <Badge status={m.status || 'aktif'} />
+                            </div>
+                            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                                <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700">
+                                    <i className="bi bi-universal-access text-[#1976d2]" />
+                                    {m.disabilitas || m.jenisHambatan || 'Mahasiswa Inklusif'}
                                 </span>
-                            )}
+                                {m.jalurMasuk && !['reguler', 'non beasiswa', '-'].includes(m.jalurMasuk.toLowerCase()) && (
+                                    <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-semibold text-emerald-700">
+                                        <i className="bi bi-award-fill" /> {m.jalurMasuk}
+                                    </span>
+                                )}
+                            </div>
                         </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row gap-2">
-                        <Link href="/mahasiswa/jadwal" className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-blue-700 hover:bg-blue-50 transition shadow-sm">
-                            <i className="bi bi-calendar-week" /> Kelola Jadwal
+                    <div className="flex flex-wrap items-center gap-2">
+                        <TextToSpeechButton
+                            text={`Selamat datang di Portal NADI LLD Universitas Pamulang, ${m.nama || 'Mahasiswa'}. Program Studi ${m.jurusan || ''}. IPK Anda saat ini adalah ${ipkNumber ? ipkNumber.toFixed(2) : 'belum tercatat'}.`}
+                            label="Dengar Ringkasan"
+                            className="border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                        />
+                        <Link
+                            href="/mahasiswa/jadwal"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+                        >
+                            <i className="bi bi-calendar-week text-[#1976d2]" /> Kelola Jadwal
                         </Link>
-                        <Link href="/mahasiswa/luaran" className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-500/30 hover:bg-blue-500/40 border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition">
+                        <Link
+                            href="/mahasiswa/luaran"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2196f3] hover:bg-[#1976d2] px-3.5 py-2 text-xs font-bold text-white transition shadow-2xs"
+                        >
                             <i className="bi bi-plus-circle" /> Tambah Luaran
                         </Link>
+                    </div>
+                </div>
+
+                {/* Grid Metadata Akademik Terstruktur (Tidak Memanjang Kesamping) */}
+                <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div className="rounded-xl bg-slate-50/80 border border-slate-100 px-3.5 py-2.5">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">NIM</span>
+                        <span className="mt-0.5 block text-xs sm:text-sm font-mono font-bold text-slate-800">{m.nim || '-'}</span>
+                    </div>
+                    <div className="rounded-xl bg-slate-50/80 border border-slate-100 px-3.5 py-2.5">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Program Studi</span>
+                        <span className="mt-0.5 block text-xs sm:text-sm font-bold text-slate-800 truncate" title={m.jurusan || '-'}>{m.jurusan || '-'}</span>
+                    </div>
+                    <div className="rounded-xl bg-slate-50/80 border border-slate-100 px-3.5 py-2.5">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Angkatan (TS)</span>
+                        <span className="mt-0.5 block text-xs sm:text-sm font-bold text-slate-800">{m.angkatan || '-'}</span>
+                    </div>
+                    <div className="rounded-xl bg-slate-50/80 border border-slate-100 px-3.5 py-2.5">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Jalur Masuk</span>
+                        <span className="mt-0.5 block text-xs sm:text-sm font-bold text-slate-800 truncate" title={m.jalurMasuk || 'Reguler'}>{m.jalurMasuk || 'Reguler'}</span>
                     </div>
                 </div>
             </section>

@@ -7,6 +7,7 @@ use App\Models\Aktivitas;
 use App\Models\PencairanDana;
 use App\Models\PermohonanSurat;
 use App\Models\TemplateSurat;
+use App\Support\PrivateStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -91,17 +92,13 @@ class PermohonanSuratController extends Controller
         }
 
         if ($request->hasFile('file_surat_jadi')) {
-            if ($surat->file_surat_jadi && ! Str::startsWith($surat->file_surat_jadi, ['http://', 'https://'])) {
-                Storage::disk('public')->delete($surat->file_surat_jadi);
-            }
-            $payload['file_surat_jadi'] = $request->file('file_surat_jadi')->store('surat/selesai', 'public');
+            PrivateStorage::delete($surat->file_surat_jadi);
+            $payload['file_surat_jadi'] = PrivateStorage::store($request->file('file_surat_jadi'), 'surat/selesai');
         }
 
         if ($request->hasFile('bukti_penyerahan_uang')) {
-            if ($surat->bukti_penyerahan_uang && ! Str::startsWith($surat->bukti_penyerahan_uang, ['http://', 'https://'])) {
-                Storage::disk('public')->delete($surat->bukti_penyerahan_uang);
-            }
-            $payload['bukti_penyerahan_uang'] = $request->file('bukti_penyerahan_uang')->store('surat/bukti_dana', 'public');
+            PrivateStorage::delete($surat->bukti_penyerahan_uang);
+            $payload['bukti_penyerahan_uang'] = PrivateStorage::store($request->file('bukti_penyerahan_uang'), 'surat/bukti_dana');
             if (empty($payload['tanggal_penyerahan_uang']) && empty($surat->tanggal_penyerahan_uang)) {
                 $payload['tanggal_penyerahan_uang'] = now()->toDateString();
             }

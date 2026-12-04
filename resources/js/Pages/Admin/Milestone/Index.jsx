@@ -122,7 +122,7 @@ export default function Index({ milestones = [], filters = {}, stats = {} }) {
                                 <div className="flex items-center justify-end gap-2">
                                     {it?.berkas_bukti && (
                                         <a
-                                            href={`/storage/${it.berkas_bukti}`}
+                                            href={`/file/privat/milestone/${it.id}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-[#2196f3] hover:bg-blue-100"

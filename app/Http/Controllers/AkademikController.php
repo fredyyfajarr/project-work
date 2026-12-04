@@ -7,6 +7,7 @@ use App\Models\Akademik;
 use App\Models\Aktivitas;
 use App\Models\Mahasiswa;
 use App\Services\ImportService;
+use App\Support\PrivateStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -90,7 +91,7 @@ class AkademikController extends Controller
         $semester = $akademik->semester;
 
         if ($akademik->fileKhs && ! Str::startsWith($akademik->fileKhs, ['http://', 'https://'])) {
-            Storage::disk('public')->delete($akademik->fileKhs);
+            PrivateStorage::delete($akademik->fileKhs);
         }
 
         $akademik->delete();

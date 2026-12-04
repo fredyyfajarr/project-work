@@ -447,7 +447,7 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
                                                         {lampiranList.map((f, idx) => (
                                                             <a
                                                                 key={idx}
-                                                                href={`/storage/${f}`}
+                                                                href={`/file/privat/surat/${it.id}/lampiran-${idx}`}
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
                                                                 className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-blue-600 hover:bg-blue-50 hover:underline"
@@ -498,7 +498,7 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
                                             {it?.file_surat_jadi ? (
                                                 <div className="flex flex-col items-end gap-1">
                                                     <a
-                                                        href={`/storage/${it.file_surat_jadi}`}
+                                                        href={`/file/privat/surat/${it.id}/jadi`}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 shadow-xs transition"
@@ -525,7 +525,7 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
                                             {it?.bukti_penyerahan_uang && (
                                                 <button
                                                     type="button"
-                                                    onClick={() => setBuktiUrl(`/storage/${it.bukti_penyerahan_uang}`)}
+                                                    onClick={() => setBuktiUrl(`/file/privat/surat/${it.id}/bukti-dana`)}
                                                     className="inline-flex items-center gap-1 rounded-xl bg-blue-50 border border-blue-200 px-3 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-100 transition cursor-pointer"
                                                 >
                                                     <i className="bi bi-receipt-cutoff" /> Bukti Penyerahan Uang

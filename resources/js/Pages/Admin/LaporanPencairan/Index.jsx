@@ -345,7 +345,7 @@ export default function Index({
                                         {r.foto_bukti ? (
                                             <button
                                                 type="button"
-                                                onClick={() => setBuktiUrl(`/storage/${r.foto_bukti}`)}
+                                                onClick={() => setBuktiUrl(`/file/privat/pencairan/${r.id}`)}
                                                 className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-100 cursor-pointer"
                                             >
                                                 <i className="bi bi-image" /> Lihat Foto Bukti
