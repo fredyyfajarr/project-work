@@ -153,6 +153,11 @@ class Mahasiswa extends Model
         return $this->hasMany(PermohonanSurat::class, 'idMahasiswa', 'idMahasiswa');
     }
 
+    public function pencairanDana(): HasMany
+    {
+        return $this->hasMany(PencairanDana::class, 'idMahasiswa', 'idMahasiswa');
+    }
+
     /**
      * Hitung semester maksimal yang sudah / sedang ditempuh mahasiswa berdasarkan angkatan UNPAM.
      * Contoh angkatan: "2023/2024 Ganjil", "2024/2025 Genap", atau "2023".

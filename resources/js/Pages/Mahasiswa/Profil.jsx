@@ -330,45 +330,84 @@ export default function Profil({ mahasiswa = {} }) {
                 </div>
 
                 {/* Berkas Identitas & Dokumen */}
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 md:p-6 shadow-xs">
-                    <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
-                        <i className="bi bi-folder2-open text-[#2196f3] text-lg" />
-                        <div>
-                            <h3 className="font-bold text-slate-800">Berkas Identitas & Dokumen</h3>
-                            <p className="text-xs text-slate-500">Upload KTP, Kartu Keluarga, dan Surat Keterangan Kerja Anda.</p>
-                        </div>
-                    </div>
+                {(() => {
+                    const docs = [
+                        { key: 'fileKtp', label: 'Kartu Tanda Penduduk (KTP)', icon: 'bi-person-badge' },
+                        { key: 'fileKk', label: 'Kartu Keluarga (KK)', icon: 'bi-people' },
+                        { key: 'fileSuratKerja', label: 'Surat Keterangan Kerja', icon: 'bi-briefcase' },
+                        { key: 'fileIdCard', label: 'ID Card / KTM Mahasiswa', icon: 'bi-card-heading' },
+                    ];
+                    const uploadedCount = docs.filter((d) => Boolean(m[d.key])).length;
+                    const pct = Math.round((uploadedCount / docs.length) * 100);
+                    const meterColor = pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500';
 
-                    {/* Status Dokumen Saat Ini */}
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        {[
-                            { key: 'fileKtp', label: 'Kartu Tanda Penduduk (KTP)', icon: 'bi-person-badge' },
-                            { key: 'fileKk', label: 'Kartu Keluarga (KK)', icon: 'bi-people' },
-                            { key: 'fileSuratKerja', label: 'Surat Keterangan Kerja', icon: 'bi-briefcase' },
-                            { key: 'fileIdCard', label: 'ID Card / KTM Mahasiswa', icon: 'bi-card-heading' },
-                        ].map((doc) => (
-                            <div key={doc.key} className={`rounded-xl border p-4 ${m[doc.key] ? 'border-emerald-200 bg-emerald-50/60' : 'border-slate-100 bg-slate-50'}`}>
-                                <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                                    <i className={`bi ${doc.icon} text-base ${m[doc.key] ? 'text-emerald-600' : 'text-slate-400'}`} />
-                                    {doc.label}
-                                </div>
-                                {m[doc.key] ? (
-                                    <div className="mt-2 flex items-center gap-3">
-                                        <a href={`/storage/${m[doc.key]}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563eb] hover:underline">
-                                            <i className="bi bi-file-earmark-check" /> Lihat Berkas
-                                        </a>
-                                        <button onClick={() => hapusDokumen(doc.key)} className="text-xs font-medium text-red-500 hover:text-red-700 hover:underline cursor-pointer">
-                                            <i className="bi bi-trash" /> Hapus
-                                        </button>
+                    return (
+                        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 md:p-6 shadow-xs">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                                <div className="flex items-center gap-2.5">
+                                    <i className="bi bi-folder2-open text-[#2196f3] text-lg" />
+                                    <div>
+                                        <h3 className="font-bold text-slate-800">Berkas Identitas &amp; Dokumen</h3>
+                                        <p className="text-xs text-slate-500">
+                                            Kotak berwarna <span className="font-bold text-rose-600">merah</span> menandakan berkas belum diunggah; <span className="font-bold text-emerald-600">hijau</span> sudah lengkap.
+                                        </p>
                                     </div>
-                                ) : (
-                                    <span className="mt-2 flex items-center gap-1 text-xs text-slate-400">
-                                        <i className="bi bi-x-circle" /> Belum diunggah
-                                    </span>
-                                )}
+                                </div>
+                                <div className="min-w-[190px]">
+                                    <div className="flex items-center justify-between text-[11px] font-bold mb-1">
+                                        <span className="text-slate-600">Kelengkapan Berkas</span>
+                                        <span className={pct === 100 ? 'text-emerald-700' : pct >= 50 ? 'text-amber-700' : 'text-rose-600'}>
+                                            {uploadedCount}/{docs.length} ({pct}%)
+                                        </span>
+                                    </div>
+                                    <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                                        <div className={`h-full transition-all duration-500 ${meterColor}`} style={{ width: `${pct}%` }} />
+                                    </div>
+                                </div>
                             </div>
-                        ))}
-                    </div>
+
+                            {/* Status Dokumen Saat Ini */}
+                            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                                {docs.map((doc) => {
+                                    const uploaded = Boolean(m[doc.key]);
+                                    return (
+                                        <div
+                                            key={doc.key}
+                                            className={`rounded-xl border-2 p-4 transition-all ${
+                                                uploaded
+                                                    ? 'border-emerald-300 bg-emerald-50/70'
+                                                    : 'border-rose-300 bg-rose-50/80 shadow-2xs'
+                                            }`}
+                                        >
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                                                    <i className={`bi ${doc.icon} text-base ${uploaded ? 'text-emerald-600' : 'text-rose-600'}`} />
+                                                    <span>{doc.label}</span>
+                                                </div>
+                                                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                                    uploaded ? 'bg-emerald-200/80 text-emerald-900' : 'bg-rose-200 text-rose-900'
+                                                }`}>
+                                                    {uploaded ? 'Lengkap' : 'Belum Ada'}
+                                                </span>
+                                            </div>
+                                            {uploaded ? (
+                                                <div className="mt-2.5 flex items-center gap-3">
+                                                    <a href={`/storage/${m[doc.key]}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:underline">
+                                                        <i className="bi bi-file-earmark-check-fill" /> Lihat Berkas
+                                                    </a>
+                                                    <button onClick={() => hapusDokumen(doc.key)} className="text-xs font-semibold text-rose-600 hover:text-rose-800 hover:underline cursor-pointer">
+                                                        <i className="bi bi-trash" /> Hapus
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <span className="mt-2.5 flex items-center gap-1.5 text-xs font-bold text-rose-600">
+                                                    <i className="bi bi-exclamation-circle-fill" /> Belum diunggah — silakan lengkapi di bawah
+                                                </span>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
 
                     {/* Form Upload Dokumen */}
                     <form onSubmit={submitDocuments} className="mt-5 border-t border-slate-100 pt-4">
@@ -426,7 +465,9 @@ export default function Profil({ mahasiswa = {} }) {
                             <span>{documentForm.processing ? 'Mengunggah...' : 'Upload Dokumen'}</span>
                         </button>
                     </form>
-                </div>
+                        </div>
+                    );
+                })()}
 
                 {/* Tracking & Upload Sertifikat TOEFL */}
                 <div className="rounded-2xl border border-slate-200/80 bg-white p-5 md:p-6 shadow-xs">
@@ -508,14 +549,31 @@ export default function Profil({ mahasiswa = {} }) {
                         </div>
                     </div>
 
-                    <div className="mt-4 mb-4 rounded-xl bg-amber-50 border border-amber-200/80 p-3.5 text-xs text-amber-900">
-                        <div className="flex items-start gap-2">
-                            <i className="bi bi-lightbulb-fill text-amber-600 text-sm shrink-0 mt-0.5" />
-                            <div>
-                                <strong>Catatan Kata Sandi Bawaan:</strong>
-                                <p className="mt-0.5 text-amber-800">
-                                    Jika Anda belum pernah mengubah password, kata sandi awal Anda adalah format bawaan sistem: <code className="bg-amber-100 px-1.5 py-0.5 rounded font-mono font-bold">lld#6digitakhirNIM</code> (misal: NIM 2026010012 → <code>lld#010012</code>).
+                    <div className="mt-4 mb-4 rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-950 space-y-2">
+                        <div className="flex items-start gap-2.5">
+                            <i className="bi bi-lightbulb-fill text-amber-600 text-base shrink-0 mt-0.5" />
+                            <div className="space-y-1.5">
+                                <strong className="text-sm text-amber-950 block">Panduan Kata Sandi Bawaan Akun LLD UNPAM</strong>
+                                <p className="text-amber-900 leading-relaxed">
+                                    Setiap akun mahasiswa baru yang dibuat/disinkronkan oleh Admin LLD diberikan kata sandi awal dengan pola:
+                                    {' '}
+                                    <code className="bg-amber-200/70 px-1.5 py-0.5 rounded font-mono font-bold text-amber-950">
+                                        lld# + 6 digit terakhir NIM
+                                    </code>
+                                    {m?.nim ? (
+                                        <>
+                                            {' '}— untuk NIM Anda (<strong>{m.nim}</strong>), pola sandi bawaannya adalah{' '}
+                                            <code className="bg-white border border-amber-300 px-1.5 py-0.5 rounded font-mono font-bold text-amber-950">
+                                                lld#{String(m.nim).slice(-6)}
+                                            </code>.
+                                        </>
+                                    ) : null}
                                 </p>
+                                <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-amber-900/90">
+                                    <li><strong>Hanya berlaku awal:</strong> Pola bawaan di atas hanya aktif jika Anda <strong>belum pernah mengganti kata sandi</strong>.</li>
+                                    <li><strong>Demi keamanan data:</strong> Segera ganti kata sandi bawaan dengan kata sandi pribadi minimal 8 karakter.</li>
+                                    <li><strong>Jika lupa kata sandi:</strong> Gunakan menu <em>Lupa Password</em> di halaman login atau hubungi Admin LLD untuk reset akun.</li>
+                                </ul>
                             </div>
                         </div>
                     </div>

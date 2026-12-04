@@ -43,13 +43,17 @@ class LuaranController extends Controller
             COALESCE(SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END), 0) as ditolak_cnt
         ")->first();
 
+        $presetKategori = ['Prestasi Akademik', 'Prestasi Non-Akademik', 'Publikasi Ilmiah', 'Media Massa', 'Karya Kreatif', 'HAKI / Paten', 'Kompetisi & Lomba', 'Kewirausahaan / Bisnis', 'Lainnya'];
+        $dbKategori = Luaran::select('jenisLuaran')->whereNotNull('jenisLuaran')->distinct()->pluck('jenisLuaran')->all();
+        $kategoriList = array_values(array_unique(array_merge($presetKategori, $dbKategori)));
+
         return Inertia::render('Admin/Luaran/Index', [
             'luaran' => $rows,
             'mahasiswa' => Mahasiswa::orderBy('nama')->get(['idMahasiswa', 'nim', 'nama']),
             'totalPending' => (int) ($statsRow->pending_cnt ?? 0),
             'totalDiterima' => (int) ($statsRow->diterima_cnt ?? 0),
             'totalDitolak' => (int) ($statsRow->ditolak_cnt ?? 0),
-            'kategoriList' => ['Prestasi Akademik', 'Prestasi Non-Akademik', 'Publikasi Ilmiah', 'Media Massa', 'Karya Kreatif', 'HAKI / Paten', 'Kompetisi & Lomba', 'Kewirausahaan / Bisnis', 'Lainnya'],
+            'kategoriList' => $kategoriList,
             'tahunList' => Luaran::select('tahun')->whereNotNull('tahun')->distinct()->orderByDesc('tahun')->pluck('tahun'),
             'filters' => $request->only('search', 'status', 'kategori', 'tahun'),
         ]);

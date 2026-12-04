@@ -37,11 +37,13 @@ function getAdminMenuGroups(role) {
             category: 'MONITORING & LAYANAN',
             items: [
                 { label: 'Monitoring Akademik', icon: 'bi-bar-chart', href: '/admin/monitoring', match: (p) => p === '/admin/monitoring' || p.startsWith('/admin/monitoring/'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
+                { label: 'Pemantauan Progres', icon: 'bi-clipboard2-check-fill', href: '/admin/pemantauan-akademik', match: (p) => p.startsWith('/admin/pemantauan-akademik') || p.startsWith('/admin/milestone'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
                 { label: 'Monitoring Jadwal', icon: 'bi-calendar-week', href: '/admin/monitoring-jadwal', match: (p) => p.startsWith('/admin/monitoring-jadwal'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
                 { label: 'Monitoring Aspirasi', icon: 'bi-chat-left-text', href: '/admin/monitoring-aspirasi', match: (p) => p.startsWith('/admin/monitoring-aspirasi'), roles: ['admin', 'ketua', 'staff_serang'] },
                 { label: 'Permohonan Surat', icon: 'bi-envelope-paper', href: '/admin/permohonan-surat', match: (p) => p.startsWith('/admin/permohonan-surat'), roles: ['admin'] },
                 { label: 'Template Surat', icon: 'bi-file-earmark-diff', href: '/admin/template-surat', match: (p) => p.startsWith('/admin/template-surat'), roles: ['admin'] },
-                { label: (role === 'staff' || role === 'staff_serang') ? 'Laporan' : 'Kelola Laporan', icon: 'bi-file-earmark-text', href: '/admin/laporan', match: (p) => p.startsWith('/admin/laporan'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
+                { label: 'Laporan Pencairan Uang', icon: 'bi-cash-stack', href: '/admin/laporan-pencairan-uang', match: (p) => p.startsWith('/admin/laporan-pencairan-uang'), roles: ['admin', 'ketua', 'staff'] },
+                { label: (role === 'staff' || role === 'staff_serang') ? 'Laporan' : 'Kelola Laporan', icon: 'bi-file-earmark-text', href: '/admin/laporan', match: (p) => p === '/admin/laporan' || p.startsWith('/admin/laporan/'), roles: ['admin', 'ketua', 'staff', 'staff_serang'] },
             ]
         },
         {

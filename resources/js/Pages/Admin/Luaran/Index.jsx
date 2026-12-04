@@ -6,6 +6,7 @@ import DataTable from '../../../Components/DataTable';
 import Pagination from '../../../Components/Pagination';
 import Badge from '../../../Components/Badge';
 import MahasiswaSelect from '../../../Components/MahasiswaSelect';
+import KategoriLuaranField from '../../../Components/KategoriLuaranField';
 import { confirmAction } from '../../../lib/confirm';
 import {
     ANGKATAN_UNPAM,
@@ -209,16 +210,14 @@ export default function Index({
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-semibold text-slate-600 mb-1">Kategori Luaran (KAK)</label>
-                            <select
+                            <KategoriLuaranField
+                                label="Kategori Luaran (KAK)"
+                                options={OPSI_KATEGORI_LUARAN}
                                 value={tambah.data.jenisLuaran}
-                                onChange={(e) => tambah.setData('jenisLuaran', e.target.value)}
+                                onChange={(val) => tambah.setData('jenisLuaran', val)}
+                                withVoice={false}
                                 className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#2563eb]"
-                            >
-                                {kategoriList.map((j) => (
-                                    <option key={j} value={j}>{j}</option>
-                                ))}
-                            </select>
+                            />
                         </div>
                         <div>
                             <label className="block text-xs font-semibold text-slate-600 mb-1">Tingkat Prestasi</label>
@@ -612,24 +611,16 @@ export default function Index({
                                 <strong>Mahasiswa:</strong> {editItem?.mahasiswa?.nama || editItem?.nama} ({editItem?.mahasiswa?.nim || editItem?.nim})
                             </div>
 
-                            {/* Pilihan Kategori Luaran (Fitur Inti KAK 8.1.1.d) */}
+                            {/* Pilihan Kategori Luaran (Fitur Inti KAK 8.1.1.d + Custom Lainnya) */}
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                                    Kategori Luaran (Ubah Kategori Sesuai Klasifikasi LLD)
-                                </label>
-                                <select
+                                <KategoriLuaranField
+                                    label="Kategori Luaran (Ubah Kategori Sesuai Klasifikasi LLD)"
+                                    options={OPSI_KATEGORI_LUARAN}
                                     value={editForm.data.jenisLuaran}
-                                    onChange={(e) => editForm.setData('jenisLuaran', e.target.value)}
+                                    onChange={(val) => editForm.setData('jenisLuaran', val)}
+                                    withVoice={false}
                                     className="w-full rounded-xl border border-amber-300 bg-amber-50/40 px-3 py-2 text-sm font-semibold text-slate-800 outline-none focus:border-amber-500"
-                                    required
-                                >
-                                    {kategoriList.map((k) => (
-                                        <option key={k} value={k}>{k}</option>
-                                    ))}
-                                </select>
-                                <span className="text-[11px] text-slate-400 mt-1 block">
-                                    Pilih kategori yang sesuai (misal: Prestasi, Publikasi Ilmiah, Media Massa, Karya Kreatif, dll).
-                                </span>
+                                />
                             </div>
 
                             <div>

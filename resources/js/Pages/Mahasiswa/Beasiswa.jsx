@@ -2,13 +2,41 @@ import { useState } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import Badge from '../../Components/Badge';
+import Modal from '../../Components/Modal';
+import { formatRupiah } from '../../lib/paperSizes';
 import { ANGKATAN_UNPAM } from '../../lib/indonesiaCities';
 
-export default function Beasiswa({ beasiswa, mahasiswa = {}, isBeasiswaMaster = false, namaBeasiswa = '' }) {
+export default function Beasiswa({ beasiswa, mahasiswa = {}, isBeasiswaMaster = false, namaBeasiswa = '', pencairanList = [] }) {
     const m = mahasiswa || {};
     const b = beasiswa || null;
+    const pencairanRows = Array.isArray(pencairanList) ? pencairanList : [];
     const programBeasiswa = namaBeasiswa || b?.jenisBeasiswa || m?.jalurMasuk || 'Beasiswa Disabilitas';
     const [showManualForm, setShowManualForm] = useState(false);
+    const [buktiPreviewUrl, setBuktiPreviewUrl] = useState(null);
+
+    const pencairanForm = useForm({
+        kategori_dana: isBeasiswaMaster ? 'Beasiswa' : 'Dana Pelatihan',
+        nama_program: isBeasiswaMaster ? programBeasiswa : 'Pelatihan / Workshop LLD UNPAM',
+        periode: ANGKATAN_UNPAM[0] || '2026/2027 Ganjil',
+        tanggal_terima: new Date().toISOString().substring(0, 10),
+        nominal: '',
+        metode_pencairan: 'Transfer Bank',
+        foto_bukti: null,
+        catatan: '',
+    });
+
+    const submitPencairan = (e) => {
+        e.preventDefault();
+        pencairanForm.post('/mahasiswa/pencairan-dana', {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => pencairanForm.reset('nominal', 'foto_bukti', 'catatan'),
+        });
+    };
+
+    const totalDiterima = pencairanRows
+        .filter((r) => r.status_verifikasi === 'terverifikasi')
+        .reduce((acc, r) => acc + Number(r.nominal || 0), 0);
 
     const form = useForm({
         nikKtp: b?.nikKtp || m?.nik || '',
@@ -457,6 +485,224 @@ export default function Beasiswa({ beasiswa, mahasiswa = {}, isBeasiswaMaster = 
                     )}
                 </div>
             </div>
+
+            {/* Pencatatan Penerimaan Uang Beasiswa & Dana Pelatihan */}
+            <div className="mt-6 grid gap-6 lg:grid-cols-3">
+                <form onSubmit={submitPencairan} className="lg:col-span-1 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
+                    <div className="border-b border-slate-100 pb-3">
+                        <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i className="bi bi-cash-stack text-emerald-600" />
+                            Catat Penerimaan Beasiswa &amp; Dana Pelatihan
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                            Catat tanggal penerimaan, nominal, dan unggah foto bukti uang telah diterima.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Jenis Dana *</label>
+                        <select
+                            value={pencairanForm.data.kategori_dana}
+                            onChange={(e) => pencairanForm.setData('kategori_dana', e.target.value)}
+                            className={inputClass}
+                        >
+                            <option value="Beasiswa">Beasiswa</option>
+                            <option value="Dana Pelatihan">Dana Pelatihan</option>
+                            <option value="Bantuan Lainnya">Bantuan Lainnya</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Program / Kegiatan *</label>
+                        <input
+                            type="text"
+                            required
+                            value={pencairanForm.data.nama_program}
+                            onChange={(e) => pencairanForm.setData('nama_program', e.target.value)}
+                            placeholder="Contoh: Beasiswa Sasmita / Pelatihan JBI"
+                            className={inputClass}
+                        />
+                        {pencairanForm.errors.nama_program && <p className="mt-1 text-xs text-rose-500">{pencairanForm.errors.nama_program}</p>}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">Tgl Diterima *</label>
+                            <input
+                                type="date"
+                                required
+                                value={pencairanForm.data.tanggal_terima}
+                                onChange={(e) => pencairanForm.setData('tanggal_terima', e.target.value)}
+                                className={inputClass}
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">Periode TS</label>
+                            <input
+                                list="mhs-ts-pencairan"
+                                value={pencairanForm.data.periode}
+                                onChange={(e) => pencairanForm.setData('periode', e.target.value)}
+                                className={inputClass}
+                            />
+                            <datalist id="mhs-ts-pencairan">
+                                {ANGKATAN_UNPAM.map((a) => <option key={a} value={a} />)}
+                            </datalist>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Jumlah Uang Diterima (Rp) *</label>
+                        <input
+                            type="number"
+                            min="1000"
+                            required
+                            value={pencairanForm.data.nominal}
+                            onChange={(e) => pencairanForm.setData('nominal', e.target.value)}
+                            placeholder="Contoh: 1500000"
+                            className={inputClass}
+                        />
+                        {pencairanForm.data.nominal > 0 && (
+                            <span className="text-[11px] font-bold text-emerald-700 mt-0.5 block">
+                                {formatRupiah(pencairanForm.data.nominal)}
+                            </span>
+                        )}
+                        {pencairanForm.errors.nominal && <p className="mt-1 text-xs text-rose-500">{pencairanForm.errors.nominal}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Metode Penerimaan</label>
+                        <select
+                            value={pencairanForm.data.metode_pencairan}
+                            onChange={(e) => pencairanForm.setData('metode_pencairan', e.target.value)}
+                            className={inputClass}
+                        >
+                            <option value="Transfer Bank">Transfer Bank</option>
+                            <option value="Tunai / Penyerahan Langsung">Tunai / Penyerahan Langsung</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Foto Bukti Uang Telah Diterima <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                            type="file"
+                            required
+                            accept=".jpg,.jpeg,.png,.webp,.pdf"
+                            onChange={(e) => pencairanForm.setData('foto_bukti', e.target.files[0])}
+                            className="w-full rounded-xl border border-slate-200 px-2 py-2 text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-2.5 file:py-1 file:text-xs file:font-bold file:text-emerald-700"
+                        />
+                        {pencairanForm.errors.foto_bukti && <p className="mt-1 text-xs text-rose-500">{pencairanForm.errors.foto_bukti}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Catatan (Opsional)</label>
+                        <input
+                            type="text"
+                            value={pencairanForm.data.catatan}
+                            onChange={(e) => pencairanForm.setData('catatan', e.target.value)}
+                            placeholder="Keterangan pencairan tahap 1 / pelatihan..."
+                            className={inputClass}
+                        />
+                    </div>
+
+                    <button
+                        type="submit"
+                        disabled={pencairanForm.processing}
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition cursor-pointer disabled:opacity-50"
+                    >
+                        <i className="bi bi-check-circle-fill" />
+                        <span>{pencairanForm.processing ? 'Mengirim...' : 'Simpan Catatan & Foto Bukti'}</span>
+                    </button>
+                </form>
+
+                {/* Riwayat Penerimaan Dana Mahasiswa */}
+                <div className="lg:col-span-2 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
+                        <div>
+                            <h3 className="text-base font-bold text-slate-800">Riwayat Penerimaan Beasiswa &amp; Dana Pelatihan</h3>
+                            <p className="text-xs text-slate-500">Seluruh pencairan beasiswa dan dana pelatihan yang tercatat pada akun Anda.</p>
+                        </div>
+                        <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs">
+                            <span className="text-emerald-700 font-medium">Total Terverifikasi: </span>
+                            <strong className="text-emerald-900 font-black">{formatRupiah(totalDiterima)}</strong>
+                        </div>
+                    </div>
+
+                    {pencairanRows.length === 0 ? (
+                        <div className="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-400">
+                            Belum ada pencatatan penerimaan uang beasiswa atau dana pelatihan. Silakan isi form di samping saat Anda menerima pencairan dana.
+                        </div>
+                    ) : (
+                        <div className="space-y-3">
+                            {pencairanRows.map((item) => (
+                                <div key={item.id} className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div className="space-y-1">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${
+                                                item.kategori_dana === 'Beasiswa' ? 'bg-blue-100 text-blue-800' :
+                                                item.kategori_dana === 'Dana Pelatihan' ? 'bg-indigo-100 text-indigo-800' :
+                                                'bg-teal-100 text-teal-800'
+                                            }`}>
+                                                {item.kategori_dana}
+                                            </span>
+                                            <span className="text-xs font-bold text-slate-800">{item.nama_program}</span>
+                                        </div>
+                                        <div className="text-[11px] text-slate-500">
+                                            Tanggal Terima: <strong>{item.tanggal_terima ? new Date(item.tanggal_terima).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}</strong>
+                                            {' '}• {item.metode_pencairan} {item.periode ? `• ${item.periode}` : ''}
+                                        </div>
+                                        {item.catatan && <div className="text-[11px] text-slate-500 italic">{item.catatan}</div>}
+                                    </div>
+
+                                    <div className="flex flex-col sm:items-end gap-1.5 shrink-0">
+                                        <div className="text-base font-black text-emerald-700">{formatRupiah(item.nominal)}</div>
+                                        <div className="flex items-center gap-2">
+                                            <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                                item.status_verifikasi === 'terverifikasi' ? 'bg-emerald-100 text-emerald-800' :
+                                                item.status_verifikasi === 'ditolak' ? 'bg-rose-100 text-rose-700' :
+                                                'bg-amber-100 text-amber-800'
+                                            }`}>
+                                                {item.status_verifikasi === 'terverifikasi' ? 'Terverifikasi' : item.status_verifikasi === 'ditolak' ? 'Ditolak' : 'Menunggu Verifikasi'}
+                                            </span>
+                                            {item.foto_bukti && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setBuktiPreviewUrl(`/storage/${item.foto_bukti}`)}
+                                                    className="inline-flex items-center gap-1 rounded-lg bg-white border border-blue-200 px-2.5 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-50 cursor-pointer"
+                                                >
+                                                    <i className="bi bi-image" /> Foto Bukti
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* Modal Preview Foto Bukti */}
+            <Modal open={Boolean(buktiPreviewUrl)} show={Boolean(buktiPreviewUrl)} onClose={() => setBuktiPreviewUrl(null)} title="Foto Bukti Penerimaan Dana" maxWidth="2xl">
+                {buktiPreviewUrl && (
+                    <div className="space-y-4">
+                        {buktiPreviewUrl.toLowerCase().endsWith('.pdf') ? (
+                            <iframe src={buktiPreviewUrl} className="w-full h-[65vh] rounded-xl border border-slate-200" title="Bukti PDF" />
+                        ) : (
+                            <img src={buktiPreviewUrl} alt="Bukti Penerimaan Uang" className="w-full max-h-[65vh] object-contain rounded-xl border border-slate-200 bg-slate-50" />
+                        )}
+                        <div className="flex justify-end gap-2">
+                            <a href={buktiPreviewUrl} target="_blank" rel="noreferrer" className="rounded-xl bg-[#2196f3] px-4 py-2 text-xs font-bold text-white">
+                                Unduh / Buka Tab Baru
+                            </a>
+                            <button type="button" onClick={() => setBuktiPreviewUrl(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600">
+                                Tutup
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </Modal>
         </AdminLayout>
     );
 }

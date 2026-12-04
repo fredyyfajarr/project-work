@@ -143,6 +143,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/aspirasi', [MahasiswaDashboardController::class, 'storeAspirasi'])->name('aspirasi.store');
         Route::get('/beasiswa', [BeasiswaController::class, 'mahasiswaIndex'])->name('beasiswa');
         Route::post('/beasiswa', [BeasiswaController::class, 'mahasiswaStore'])->name('beasiswa.store');
+        Route::post('/pencairan-dana', [BeasiswaController::class, 'mahasiswaStorePencairan'])->name('pencairan-dana.store');
         Route::post('/dokumen', [MahasiswaDashboardController::class, 'uploadDokumen'])->name('dokumen.upload');
         Route::delete('/dokumen/{field}', [MahasiswaDashboardController::class, 'deleteDokumen'])->name('dokumen.delete');
         Route::post('/toefl', [MahasiswaDashboardController::class, 'updateToefl'])->name('toefl.update');
@@ -224,6 +225,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::prefix('milestone')->name('milestone.')->group(function () {
                 Route::get('/', [\App\Http\Controllers\Admin\MilestoneController::class, 'index'])->name('index');
                 Route::post('/{id}/status', [\App\Http\Controllers\Admin\MilestoneController::class, 'updateStatus'])->name('status');
+            });
+
+            Route::prefix('pemantauan-akademik')->name('pemantauan-akademik.')->group(function () {
+                Route::get('/', [\App\Http\Controllers\Admin\PemantauanAkademikController::class, 'index'])->name('index');
+                Route::get('/export', [\App\Http\Controllers\Admin\PemantauanAkademikController::class, 'export'])->name('export');
+                Route::post('/{idMahasiswa}/progres', [\App\Http\Controllers\Admin\PemantauanAkademikController::class, 'updateProgres'])
+                    ->middleware('role:admin')
+                    ->name('update')
+                    ->whereNumber('idMahasiswa');
+            });
+
+            Route::prefix('laporan-pencairan-uang')->name('laporan-pencairan.')->middleware('role:admin|ketua|staff')->group(function () {
+                Route::get('/', [\App\Http\Controllers\Admin\PencairanDanaController::class, 'index'])->name('index');
+                Route::get('/export', [\App\Http\Controllers\Admin\PencairanDanaController::class, 'exportCsv'])->name('export');
+                Route::get('/pdf', [\App\Http\Controllers\Admin\PencairanDanaController::class, 'exportPdf'])->name('pdf');
+                Route::post('/', [\App\Http\Controllers\Admin\PencairanDanaController::class, 'store'])
+                    ->middleware('role:admin|staff')
+                    ->name('store');
+                Route::post('/{id}/verifikasi', [\App\Http\Controllers\Admin\PencairanDanaController::class, 'verifikasi'])
+                    ->middleware('role:admin|staff')
+                    ->name('verifikasi')
+                    ->whereNumber('id');
+                Route::delete('/{id}', [\App\Http\Controllers\Admin\PencairanDanaController::class, 'destroy'])
+                    ->middleware('role:admin')
+                    ->name('destroy')
+                    ->whereNumber('id');
             });
 
             Route::prefix('permohonan-surat')->name('permohonan-surat.')->group(function () {

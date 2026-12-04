@@ -4,6 +4,7 @@ import AdminLayout from '../../Layouts/AdminLayout';
 import Badge from '../../Components/Badge';
 import DataTable from '../../Components/DataTable';
 import VoiceInputButton, { appendSpeechText } from '../../Components/VoiceInputButton';
+import KategoriLuaranField from '../../Components/KategoriLuaranField';
 import { confirmAction } from '../../lib/confirm';
 import {
     ANGKATAN_UNPAM,
@@ -236,18 +237,13 @@ export default function Luaran({ mahasiswa = {}, luaran = [] }) {
                             </div>
 
                             {/* Kategori Luaran */}
-                            <div>
-                                <label className="text-xs font-semibold text-slate-700 mb-1 block">Kategori Luaran *</label>
-                                <select
-                                    value={form.data.jenisLuaran}
-                                    onChange={(e) => form.setData('jenisLuaran', e.target.value)}
-                                    className={input}
-                                >
-                                    {KATEGORI_LUARAN.map((j) => (
-                                        <option key={j} value={j}>{j}</option>
-                                    ))}
-                                </select>
-                            </div>
+                            <KategoriLuaranField
+                                options={KATEGORI_LUARAN}
+                                value={form.data.jenisLuaran}
+                                onChange={(val) => form.setData('jenisLuaran', val)}
+                                className={input}
+                            />
+                            {form.errors.jenisLuaran && <p className="mt-1 text-xs text-rose-500">{form.errors.jenisLuaran}</p>}
 
                             {/* Tingkat Prestasi Dropdown + Pilihan Cepat */}
                             <div>
@@ -546,21 +542,12 @@ export default function Luaran({ mahasiswa = {}, luaran = [] }) {
                                 />
                             </div>
 
-                            <div>
-                                <label className="text-xs font-semibold text-slate-700 mb-1 block">Kategori Luaran *</label>
-                                <select
-                                    value={editForm.data.jenisLuaran}
-                                    onChange={(e) => editForm.setData('jenisLuaran', e.target.value)}
-                                    className={input}
-                                >
-                                    {editForm.data.jenisLuaran && !KATEGORI_LUARAN.includes(editForm.data.jenisLuaran) && (
-                                        <option value={editForm.data.jenisLuaran}>{editForm.data.jenisLuaran} (Tersimpan)</option>
-                                    )}
-                                    {KATEGORI_LUARAN.map((j) => (
-                                        <option key={j} value={j}>{j}</option>
-                                    ))}
-                                </select>
-                            </div>
+                            <KategoriLuaranField
+                                options={KATEGORI_LUARAN}
+                                value={editForm.data.jenisLuaran}
+                                onChange={(val) => editForm.setData('jenisLuaran', val)}
+                                className={input}
+                            />
 
                             <div>
                                 <label className="text-xs font-semibold text-slate-700 block mb-1">Tingkat Prestasi</label>

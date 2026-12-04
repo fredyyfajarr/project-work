@@ -5,18 +5,25 @@ import DataTable from '../../Components/DataTable';
 import Badge from '../../Components/Badge';
 import VoiceInputButton, { appendSpeechText } from '../../Components/VoiceInputButton';
 import TextToSpeechButton from '../../Components/TextToSpeechButton';
+import Modal from '../../Components/Modal';
 import { confirmAction } from '../../lib/confirm';
+import { formatRupiah } from '../../lib/paperSizes';
 
 export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }) {
     const m = mahasiswa || {};
     const rows = Array.isArray(suratList) ? suratList : [];
     const templateList = Array.isArray(templates) ? templates : [];
+    const [buktiUrl, setBuktiUrl] = useState(null);
 
     const defaultJenis = templateList[0]?.nama_template || 'Surat Keterangan Aktif Mahasiswa Disabilitas';
 
     const form = useForm({
         jenis_surat: defaultJenis,
+        tanggal_pengajuan: new Date().toISOString().substring(0, 10),
         keperluan: '',
+        mengajukan_dana: false,
+        nominal_diajukan: '',
+        keterangan_dana: '',
         files_lampiran: [],
     });
 
@@ -53,7 +60,8 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
         form.post('/mahasiswa/surat', {
             forceFormData: true,
             onSuccess: () => {
-                form.reset('keperluan', 'files_lampiran');
+                form.reset('keperluan', 'nominal_diajukan', 'keterangan_dana', 'files_lampiran');
+                form.setData('mengajukan_dana', false);
                 setSelectedFiles([]);
             },
         });
@@ -173,6 +181,91 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
                             </div>
 
                             <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                    Tanggal Pengajuan
+                                </label>
+                                <input
+                                    type="date"
+                                    value={form.data.tanggal_pengajuan}
+                                    onChange={(e) => form.setData('tanggal_pengajuan', e.target.value)}
+                                    className={inputClass}
+                                />
+                            </div>
+
+                            {/* Pengajuan Nominal Dana (Opsional) */}
+                            <div className="rounded-2xl border border-blue-200/80 bg-blue-50/40 p-3.5 space-y-3">
+                                <label className="flex items-center justify-between gap-2 cursor-pointer">
+                                    <div>
+                                        <span className="text-xs font-bold text-blue-950 flex items-center gap-1.5">
+                                            <i className="bi bi-cash-coin text-[#2196f3]" />
+                                            Ajukan Nominal Dana Kebutuhan
+                                        </span>
+                                        <span className="text-[11px] text-slate-500 block">
+                                            Centang jika permohonan surat ini memerlukan pencairan / bantuan dana (harus divalidasi admin).
+                                        </span>
+                                    </div>
+                                    <input
+                                        type="checkbox"
+                                        checked={Boolean(form.data.mengajukan_dana)}
+                                        onChange={(e) => form.setData('mengajukan_dana', e.target.checked)}
+                                        className="h-4 w-4 rounded accent-[#2196f3] cursor-pointer"
+                                    />
+                                </label>
+
+                                {form.data.mengajukan_dana && (
+                                    <div className="space-y-2.5 pt-2 border-t border-blue-100">
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                                Nominal Dana Dibutuhkan (Rp) <span className="text-rose-500">*</span>
+                                            </label>
+                                            <div className="flex flex-wrap gap-1 mb-1.5">
+                                                {[250000, 500000, 1000000, 1500000].map((preset) => (
+                                                    <button
+                                                        type="button"
+                                                        key={preset}
+                                                        onClick={() => form.setData('nominal_diajukan', preset)}
+                                                        className="rounded-lg bg-white border border-blue-200 px-2 py-0.5 text-[11px] font-bold text-blue-700 hover:bg-blue-100 cursor-pointer"
+                                                    >
+                                                        {formatRupiah(preset)}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            <input
+                                                type="number"
+                                                min="1000"
+                                                required={form.data.mengajukan_dana}
+                                                value={form.data.nominal_diajukan}
+                                                onChange={(e) => form.setData('nominal_diajukan', e.target.value)}
+                                                placeholder="Masukkan nominal Rupiah (misal: 500000)"
+                                                className={inputClass}
+                                            />
+                                            {form.data.nominal_diajukan > 0 && (
+                                                <p className="mt-1 text-[11px] font-bold text-emerald-700">
+                                                    Terbaca: {formatRupiah(form.data.nominal_diajukan)}
+                                                </p>
+                                            )}
+                                            {form.errors.nominal_diajukan && (
+                                                <p className="mt-1 text-xs text-rose-500">{form.errors.nominal_diajukan}</p>
+                                            )}
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                                Rincian Kegunaan Dana (Opsional)
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={form.data.keterangan_dana}
+                                                onChange={(e) => form.setData('keterangan_dana', e.target.value)}
+                                                placeholder="Contoh: Biaya pendaftaran pelatihan / alat bantu / akomodasi lomba"
+                                                className={inputClass}
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div>
                                 <div className="flex items-center justify-between mb-1">
                                     <label className="block text-xs font-semibold text-slate-700">
                                         Berkas Lampiran Pendukung (Bisa &gt; 1 File)
@@ -270,22 +363,86 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
                             placeholder="Cari permohonan surat..."
                             columns={[
                                 {
-                                    label: 'Jenis & Keperluan',
+                                    key: 'tanggal_pengajuan',
+                                    label: 'Tanggal Pengajuan',
+                                    render: (it) => {
+                                        const tgl = it?.tanggal_pengajuan || it?.created_at;
+                                        return (
+                                            <div className="whitespace-nowrap">
+                                                <div className="text-xs font-bold text-slate-800">
+                                                    <i className="bi bi-calendar3 text-[#2196f3] mr-1" />
+                                                    {tgl ? new Date(tgl).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}
+                                                </div>
+                                                {it?.created_at && (
+                                                    <div className="text-[10px] text-slate-400 mt-0.5">
+                                                        {new Date(it.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB
+                                                    </div>
+                                                )}
+                                            </div>
+                                        );
+                                    },
+                                },
+                                {
+                                    label: 'Jenis, Keperluan & Pengajuan Dana',
                                     render: (it) => {
                                         const lampiranList = Array.isArray(it?.lampiran_list) && it.lampiran_list.length > 0
                                             ? it.lampiran_list
                                             : (it?.file_lampiran ? [it.file_lampiran] : []);
 
                                         return (
-                                            <div>
+                                            <div className="space-y-1.5">
                                                 <div className="font-bold text-slate-800 text-sm">
                                                     {it?.jenis_surat}
                                                 </div>
-                                                <div className="text-xs text-slate-600 mt-0.5">
+                                                <div className="text-xs text-slate-600">
                                                     {it?.keperluan}
                                                 </div>
+
+                                                {/* Informasi Pengajuan & Validasi Dana */}
+                                                {it?.mengajukan_dana && (
+                                                    <div className={`rounded-xl border p-2.5 text-xs space-y-1 ${
+                                                        it.status_dana === 'disetujui'
+                                                            ? 'border-emerald-200 bg-emerald-50/70'
+                                                            : it.status_dana === 'ditolak'
+                                                            ? 'border-rose-200 bg-rose-50/70'
+                                                            : 'border-amber-200 bg-amber-50/70'
+                                                    }`}>
+                                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                                            <span className="font-semibold text-slate-600">Nominal Diajukan:</span>
+                                                            <span className="font-bold text-slate-900">{formatRupiah(it.nominal_diajukan)}</span>
+                                                        </div>
+                                                        {it.status_dana === 'disetujui' && (
+                                                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-emerald-200/70">
+                                                                <span className="font-bold text-emerald-800">Nominal Disetujui Admin:</span>
+                                                                <span className="font-black text-emerald-700 text-sm">{formatRupiah(it.nominal_disetujui)}</span>
+                                                            </div>
+                                                        )}
+                                                        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                                                it.status_dana === 'disetujui'
+                                                                    ? 'bg-emerald-100 text-emerald-800'
+                                                                    : it.status_dana === 'ditolak'
+                                                                    ? 'bg-rose-100 text-rose-700'
+                                                                    : 'bg-amber-100 text-amber-800'
+                                                            }`}>
+                                                                {it.status_dana === 'disetujui' ? 'Dana Disetujui Admin' : it.status_dana === 'ditolak' ? 'Pengajuan Dana Ditolak' : 'Menunggu Validasi Admin'}
+                                                            </span>
+                                                            {it.tanggal_penyerahan_uang && (
+                                                                <span className="text-[10px] text-slate-600">
+                                                                    Diserahkan: <strong>{new Date(it.tanggal_penyerahan_uang).toLocaleDateString('id-ID')}</strong>
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        {it.catatan_dana_admin && (
+                                                            <div className="text-[11px] text-slate-600 italic">
+                                                                Info Dana: {it.catatan_dana_admin}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                )}
+
                                                 {lampiranList.length > 0 && (
-                                                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                                                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
                                                         <span className="text-[11px] text-slate-400 font-medium">Lampiran:</span>
                                                         {lampiranList.map((f, idx) => (
                                                             <a
@@ -302,34 +459,39 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
                                                     </div>
                                                 )}
                                                 {it?.catatan_admin && (
-                                                    <div className="mt-1.5 rounded-lg bg-amber-50 p-2 text-[11px] text-amber-900 border border-amber-200">
+                                                    <div className="mt-1 rounded-lg bg-amber-50 p-2 text-[11px] text-amber-900 border border-amber-200">
                                                         <strong>Catatan LLD:</strong> {it.catatan_admin}
                                                     </div>
                                                 )}
-                                                <div className="text-[11px] text-slate-400 mt-1">
-                                                    Diajukan: {it?.created_at ? (
-                                                        new Date(it.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' +
-                                                        new Date(it.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
-                                                    ) : '-'}
-                                                </div>
                                             </div>
                                         );
                                     },
                                 },
                                 {
-                                    label: 'Status',
-                                    render: (it) => (
-                                        <div className="flex flex-col items-start gap-1">
-                                            <Badge status={it?.status || 'diajukan'} />
-                                            <TextToSpeechButton
-                                                text={`Status permohonan ${it.jenis_surat}: ${it.status || 'diajukan'}. ${it.catatan_admin ? 'Catatan LLD: ' + it.catatan_admin : ''}`}
-                                                label="Dengar"
-                                            />
-                                        </div>
-                                    ),
+                                    label: 'Alur & Status',
+                                    render: (it) => {
+                                        const st = it?.status || 'diajukan';
+                                        const stepIdx = st === 'selesai' ? 3 : st === 'diproses' ? 2 : 1;
+                                        return (
+                                            <div className="flex flex-col items-start gap-1.5 min-w-[130px]">
+                                                <Badge status={st} />
+                                                {st !== 'ditolak' && (
+                                                    <div className="flex items-center gap-1 w-full max-w-[120px]" title="Alur: Diajukan -> Diproses -> Selesai">
+                                                        {[1, 2, 3].map((n) => (
+                                                            <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= stepIdx ? 'bg-emerald-500' : 'bg-slate-200'}`} />
+                                                        ))}
+                                                    </div>
+                                                )}
+                                                <TextToSpeechButton
+                                                    text={`Status permohonan ${it.jenis_surat}: ${st}. ${it.status_dana === 'disetujui' ? 'Nominal dana disetujui ' + formatRupiah(it.nominal_disetujui) + '.' : ''} ${it.catatan_admin ? 'Catatan LLD: ' + it.catatan_admin : ''}`}
+                                                    label="Dengar"
+                                                />
+                                            </div>
+                                        );
+                                    },
                                 },
                                 {
-                                    label: 'Hasil & Aksi',
+                                    label: 'Hasil & Bukti',
                                     className: 'text-right',
                                     render: (it) => (
                                         <div className="flex flex-col items-end gap-1.5">
@@ -358,6 +520,17 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
                                             ) : (
                                                 <span className="text-xs text-slate-400 italic">Sedang Diproses LLD</span>
                                             )}
+
+                                            {it?.bukti_penyerahan_uang && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setBuktiUrl(`/storage/${it.bukti_penyerahan_uang}`)}
+                                                    className="inline-flex items-center gap-1 rounded-xl bg-blue-50 border border-blue-200 px-3 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-100 transition cursor-pointer"
+                                                >
+                                                    <i className="bi bi-receipt-cutoff" /> Bukti Penyerahan Uang
+                                                </button>
+                                            )}
+
                                             {it?.status === 'diajukan' && (
                                                 <button
                                                     onClick={() => hapus(it?.id)}
@@ -377,6 +550,33 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
                     </div>
                 </div>
             </div>
+
+            {/* Modal Preview Bukti Penyerahan Uang */}
+            <Modal
+                open={Boolean(buktiUrl)}
+                show={Boolean(buktiUrl)}
+                onClose={() => setBuktiUrl(null)}
+                title="Bukti Penyerahan Uang dari LLD"
+                maxWidth="2xl"
+            >
+                {buktiUrl && (
+                    <div className="space-y-4">
+                        {buktiUrl.toLowerCase().endsWith('.pdf') ? (
+                            <iframe src={buktiUrl} className="w-full h-[65vh] rounded-xl border border-slate-200" title="Bukti Penyerahan PDF" />
+                        ) : (
+                            <img src={buktiUrl} alt="Bukti Penyerahan Uang" className="w-full max-h-[65vh] object-contain rounded-xl border border-slate-200 bg-slate-50" />
+                        )}
+                        <div className="flex justify-end gap-2">
+                            <a href={buktiUrl} target="_blank" rel="noreferrer" className="rounded-xl bg-[#2196f3] px-4 py-2 text-xs font-bold text-white hover:bg-[#1976d2]">
+                                <i className="bi bi-download mr-1" /> Unduh / Buka Tab Baru
+                            </a>
+                            <button type="button" onClick={() => setBuktiUrl(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600">
+                                Tutup
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </Modal>
         </AdminLayout>
     );
 }

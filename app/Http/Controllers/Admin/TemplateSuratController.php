@@ -19,9 +19,9 @@ class TemplateSuratController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    private function validateTemplate(Request $request, bool $withMessages = false): array
     {
-        $validated = $request->validate([
+        $rules = [
             'nama_template' => ['required', 'string', 'max:150'],
             'kode_surat' => ['required', 'string', 'max:30'],
             'perihal' => ['required', 'string', 'max:200'],
@@ -32,16 +32,29 @@ class TemplateSuratController extends Controller
             'konten_pembuka' => ['nullable', 'string'],
             'konten_penutup' => ['nullable', 'string'],
             'syarat_lampiran' => ['nullable', 'string', 'max:255'],
+            'ukuran_kertas' => ['nullable', 'in:A4,F4,Legal,Letter,A5'],
+            'orientasi' => ['nullable', 'in:portrait,landscape'],
             'urutan' => ['nullable', 'integer', 'min:1'],
             'status' => ['required', 'in:aktif,nonaktif'],
-        ], [
+        ];
+
+        $messages = $withMessages ? [
             'nama_template.required' => 'Nama template surat wajib diisi.',
             'kode_surat.required' => 'Kode surat wajib diisi (contoh: SKET, SREK).',
             'perihal.required' => 'Perihal surat wajib diisi.',
             'pejabat_nama.required' => 'Nama pejabat penandatangan wajib diisi.',
             'pejabat_jabatan.required' => 'Jabatan penandatangan wajib diisi.',
             'format_nomor.required' => 'Format nomor surat wajib diisi.',
-        ]);
+            'ukuran_kertas.in' => 'Ukuran kertas harus A4, F4, Legal, Letter, atau A5.',
+            'orientasi.in' => 'Orientasi kertas harus portrait atau landscape.',
+        ] : [];
+
+        return $request->validate($rules, $messages);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $this->validateTemplate($request, true);
 
         $tpl = TemplateSurat::create([
             'nama_template' => $validated['nama_template'],
@@ -54,6 +67,8 @@ class TemplateSuratController extends Controller
             'konten_pembuka' => $validated['konten_pembuka'] ?? null,
             'konten_penutup' => $validated['konten_penutup'] ?? null,
             'syarat_lampiran' => $validated['syarat_lampiran'] ?? null,
+            'ukuran_kertas' => $validated['ukuran_kertas'] ?? 'A4',
+            'orientasi' => $validated['orientasi'] ?? 'portrait',
             'urutan' => $validated['urutan'] ?? 1,
             'status' => $validated['status'],
         ]);
@@ -70,20 +85,7 @@ class TemplateSuratController extends Controller
     {
         $tpl = TemplateSurat::findOrFail($id);
 
-        $validated = $request->validate([
-            'nama_template' => ['required', 'string', 'max:150'],
-            'kode_surat' => ['required', 'string', 'max:30'],
-            'perihal' => ['required', 'string', 'max:200'],
-            'pejabat_nama' => ['required', 'string', 'max:150'],
-            'pejabat_jabatan' => ['required', 'string', 'max:150'],
-            'pejabat_nip' => ['nullable', 'string', 'max:50'],
-            'format_nomor' => ['required', 'string', 'max:150'],
-            'konten_pembuka' => ['nullable', 'string'],
-            'konten_penutup' => ['nullable', 'string'],
-            'syarat_lampiran' => ['nullable', 'string', 'max:255'],
-            'urutan' => ['nullable', 'integer', 'min:1'],
-            'status' => ['required', 'in:aktif,nonaktif'],
-        ]);
+        $validated = $this->validateTemplate($request);
 
         $tpl->update([
             'nama_template' => $validated['nama_template'],
@@ -96,6 +98,8 @@ class TemplateSuratController extends Controller
             'konten_pembuka' => $validated['konten_pembuka'] ?? null,
             'konten_penutup' => $validated['konten_penutup'] ?? null,
             'syarat_lampiran' => $validated['syarat_lampiran'] ?? null,
+            'ukuran_kertas' => $validated['ukuran_kertas'] ?? $tpl->ukuran_kertas ?? 'A4',
+            'orientasi' => $validated['orientasi'] ?? $tpl->orientasi ?? 'portrait',
             'urutan' => $validated['urutan'] ?? $tpl->urutan,
             'status' => $validated['status'],
         ]);

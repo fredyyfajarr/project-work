@@ -364,15 +364,24 @@ class MahasiswaDashboardController extends Controller
 
     public function storeSurat(Request $request): RedirectResponse
     {
+        $mengajukanDana = $request->boolean('mengajukan_dana');
+
         $validated = $request->validate([
             'jenis_surat' => ['required', 'string', 'max:150'],
             'keperluan' => ['required', 'string', 'max:1000'],
+            'tanggal_pengajuan' => ['nullable', 'date'],
+            'mengajukan_dana' => ['nullable', 'boolean'],
+            'nominal_diajukan' => $mengajukanDana ? ['required', 'integer', 'min:1000', 'max:500000000'] : ['nullable', 'integer', 'min:0'],
+            'keterangan_dana' => ['nullable', 'string', 'max:255'],
             'file_lampiran' => ['nullable'],
             'files_lampiran' => ['nullable', 'array', 'max:5'],
             'files_lampiran.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ], [
             'jenis_surat.required' => 'Jenis surat wajib diisi.',
             'keperluan.required' => 'Keperluan permohonan surat wajib diisi.',
+            'nominal_diajukan.required' => 'Nominal dana yang dibutuhkan wajib diisi.',
+            'nominal_diajukan.integer' => 'Nominal dana harus berupa angka Rupiah.',
+            'nominal_diajukan.min' => 'Nominal dana minimal Rp 1.000.',
             'files_lampiran.*.mimes' => 'Setiap berkas lampiran harus berformat PDF, JPG, atau PNG.',
             'files_lampiran.*.max' => 'Ukuran setiap berkas lampiran maksimal 5MB.',
         ]);
@@ -401,13 +410,19 @@ class MahasiswaDashboardController extends Controller
             'idMahasiswa' => $mahasiswa->idMahasiswa,
             'jenis_surat' => $validated['jenis_surat'],
             'keperluan' => $validated['keperluan'],
+            'tanggal_pengajuan' => $validated['tanggal_pengajuan'] ?? now()->toDateString(),
+            'mengajukan_dana' => $mengajukanDana,
+            'nominal_diajukan' => $mengajukanDana ? (int) $validated['nominal_diajukan'] : null,
+            'keterangan_dana' => $mengajukanDana ? ($validated['keterangan_dana'] ?? null) : null,
+            'status_dana' => $mengajukanDana ? 'menunggu_validasi' : 'tidak_ada',
             'file_lampiran' => $fileLampiran,
             'status' => 'diajukan',
         ]);
 
         Aktivitas::create([
             'user_id' => Auth::user()->idUser,
-            'aktivitas' => 'Mahasiswa mengajukan permohonan surat: '.$validated['jenis_surat'],
+            'aktivitas' => 'Mahasiswa mengajukan permohonan surat: '.$validated['jenis_surat']
+                .($mengajukanDana ? ' (Pengajuan dana Rp '.number_format((int) $validated['nominal_diajukan'], 0, ',', '.').')' : ''),
         ]);
 
         return back()->with('success', 'Permohonan surat berhasil diajukan ke LLD.');

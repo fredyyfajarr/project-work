@@ -22,6 +22,8 @@ class TemplateSurat extends Model
         'konten_pembuka',
         'konten_penutup',
         'syarat_lampiran',
+        'ukuran_kertas',
+        'orientasi',
         'urutan',
         'status',
     ];

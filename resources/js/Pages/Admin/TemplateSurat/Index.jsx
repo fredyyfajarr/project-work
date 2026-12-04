@@ -6,12 +6,15 @@ import DataTable from '../../../Components/DataTable';
 import Badge from '../../../Components/Badge';
 import Modal from '../../../Components/Modal';
 import { confirmAction } from '../../../lib/confirm';
+import { PAPER_SIZE_OPTIONS, getPaperMeta, printWithPaperSize } from '../../../lib/paperSizes';
 
 export default function Index({ templates = [] }) {
     const list = Array.isArray(templates) ? templates : [];
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState(null);
     const [previewTpl, setPreviewTpl] = useState(null);
+    const [previewPaperOverride, setPreviewPaperOverride] = useState(null);
+    const [previewZoom, setPreviewZoom] = useState(100);
 
     const form = useForm({
         nama_template: '',
@@ -24,6 +27,8 @@ export default function Index({ templates = [] }) {
         konten_pembuka: '',
         konten_penutup: '',
         syarat_lampiran: '',
+        ukuran_kertas: 'A4',
+        orientasi: 'portrait',
         urutan: 1,
         status: 'aktif',
     });
@@ -41,6 +46,8 @@ export default function Index({ templates = [] }) {
             konten_pembuka: 'Yang bertanda tangan di bawah ini Kepala Lembaga Layanan Disabilitas (LLD) Universitas Pamulang menerangkan dengan sebenarnya bahwa:',
             konten_penutup: 'Demikian surat keterangan ini kami terbitkan dengan sebenarnya untuk dipergunakan sebagaimana mestinya.',
             syarat_lampiran: '',
+            ukuran_kertas: 'A4',
+            orientasi: 'portrait',
             urutan: list.length + 1,
             status: 'aktif',
         });
@@ -60,10 +67,21 @@ export default function Index({ templates = [] }) {
             konten_pembuka: tpl.konten_pembuka || '',
             konten_penutup: tpl.konten_penutup || '',
             syarat_lampiran: tpl.syarat_lampiran || '',
+            ukuran_kertas: tpl.ukuran_kertas || 'A4',
+            orientasi: tpl.orientasi || 'portrait',
             urutan: tpl.urutan || 1,
             status: tpl.status || 'aktif',
         });
         setModalOpen(true);
+    };
+
+    const openPreview = (tpl) => {
+        setPreviewTpl(tpl);
+        setPreviewPaperOverride({
+            ukuran_kertas: tpl.ukuran_kertas || 'A4',
+            orientasi: tpl.orientasi || 'portrait',
+        });
+        setPreviewZoom(100);
     };
 
     const submit = (e) => {
@@ -164,9 +182,17 @@ export default function Index({ templates = [] }) {
                             ),
                         },
                         {
-                            key: 'status',
-                            label: 'Status',
-                            render: (it) => <Badge status={it.status} />,
+                            key: 'ukuran_kertas',
+                            label: 'Kertas & Status',
+                            render: (it) => (
+                                <div className="space-y-1">
+                                    <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
+                                        <i className="bi bi-aspect-ratio text-[#2196f3]" />
+                                        <span>{it.ukuran_kertas || 'A4'} • {(it.orientasi || 'portrait') === 'landscape' ? 'Landscape' : 'Portrait'}</span>
+                                    </div>
+                                    <div><Badge status={it.status} /></div>
+                                </div>
+                            ),
                         },
                         {
                             label: 'Aksi',
@@ -174,7 +200,7 @@ export default function Index({ templates = [] }) {
                             render: (it) => (
                                 <div className="flex items-center justify-end gap-1.5">
                                     <button
-                                        onClick={() => setPreviewTpl(it)}
+                                        onClick={() => openPreview(it)}
                                         title="Pratinjau Draf Surat"
                                         className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-100 transition cursor-pointer"
                                     >
@@ -352,6 +378,39 @@ export default function Index({ templates = [] }) {
                             />
                         </div>
 
+                        <div className="grid sm:grid-cols-2 gap-4 rounded-2xl border border-blue-100 bg-blue-50/40 p-3.5">
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                    Ukuran Kertas Cetak <span className="text-rose-500">*</span>
+                                </label>
+                                <select
+                                    value={form.data.ukuran_kertas}
+                                    onChange={(e) => form.setData('ukuran_kertas', e.target.value)}
+                                    className={inputClass}
+                                >
+                                    {PAPER_SIZE_OPTIONS.map((p) => (
+                                        <option key={p.code} value={p.code}>
+                                            {p.label} ({p.widthMm} × {p.heightMm} mm)
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                    Orientasi Halaman
+                                </label>
+                                <select
+                                    value={form.data.orientasi}
+                                    onChange={(e) => form.setData('orientasi', e.target.value)}
+                                    className={inputClass}
+                                >
+                                    <option value="portrait">Portrait (Tegak)</option>
+                                    <option value="landscape">Landscape (Mendatar)</option>
+                                </select>
+                            </div>
+                        </div>
+
                         <div className="grid sm:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -400,36 +459,80 @@ export default function Index({ templates = [] }) {
                     </form>
                 </Modal>
 
-            {/* Modal Pratinjau Format Surat Resmi (Standar Kertas A4) */}
-            <Modal
-                open={Boolean(previewTpl)}
-                show={Boolean(previewTpl)}
-                onClose={() => setPreviewTpl(null)}
-                title={previewTpl ? `Pratinjau Format A4: ${previewTpl.nama_template}` : 'Pratinjau Format Surat A4'}
-                maxWidth="4xl"
-            >
-                {previewTpl && (
-                    <>
-                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 border border-blue-200/80">
-                                <i className="bi bi-aspect-ratio" />
-                                <span>Standar Kertas A4 (210 × 297 mm)</span>
-                            </span>
-                            <button
-                                type="button"
-                                onClick={() => window.print()}
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 px-4 py-1.5 text-xs font-bold text-white transition cursor-pointer"
-                            >
-                                <i className="bi bi-printer-fill" />
-                                <span>Cetak / Print A4</span>
-                            </button>
-                        </div>
+            {/* Modal Pratinjau Format Surat Resmi (Live Paper Studio) */}
+            {(() => {
+                const paperCode = previewPaperOverride?.ukuran_kertas || previewTpl?.ukuran_kertas || 'A4';
+                const paperOrient = previewPaperOverride?.orientasi || previewTpl?.orientasi || 'portrait';
+                const paperMeta = getPaperMeta(paperCode, paperOrient);
 
-                        <div className="bg-slate-100/90 p-3 sm:p-6 rounded-2xl border border-slate-200 overflow-x-auto">
-                            <div
-                                id="print-area"
-                                className="mx-auto w-full max-w-[794px] aspect-[210/297] bg-white p-8 sm:p-12 shadow-md border border-slate-300 font-serif text-slate-900 flex flex-col justify-between"
-                            >
+                return (
+                    <Modal
+                        open={Boolean(previewTpl)}
+                        show={Boolean(previewTpl)}
+                        onClose={() => setPreviewTpl(null)}
+                        title={previewTpl ? `Pratinjau Format ${paperMeta.code}: ${previewTpl.nama_template}` : 'Pratinjau Format Surat'}
+                        maxWidth="5xl"
+                    >
+                        {previewTpl && (
+                            <>
+                                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 border border-blue-200/80">
+                                            <i className="bi bi-aspect-ratio" />
+                                            <span>{paperMeta.label} ({paperMeta.dimensionLabel})</span>
+                                        </span>
+                                        <select
+                                            value={paperCode}
+                                            onChange={(e) => setPreviewPaperOverride((prev) => ({ ...(prev || {}), ukuran_kertas: e.target.value }))}
+                                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700"
+                                            title="Uji perbandingan ukuran kertas"
+                                        >
+                                            {PAPER_SIZE_OPTIONS.map((p) => (
+                                                <option key={p.code} value={p.code}>{p.code} ({p.widthMm}×{p.heightMm})</option>
+                                            ))}
+                                        </select>
+                                        <select
+                                            value={paperOrient}
+                                            onChange={(e) => setPreviewPaperOverride((prev) => ({ ...(prev || {}), orientasi: e.target.value }))}
+                                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700"
+                                        >
+                                            <option value="portrait">Portrait</option>
+                                            <option value="landscape">Landscape</option>
+                                        </select>
+                                        <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 text-[11px] font-semibold">
+                                            {[75, 90, 100].map((z) => (
+                                                <button
+                                                    key={z}
+                                                    type="button"
+                                                    onClick={() => setPreviewZoom(z)}
+                                                    className={`px-2 py-0.5 rounded-md cursor-pointer ${previewZoom === z ? 'bg-[#2196f3] text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+                                                >
+                                                    {z}%
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => printWithPaperSize(paperCode, paperOrient)}
+                                        className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 px-4 py-1.5 text-xs font-bold text-white transition cursor-pointer"
+                                    >
+                                        <i className="bi bi-printer-fill" />
+                                        <span>Cetak / Print {paperMeta.code}</span>
+                                    </button>
+                                </div>
+
+                                <div className="bg-slate-100/90 p-3 sm:p-6 rounded-2xl border border-slate-200 overflow-auto max-h-[70vh]">
+                                    <div
+                                        id="print-area"
+                                        style={{
+                                            maxWidth: `${paperMeta.previewMaxWidthPx}px`,
+                                            aspectRatio: paperMeta.aspectRatio,
+                                            transform: `scale(${previewZoom / 100})`,
+                                            transformOrigin: 'top center',
+                                        }}
+                                        className="mx-auto w-full bg-white p-8 sm:p-12 shadow-md border border-slate-300 font-serif text-slate-900 flex flex-col justify-between transition-all duration-200"
+                                    >
                                 <div className="space-y-6">
                                     {/* Kop Surat Resmi */}
                                     <div className="flex items-center justify-between border-b-2 border-slate-900 pb-4">
@@ -521,6 +624,8 @@ export default function Index({ templates = [] }) {
                     </>
                 )}
             </Modal>
+                );
+            })()}
     </AdminLayout>
 );
 }

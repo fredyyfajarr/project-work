@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import DataTable from '../../../Components/DataTable';
 import Badge from '../../../Components/Badge';
@@ -309,7 +309,14 @@ export default function Index({ data, mahasiswaOptions = [], stats = {}, filters
                     <h2 className="text-xl font-bold text-slate-800">Kelola & Monitoring Beasiswa Mahasiswa</h2>
                     <p className="text-xs text-slate-500">Kelola penetapan beasiswa, sinkronisasi data master, serta verifikasi rekening pencairan.</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                        href="/admin/laporan-pencairan-uang"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition shadow-2xs"
+                    >
+                        <i className="bi bi-cash-stack text-sm" />
+                        <span>Laporan Pencairan Uang</span>
+                    </Link>
                     <button
                         onClick={handleSyncMaster}
                         className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition cursor-pointer shadow-2xs"

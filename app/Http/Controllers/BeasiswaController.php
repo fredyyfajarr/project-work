@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Aktivitas;
 use App\Models\Beasiswa;
 use App\Models\Mahasiswa;
+use App\Models\PencairanDana;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -280,13 +281,75 @@ class BeasiswaController extends Controller
         $isBeasiswaMaster = ! empty($jalur) && ! in_array(strtolower($jalur), ['reguler', 'non beasiswa', 'reguler a', 'reguler b', 'reguler c', 'mandiri', '-'], true);
 
         $beasiswa = Beasiswa::where('idMahasiswa', $mahasiswa->idMahasiswa)->latest()->first();
+        $pencairanList = PencairanDana::where('idMahasiswa', $mahasiswa->idMahasiswa)
+            ->orderByDesc('tanggal_terima')
+            ->orderByDesc('id')
+            ->get();
 
         return Inertia::render('Mahasiswa/Beasiswa', [
             'beasiswa' => $beasiswa,
             'mahasiswa' => $mahasiswa,
             'isBeasiswaMaster' => $isBeasiswaMaster,
             'namaBeasiswa' => $isBeasiswaMaster ? $jalur : ($beasiswa?->jenisBeasiswa ?? 'Beasiswa Disabilitas'),
+            'pencairanList' => $pencairanList,
         ]);
+    }
+
+    /** Mahasiswa Catat Penerimaan Beasiswa / Dana Pelatihan + Unggah Foto Bukti */
+    public function mahasiswaStorePencairan(Request $request): RedirectResponse
+    {
+        $mahasiswa = $request->user()->mahasiswa;
+        if (! $mahasiswa) {
+            abort(403, 'Akses khusus mahasiswa aktif.');
+        }
+
+        $validated = $request->validate([
+            'kategori_dana' => ['required', 'in:Beasiswa,Dana Pelatihan,Bantuan Lainnya'],
+            'nama_program' => ['required', 'string', 'max:150'],
+            'periode' => ['nullable', 'string', 'max:50'],
+            'tanggal_terima' => ['required', 'date'],
+            'nominal' => ['required', 'integer', 'min:1000', 'max:500000000'],
+            'metode_pencairan' => ['required', 'in:Transfer Bank,Tunai / Penyerahan Langsung'],
+            'foto_bukti' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'catatan' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'kategori_dana.required' => 'Jenis dana (Beasiswa / Dana Pelatihan) wajib dipilih.',
+            'nama_program.required' => 'Nama program / keterangan dana wajib diisi.',
+            'tanggal_terima.required' => 'Tanggal penerimaan uang wajib diisi.',
+            'nominal.required' => 'Jumlah uang yang diterima wajib diisi.',
+            'nominal.min' => 'Nominal minimal Rp 1.000.',
+            'foto_bukti.required' => 'Foto bukti penerimaan uang wajib diunggah.',
+            'foto_bukti.mimes' => 'Foto bukti harus berformat JPG, PNG, WEBP, atau PDF.',
+            'foto_bukti.max' => 'Ukuran file foto bukti maksimal 5MB.',
+        ]);
+
+        $beasiswa = $validated['kategori_dana'] === 'Beasiswa'
+            ? Beasiswa::where('idMahasiswa', $mahasiswa->idMahasiswa)->latest('idBeasiswa')->first()
+            : null;
+
+        $fotoPath = $request->file('foto_bukti')->store('pencairan/bukti', 'public');
+
+        PencairanDana::create([
+            'idMahasiswa' => $mahasiswa->idMahasiswa,
+            'idBeasiswa' => $beasiswa?->idBeasiswa,
+            'kategori_dana' => $validated['kategori_dana'],
+            'nama_program' => $validated['nama_program'],
+            'periode' => $validated['periode'] ?: $mahasiswa->angkatan,
+            'tanggal_terima' => $validated['tanggal_terima'],
+            'nominal' => (int) $validated['nominal'],
+            'metode_pencairan' => $validated['metode_pencairan'],
+            'foto_bukti' => $fotoPath,
+            'catatan' => $validated['catatan'] ?? null,
+            'status_verifikasi' => 'menunggu_verifikasi',
+            'dicatat_oleh' => $request->user()->idUser,
+        ]);
+
+        Aktivitas::create([
+            'user_id' => $request->user()->idUser,
+            'aktivitas' => 'Mahasiswa "'.$mahasiswa->nama.'" mencatat penerimaan '.$validated['kategori_dana'].' sebesar Rp '.number_format((int) $validated['nominal'], 0, ',', '.'),
+        ]);
+
+        return back()->with('success', 'Catatan penerimaan '.$validated['kategori_dana'].' & foto bukti berhasil dikirim untuk verifikasi admin.');
     }
 
     /** Mahasiswa Store / Update Data Beasiswa */

@@ -421,64 +421,71 @@ export default function Detail({ m = null, mahasiswa = null }) {
                         {/* Berkas Identitas Dokumen Fisik */}
                         <div className="space-y-6">
                             <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
-                                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4 flex items-center gap-2">
-                                    <i className="bi bi-folder-check text-blue-600" />
-                                    Berkas Identitas Mahasiswa
-                                </h4>
+                                <div className="flex items-center justify-between gap-2 mb-4">
+                                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                                        <i className="bi bi-folder-check text-blue-600" />
+                                        Berkas Identitas Mahasiswa
+                                    </h4>
+                                    <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                                        berkasCount === 3 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'
+                                    }`}>
+                                        {berkasCount}/3 Wajib
+                                    </span>
+                                </div>
                                 <div className="space-y-3">
-                                    <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-                                        <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                                    <div className={`rounded-2xl border p-4 ${hasKtp ? 'border-emerald-200 bg-emerald-50/70' : 'border-rose-300 bg-rose-50/80'}`}>
+                                        <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
                                             <span>Kartu Tanda Penduduk (KTP)</span>
-                                            {hasKtp ? <span className="text-emerald-600 font-bold">Tersedia</span> : <span className="text-slate-400">Kosong</span>}
+                                            {hasKtp ? <span className="text-emerald-700 font-bold">Lengkap</span> : <span className="text-rose-600 font-bold">Belum Diunggah</span>}
                                         </div>
                                         {hasKtp ? (
-                                            <a href={`/storage/${mhs.fileKtp}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline">
+                                            <a href={`/storage/${mhs.fileKtp}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline">
                                                 <i className="bi bi-file-earmark-pdf text-base" /> Lihat Dokumen KTP
                                             </a>
                                         ) : (
-                                            <span className="text-xs text-slate-400 mt-1 block">Belum diunggah</span>
+                                            <span className="text-xs text-rose-600 font-medium mt-1 block">Berkas KTP belum diunggah oleh mahasiswa</span>
                                         )}
                                     </div>
 
-                                    <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-                                        <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                                    <div className={`rounded-2xl border p-4 ${hasKk ? 'border-emerald-200 bg-emerald-50/70' : 'border-rose-300 bg-rose-50/80'}`}>
+                                        <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
                                             <span>Kartu Keluarga (KK)</span>
-                                            {hasKk ? <span className="text-emerald-600 font-bold">Tersedia</span> : <span className="text-slate-400">Kosong</span>}
+                                            {hasKk ? <span className="text-emerald-700 font-bold">Lengkap</span> : <span className="text-rose-600 font-bold">Belum Diunggah</span>}
                                         </div>
                                         {hasKk ? (
-                                            <a href={`/storage/${mhs.fileKk}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline">
+                                            <a href={`/storage/${mhs.fileKk}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline">
                                                 <i className="bi bi-file-earmark-pdf text-base" /> Lihat Dokumen KK
                                             </a>
                                         ) : (
-                                            <span className="text-xs text-slate-400 mt-1 block">Belum diunggah</span>
+                                            <span className="text-xs text-rose-600 font-medium mt-1 block">Berkas KK belum diunggah oleh mahasiswa</span>
                                         )}
                                     </div>
 
-                                    <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-                                        <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                                    <div className={`rounded-2xl border p-4 ${mhs.fileSuratKerja ? 'border-emerald-200 bg-emerald-50/70' : 'border-rose-300 bg-rose-50/80'}`}>
+                                        <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
                                             <span>Surat Keterangan Kerja (Reg C)</span>
-                                            {mhs.fileSuratKerja ? <span className="text-emerald-600 font-bold">Tersedia</span> : <span className="text-slate-400">-</span>}
+                                            {mhs.fileSuratKerja ? <span className="text-emerald-700 font-bold">Lengkap</span> : <span className="text-rose-600 font-bold">Belum Diunggah</span>}
                                         </div>
                                         {mhs.fileSuratKerja ? (
-                                            <a href={`/storage/${mhs.fileSuratKerja}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline">
+                                            <a href={`/storage/${mhs.fileSuratKerja}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline">
                                                 <i className="bi bi-file-earmark-pdf text-base" /> Lihat Surat Kerja
                                             </a>
                                         ) : (
-                                            <span className="text-xs text-slate-400 mt-1 block">Tidak ada berkas kerja</span>
+                                            <span className="text-xs text-rose-600 font-medium mt-1 block">Belum ada berkas keterangan kerja</span>
                                         )}
                                     </div>
 
-                                    <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-                                        <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                                    <div className={`rounded-2xl border p-4 ${hasIdCard ? 'border-emerald-200 bg-emerald-50/70' : 'border-rose-300 bg-rose-50/80'}`}>
+                                        <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
                                             <span>ID Card / KTM Disabilitas</span>
-                                            {hasIdCard ? <span className="text-emerald-600 font-bold">Tersedia</span> : <span className="text-slate-400">Kosong</span>}
+                                            {hasIdCard ? <span className="text-emerald-700 font-bold">Lengkap</span> : <span className="text-rose-600 font-bold">Belum Diunggah</span>}
                                         </div>
                                         {hasIdCard ? (
-                                            <a href={`/storage/${mhs.fileIdCard}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline">
+                                            <a href={`/storage/${mhs.fileIdCard}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline">
                                                 <i className="bi bi-card-heading text-base" /> Lihat ID Card
                                             </a>
                                         ) : (
-                                            <span className="text-xs text-slate-400 mt-1 block">Belum diunggah</span>
+                                            <span className="text-xs text-rose-600 font-medium mt-1 block">Berkas ID Card / KTM belum diunggah</span>
                                         )}
                                     </div>
 
