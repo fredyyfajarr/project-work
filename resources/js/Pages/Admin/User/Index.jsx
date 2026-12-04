@@ -99,7 +99,12 @@ export default function Index({ data = [], syncInfo = {}, totalMahasiswa = 0, ak
                         {Math.max(0, Number(totalMahasiswa || 0) - Number(akunMahasiswa || 0))}
                     </h3>
                     <p className="mt-1 text-[11px] text-emerald-600 font-medium">
-                        {Number(totalMahasiswa || 0) <= Number(akunMahasiswa || 0) ? '✓ 100% Seluruh Mahasiswa Berakun' : 'Perlu Sinkronisasi'}
+                        {Number(totalMahasiswa || 0) <= Number(akunMahasiswa || 0) ? (
+                            <span className="inline-flex items-center gap-1">
+                                <i className="bi bi-check-lg" />
+                                <span>100% Seluruh Mahasiswa Berakun</span>
+                            </span>
+                        ) : 'Perlu Sinkronisasi'}
                     </p>
                 </div>
             </div>

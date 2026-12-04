@@ -18,42 +18,48 @@ const TINGKAT_OPTIONS = OPSI_TINGKAT_PRESTASI;
 
 const PRESET_LUARAN = [
     {
-        label: '🏆 Juara Catur Disabilitas (NPCI)',
+        icon: 'bi-trophy-fill',
+        label: 'Juara Catur Disabilitas (NPCI)',
         jenisLuaran: 'Prestasi Non-Akademik',
         tingkat: 'Nasional',
         judul: 'Juara Turnamen Catur Disabilitas Netra / Peparnas',
         deskripsi: 'Meraih kejuaraan pada cabang olahraga catur disabilitas tingkat nasional yang diselenggarakan NPCI.',
     },
     {
-        label: '🎨 Desain & Karya Seni Inklusif',
+        icon: 'bi-palette-fill',
+        label: 'Desain & Karya Seni Inklusif',
         jenisLuaran: 'Karya Kreatif',
         tingkat: 'Nasional',
         judul: 'Karya Desain Poster Aksesibilitas Kampus Inklusif',
         deskripsi: 'Karya desain grafis kampanye kesadaran fasilitas dan kesetaraan hak belajar mahasiswa disabilitas.',
     },
     {
-        label: '💻 Sertifikasi Digital / Akademik',
+        icon: 'bi-laptop',
+        label: 'Sertifikasi Digital / Akademik',
         jenisLuaran: 'Prestasi Akademik',
         tingkat: 'Nasional',
         judul: 'Sertifikasi Pelatihan Digital Talent Disability Kominfo',
         deskripsi: 'Menyelesaikan pelatihan dan sertifikasi kompetensi digital inklusif bagi talenta disabilitas.',
     },
     {
-        label: '📝 Opini & Karya Ilmiah Inklusi',
+        icon: 'bi-journal-text',
+        label: 'Opini & Karya Ilmiah Inklusi',
         jenisLuaran: 'Publikasi Ilmiah',
         tingkat: 'Wilayah / Regional',
         judul: 'Penulis Artikel Fasilitas Ramah Disabilitas di Kampus',
         deskripsi: 'Artikel edukatif mengenai implementasi universal design dan aksesibilitas di perguruan tinggi.',
     },
     {
-        label: '🤝 Volunteer LLD & Kampus Inklusi',
+        icon: 'bi-people-fill',
+        label: 'Volunteer LLD & Kampus Inklusi',
         jenisLuaran: 'Prestasi Non-Akademik',
         tingkat: 'Universitas / Lokal',
         judul: 'Relawan Pendampingan Teman Sebaya Disabilitas LLD',
         deskripsi: 'Aktif mendampingi rekan mahasiswa disabilitas dalam kegiatan akademik dan orientasi kampus.',
     },
     {
-        label: '💡 HAKI / Paten Alat Bantu Aksesibel',
+        icon: 'bi-lightbulb-fill',
+        label: 'HAKI / Paten Alat Bantu Aksesibel',
         jenisLuaran: 'HAKI / Paten',
         tingkat: 'Nasional',
         judul: 'Prototipe Perangkat Lunak Pembaca Layar Bahasa Indonesia',
@@ -203,9 +209,10 @@ export default function Luaran({ mahasiswa = {}, luaran = [] }) {
                                         type="button"
                                         key={p.label}
                                         onClick={() => applyPreset(p, form)}
-                                        className="rounded-lg bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 px-2 py-1 text-[11px] text-slate-700 font-medium transition cursor-pointer text-left shadow-2xs"
+                                        className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 px-2 py-1 text-[11px] text-slate-700 font-medium transition cursor-pointer text-left shadow-2xs"
                                     >
-                                        {p.label}
+                                        <i className={`bi ${p.icon} text-[#2196f3]`} />
+                                        <span>{p.label}</span>
                                     </button>
                                 ))}
                             </div>

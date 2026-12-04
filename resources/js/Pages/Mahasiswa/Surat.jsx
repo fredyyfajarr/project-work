@@ -505,8 +505,9 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
                                                     >
                                                         <i className="bi bi-download" /> Unduh Berkas PDF
                                                     </a>
-                                                    <span className="text-[10px] text-slate-400 font-medium">
-                                                        📄 Sah Digital • Fisik di LLD Viktor Lt. 1
+                                                    <span className="text-[10px] text-slate-400 font-medium inline-flex items-center gap-1">
+                                                        <i className="bi bi-file-earmark-check text-emerald-600" />
+                                                        <span>Sah Digital • Fisik di LLD Viktor Lt. 1</span>
                                                     </span>
                                                 </div>
                                             ) : it?.status === 'ditolak' ? (

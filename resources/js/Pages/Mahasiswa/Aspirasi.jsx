@@ -8,37 +8,43 @@ import TextToSpeechButton from '../../Components/TextToSpeechButton';
 
 const QUICK_PRESETS = [
     {
-        label: '🏢 Antrean Lift Viktor',
+        icon: 'bi-building',
+        label: 'Antrean Lift Viktor',
         kategori: 'Fasilitas & Aksesibilitas',
         subjek: 'Kendala Antrean Panjang & Prioritas Lift Gedung Viktor',
         pesan: 'Mohon bantuan dan penertiban prioritas akses lift bagi mahasiswa disabilitas di Gedung Viktor, terutama pada jam pergantian perkuliahan.',
     },
     {
-        label: '♿ Ramp Kursi Roda',
+        icon: 'bi-universal-access',
+        label: 'Ramp Kursi Roda',
         kategori: 'Fasilitas & Aksesibilitas',
         subjek: 'Akses Ramp Jalur Kursi Roda Terhalang / Licin',
         pesan: 'Akses jalur ramp kursi roda menuju lobi/gedung terhalang kendaraan/licin saat hujan. Mohon perhatian fasilitas aksesibilitas.',
     },
     {
-        label: '🤟 Juru Bahasa Isyarat',
+        icon: 'bi-person-arms-up',
+        label: 'Juru Bahasa Isyarat',
         kategori: 'Pendampingan Ujian / Kuliah',
         subjek: 'Permohonan Juru Bahasa Isyarat (JBI) di Kelas',
         pesan: 'Saya memohon bantuan ketersediaan JBI untuk mendampingi penyampaian materi perkuliahan tatap muka di ruang kelas.',
     },
     {
-        label: '📖 Modul Screen Reader',
+        icon: 'bi-book',
+        label: 'Modul Screen Reader',
         kategori: 'Akademik',
         subjek: 'Kebutuhan Materi Kuliah Ramah Screen Reader',
         pesan: 'Mohon bantuan koordinasi dosen pengampu agar bahan tayang/materi perkuliahan disediakan dalam format teks digital yang terbaca screen reader.',
     },
     {
-        label: '⏱️ Waktu Tambahan Ujian',
+        icon: 'bi-stopwatch',
+        label: 'Waktu Tambahan Ujian',
         kategori: 'Pendampingan Ujian / Kuliah',
         subjek: 'Permohonan Dispensasi Tambahan Waktu Ujian',
         pesan: 'Sehubungan dengan kendala motorik, saya memohon dispensasi penambahan durasi waktu pengerjaan ujian tertulis/praktik.',
     },
     {
-        label: '🤝 Konseling Sebaya',
+        icon: 'bi-people',
+        label: 'Konseling Sebaya',
         kategori: 'Layanan Disabilitas',
         subjek: 'Permohonan Konseling & Pendamping Teman Sebaya',
         pesan: 'Saya ingin mengajukan jadwal konsultasi konseling serta pendampingan belajar bersama volunteer LLD UNPAM.',
@@ -136,9 +142,10 @@ export default function Aspirasi({ mahasiswa = {}, aspirasi = [] }) {
                                                 pesan: p.pesan,
                                             });
                                         }}
-                                        className="rounded-lg bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 px-2 py-1 text-[11px] text-slate-700 font-medium transition cursor-pointer text-left shadow-2xs"
+                                        className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 px-2 py-1 text-[11px] text-slate-700 font-medium transition cursor-pointer text-left shadow-2xs"
                                     >
-                                        {p.label}
+                                        <i className={`bi ${p.icon} text-[#2196f3]`} />
+                                        <span>{p.label}</span>
                                     </button>
                                 ))}
                             </div>

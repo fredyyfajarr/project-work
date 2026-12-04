@@ -6,7 +6,7 @@ function toArray(v) {
 
 function benefitIcon(b, i) {
     if (b && typeof b === 'object' && b.icon) return b.icon;
-    const icons = ['\u{1F3C5}', '\u{1F393}', '\u{1F91D}', '\u{1F4DA}'];
+    const icons = ['bi-award-fill', 'bi-mortarboard-fill', 'bi-people-fill', 'bi-book-half'];
     return icons[i % icons.length];
 }
 
@@ -91,7 +91,7 @@ export default function Volunteer({ volunteer = {}, cms = {} }) {
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                             {benefit.map((b, i) => (
                                 <div key={i} className="flex flex-col items-center justify-center p-4 rounded-2xl bg-[#f8fafc] border border-slate-200 text-center dark:bg-white/5 dark:border-white/10">
-                                    <span className="text-3xl mb-2">{benefitIcon(b, i)}</span>
+                                    <i className={`bi ${benefitIcon(b, i)} text-2xl text-[#2196f3] mb-2`} />
                                     <p className="text-xs text-slate-700 dark:text-slate-200 font-medium leading-tight">{benefitText(b)}</p>
                                 </div>
                             ))}

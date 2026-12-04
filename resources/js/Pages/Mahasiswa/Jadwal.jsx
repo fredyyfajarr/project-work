@@ -31,27 +31,33 @@ const PRESET_JUDUL = [
 
 const PRESET_AKOMODASI = [
     {
-        label: '🤟 Butuh JBI di Kelas',
+        icon: 'bi-person-arms-up',
+        label: 'Butuh JBI di Kelas',
         text: 'Memerlukan pendampingan Juru Bahasa Isyarat (JBI) pada sesi perkuliahan tatap muka di ruang kelas.',
     },
     {
-        label: '♿ Akses Ramp / Lantai 1',
+        icon: 'bi-universal-access',
+        label: 'Akses Ramp / Lantai 1',
         text: 'Memerlukan akses kelas di lantai dasar atau gedung yang memiliki lift/ramp aktif untuk pengguna kursi roda/kruk.',
     },
     {
-        label: '🤝 Pendamping Catatan / Volunteer',
+        icon: 'bi-people',
+        label: 'Pendamping Catatan / Volunteer',
         text: 'Memerlukan rekan volunteer LLD untuk pendampingan pencatatan materi perkuliahan di kelas.',
     },
     {
-        label: '📖 Modul Screen Reader',
+        icon: 'bi-book',
+        label: 'Modul Screen Reader',
         text: 'Memerlukan bahan ajar/modul kuliah dalam format digital yang terbaca screen reader (bukan hasil scan foto miring).',
     },
     {
-        label: '🎙️ Izin Rekam Audio Dosen',
+        icon: 'bi-mic',
+        label: 'Izin Rekam Audio Dosen',
         text: 'Memohon izin akomodasi perekaman audio penjelasan dosen di kelas sebagai alat bantu belajar mandiri.',
     },
     {
-        label: '⏱️ Tambahan Waktu Ujian',
+        icon: 'bi-stopwatch',
+        label: 'Tambahan Waktu Ujian',
         text: 'Memerlukan dispensasi penambahan durasi waktu pada saat ujian tengah semester (UTS) dan ujian akhir semester (UAS).',
     },
 ];
@@ -261,9 +267,10 @@ export default function Jadwal({ mahasiswa = {}, jadwal = [] }) {
                                             type="button"
                                             key={a.label}
                                             onClick={() => appendAkomodasi(a.text, form)}
-                                            className="rounded-lg bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 px-2 py-0.5 text-[11px] text-slate-700 font-medium transition cursor-pointer text-left shadow-2xs"
+                                            className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 px-2 py-0.5 text-[11px] text-slate-700 font-medium transition cursor-pointer text-left shadow-2xs"
                                         >
-                                            + {a.label}
+                                            <i className={`bi ${a.icon} text-[#2196f3]`} />
+                                            <span>{a.label}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -510,9 +517,10 @@ export default function Jadwal({ mahasiswa = {}, jadwal = [] }) {
                                             type="button"
                                             key={a.label}
                                             onClick={() => appendAkomodasi(a.text, editForm)}
-                                            className="rounded-lg bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 px-2 py-0.5 text-[11px] text-slate-700 font-medium transition cursor-pointer text-left"
+                                            className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 px-2 py-0.5 text-[11px] text-slate-700 font-medium transition cursor-pointer text-left"
                                         >
-                                            + {a.label}
+                                            <i className={`bi ${a.icon} text-[#2196f3]`} />
+                                            <span>{a.label}</span>
                                         </button>
                                     ))}
                                 </div>

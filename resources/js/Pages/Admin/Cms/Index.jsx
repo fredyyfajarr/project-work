@@ -916,7 +916,7 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                                         : 'bg-slate-100 text-slate-600 dark:bg-slate-800'
                                                 }`}
                                             >
-                                                {s.typeName} {s.slug === selectedSlug ? '★' : ''}
+                                                {s.typeName} {s.slug === selectedSlug && <i className="bi bi-star-fill text-[9px] ml-1" />}
                                             </div>
                                         ))}
                                         <div className="bg-slate-200 dark:bg-slate-700 px-2 py-1 rounded text-center font-mono text-[9px]">

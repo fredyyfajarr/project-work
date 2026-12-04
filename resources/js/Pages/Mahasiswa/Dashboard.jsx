@@ -212,7 +212,7 @@ export default function Dashboard({
                                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition cursor-pointer"
                             >
                                 <i className="bi bi-people-fill" />
-                                <span>🤝 Minta Pendampingan Sebaya</span>
+                                <span>Minta Pendampingan Sebaya</span>
                             </Link>
                         </div>
                     </div>
