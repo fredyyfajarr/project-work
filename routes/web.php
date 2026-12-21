@@ -256,7 +256,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                     ->whereNumber('id');
             });
 
-            Route::prefix('permohonan-surat')->name('permohonan-surat.')->group(function () {
+            Route::prefix('permohonan-surat')->name('permohonan-surat.')->middleware('role:admin')->group(function () {
                 Route::get('/', [\App\Http\Controllers\Admin\PermohonanSuratController::class, 'index'])->name('index');
                 Route::post('/{id}/status', [\App\Http\Controllers\Admin\PermohonanSuratController::class, 'updateStatus'])->name('status');
             });

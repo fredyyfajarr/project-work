@@ -641,7 +641,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                     Permohonan surat keterangan aktif, surat rekomendasi beasiswa, dan surat pengantar magang.
                                 </p>
                             </div>
-                            <Link href={route('admin.surat.index')} className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition">
+                            <Link href="/admin/permohonan-surat" className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition">
                                 <i className="bi bi-envelope-check" />
                                 Proses Permohonan Surat
                             </Link>
@@ -676,8 +676,8 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                         </div>
                                     );
                                 }},
-                                { key: 'file_surat', label: 'Surat Selesai (LLD)', render: (r) => r?.file_surat_selesai ? (
-                                    <a href={`/file/privat/surat/${r.id}/selesai`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 hover:underline">
+                                { key: 'file_surat', label: 'Surat Selesai (LLD)', render: (r) => (r?.file_surat_jadi || r?.file_surat_selesai) ? (
+                                    <a href={`/file/privat/surat/${r.id}/${r?.file_surat_jadi ? 'jadi' : 'selesai'}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 hover:underline">
                                         <i className="bi bi-file-earmark-check-fill" /> Unduh Surat
                                     </a>
                                 ) : <span className="text-slate-400 text-xs">Belum terbit</span> },

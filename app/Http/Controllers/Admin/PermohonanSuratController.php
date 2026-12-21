@@ -82,6 +82,7 @@ class PermohonanSuratController extends Controller
             $payload['catatan_dana_admin'] = $validated['catatan_dana_admin'] ?? $surat->catatan_dana_admin;
 
             if ($statusDana === 'disetujui') {
+                $payload['mengajukan_dana'] = true;
                 $payload['nominal_disetujui'] = array_key_exists('nominal_disetujui', $validated) && $validated['nominal_disetujui'] !== null
                     ? (int) $validated['nominal_disetujui']
                     : ($surat->nominal_disetujui ?? $surat->nominal_diajukan ?? 0);
