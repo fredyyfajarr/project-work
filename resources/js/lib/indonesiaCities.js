@@ -601,6 +601,7 @@ export const OPSI_LEVEL_HAMBATAN = [
 
 export const OPSI_JALUR_MASUK = [
     "Beasiswa Sasmita Jaya Group",
+    "Beasiswa Yayasan & ADiK",
     "Beasiswa ADiK Kemendiktisaintek",
     "Beasiswa Afirmasi / Prestasi",
     "Non Beasiswa",

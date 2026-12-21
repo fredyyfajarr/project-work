@@ -6,9 +6,10 @@ use App\Models\Akademik;
 use App\Models\Keluarga;
 use App\Models\Luaran;
 use App\Models\Mahasiswa;
+use App\Models\MilestoneAkademik;
+use App\Support\ImportNormalizer;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Throwable;
 
@@ -28,36 +29,92 @@ class ImportService
     /** @return array{mapped: array, stats: array, headers: array} */
     public function previewMahasiswa(UploadedFile $file): array
     {
-        $rows = Excel::toArray(new \stdClass, $file)[0] ?? [];
+        $rows = IOFactory::load($file->getRealPath())->getActiveSheet()->toArray(null, true, false, false);
         abort_if(count($rows) < 2, 422, 'File kosong / tidak valid.');
 
-        $headers = array_map(fn ($h) => strtolower(trim((string) $h)), $rows[0]);
+        $rawHeaders = array_map(fn ($h) => ImportNormalizer::normalizeHeaderKey($h), $rows[0]);
         $mapped = [];
         $stats = ['total' => 0, 'valid' => 0, 'invalid' => 0];
+        $seenNims = [];
 
         foreach (array_slice($rows, 1) as $r) {
             $row = [];
-            foreach ($headers as $idx => $key) {
-                $row[$key] = $r[$idx] ?? null;
+            foreach ($rawHeaders as $idx => $key) {
+                if ($key !== '') {
+                    $row[$key] = $r[$idx] ?? null;
+                }
             }
+
+            $nim = ImportNormalizer::cleanNim($row['nim'] ?? null);
+            $nama = ImportNormalizer::formatPersonName($row['nama_mahasiswa'] ?? ($row['nama'] ?? null));
+
+            // Lewati baris yang sepenuhnya kosong
+            if ($nim === null && $nama === null) {
+                continue;
+            }
+
+            $stage = ImportNormalizer::classifyAcademicStage(
+                $row['semester'] ?? null,
+                $row['keterangan_status'] ?? null,
+                $row['status'] ?? null
+            );
+
             $stats['total']++;
             $errors = [];
-            if (empty($row['nim'])) {
+
+            if ($nim === null && $stage['status'] !== 'nonaktif') {
                 $errors[] = 'NIM kosong';
             }
-            if (empty($row['nama_mahasiswa'])) {
+            if ($nama === null) {
                 $errors[] = 'Nama kosong';
             }
-            if (! empty($row['nim']) && Mahasiswa::where('nim', $row['nim'])->exists()) {
+            if ($nim !== null && Mahasiswa::where('nim', $nim)->exists()) {
                 $errors[] = 'NIM sudah ada (duplikat)';
+            } elseif ($nim !== null && isset($seenNims[$nim])) {
+                $errors[] = 'NIM duplikat di dalam file Excel';
             }
-            $row['nama_mahasiswa'] = isset($row['nama_mahasiswa']) ? strtoupper($row['nama_mahasiswa']) : null;
+
+            if ($nim !== null) {
+                $seenNims[$nim] = true;
+            }
+
+            $angkatanTs = ImportNormalizer::normalizeAngkatanTs(
+                $row['tahun_masuk'] ?? ($row['angkatan'] ?? null),
+                $row['ganjil_genap'] ?? null,
+                $nim
+            );
+
+            $row['nim'] = $nim;
+            $row['nama_mahasiswa'] = $nama;
+            $row['program_studi'] = ImportNormalizer::normalizeProgramStudi($row['program_studi'] ?? null, $row['jenjang'] ?? null);
+            $row['tahun_masuk'] = $angkatanTs;
+            $row['jenis_kelamin'] = ImportNormalizer::normalizeGender($row['jenis_kelamin'] ?? null);
+            $row['nik'] = ImportNormalizer::cleanNik($row['nik'] ?? null);
+            $row['agama'] = ImportNormalizer::normalizeAgama($row['agama'] ?? null);
+            $row['no_hp'] = ImportNormalizer::cleanPhone($row['no_hp'] ?? null);
+            $row['email'] = ImportNormalizer::cleanEmail($row['email'] ?? null);
+            $row['alamat'] = ImportNormalizer::cleanText($row['alamat'] ?? null);
+            $row['jenis_kebutuhan_khusus'] = $this->disabilitas->normalize(ImportNormalizer::cleanText($row['jenis_kebutuhan_khusus'] ?? null));
+            $row['level_hambatan'] = ImportNormalizer::cleanText($row['level_hambatan'] ?? null) ?? 'Sedang';
+            $row['mobilitas'] = ImportNormalizer::cleanText($row['mobilitas'] ?? null);
+            $row['kemampuan_bahasa'] = ImportNormalizer::cleanText($row['kemampuan_bahasa'] ?? null);
+            $row['keterangan_tambahan'] = ImportNormalizer::normalizeJalurMasuk($row['keterangan_tambahan'] ?? null) ?? 'Non Beasiswa';
+            $row['reguler'] = ImportNormalizer::normalizeReguler($row['reguler'] ?? null);
+            $row['nama_ayah'] = ImportNormalizer::formatPersonName($row['nama_ayah'] ?? null);
+            $row['nama_ibu'] = ImportNormalizer::formatPersonName($row['nama_ibu'] ?? null);
+            $row['pekerjaan_ayah'] = ImportNormalizer::cleanText($row['pekerjaan_ayah'] ?? null);
+            $row['pekerjaan_ibu'] = ImportNormalizer::cleanText($row['pekerjaan_ibu'] ?? null);
+            $row['no_hp_ayah'] = ImportNormalizer::cleanPhone($row['no_hp_ayah'] ?? null);
+            $row['no_hp_ibu'] = ImportNormalizer::cleanPhone($row['no_hp_ibu'] ?? null);
+            $row['status_akademik'] = $stage['status'];
+            $row['milestone_stage'] = $stage;
+
             $status = empty($errors) ? 'valid' : 'invalid';
             $stats[$status]++;
             $mapped[] = ['data' => $row, 'status' => $status, 'errors' => $errors];
         }
 
-        return ['mapped' => $mapped, 'stats' => $stats, 'headers' => $headers];
+        return ['mapped' => $mapped, 'stats' => $stats, 'headers' => array_values(array_filter($rawHeaders))];
     }
 
     /** @return array{berhasil: int, gagal: int} */
@@ -74,17 +131,59 @@ class ImportService
                 }
                 try {
                     $row = $item['data'];
+                    $nim = ImportNormalizer::cleanNim($row['nim'] ?? null);
                     $jenis = $this->disabilitas->normalize($row['jenis_kebutuhan_khusus'] ?? null);
+                    $stage = $row['milestone_stage'] ?? ImportNormalizer::classifyAcademicStage($row['semester'] ?? null);
+                    $statusMhs = $row['status_akademik'] ?? ($stage['status'] ?? 'aktif');
+
                     $m = Mahasiswa::create([
-                        'nim' => $row['nim'], 'nama' => $row['nama_mahasiswa'], 'jurusan' => $row['program_studi'] ?? null,
-                        'angkatan' => $row['tahun_masuk'] ?? null, 'jalurMasuk' => $row['keterangan_tambahan'] ?? 'Reguler',
-                        'jenisKelamin' => $row['jenis_kelamin'] ?? null, 'nik' => $row['nik'] ?? null, 'agama' => $row['agama'] ?? null,
-                        'noHp' => $row['no_hp'] ?? null, 'email' => $row['email'] ?? null, 'alamat' => $row['alamat'] ?? null,
-                        'disabilitas' => $jenis, 'jenisHambatan' => $jenis, 'levelHambatan' => $row['level_hambatan'] ?? 'Sedang',
-                        'kemampuanMobilitas' => $row['mobilitas'] ?? null, 'kemampuanBahasa' => $row['kemampuan_bahasa'] ?? null,
+                        'nim' => $nim,
+                        'nama' => mb_substr((string) ($row['nama_mahasiswa'] ?? ''), 0, 100),
+                        'jurusan' => $row['program_studi'] ?? null,
+                        'angkatan' => $row['tahun_masuk'] ?? null,
+                        'jalurMasuk' => $row['keterangan_tambahan'] ?? 'Non Beasiswa',
+                        'jenisReguler' => $row['reguler'] ?? null,
+                        'jenisKelamin' => $row['jenis_kelamin'] ?? null,
+                        'nik' => $row['nik'] ?? null,
+                        'agama' => $row['agama'] ?? null,
+                        'noHp' => $row['no_hp'] ?? null,
+                        'email' => $row['email'] ?? null,
+                        'alamat' => $row['alamat'] ?? null,
+                        'disabilitas' => $jenis,
+                        'jenisHambatan' => $jenis,
+                        'levelHambatan' => $row['level_hambatan'] ?? 'Sedang',
+                        'kemampuanMobilitas' => $row['mobilitas'] ?? null,
+                        'kemampuanBahasa' => $row['kemampuan_bahasa'] ?? null,
+                        'status' => $statusMhs,
                     ]);
-                    $this->accounts->syncOne($m, true);
-                    Keluarga::create(['idMahasiswa' => $m->idMahasiswa, 'namaAyah' => $row['nama_ayah'] ?? null, 'namaIbu' => $row['nama_ibu'] ?? null, 'pekerjaanAyah' => $row['pekerjaan_ayah'] ?? null, 'pekerjaanIbu' => $row['pekerjaan_ibu'] ?? null, 'noHpAyah' => $row['no_hp_ayah'] ?? null, 'noHpIbu' => $row['no_hp_ibu'] ?? null]);
+
+                    if ($nim !== null && $statusMhs !== 'nonaktif') {
+                        $this->accounts->syncOne($m, true);
+                    }
+
+                    Keluarga::create([
+                        'idMahasiswa' => $m->idMahasiswa,
+                        'namaAyah' => $row['nama_ayah'] ?? null,
+                        'namaIbu' => $row['nama_ibu'] ?? null,
+                        'pekerjaanAyah' => $row['pekerjaan_ayah'] ?? null,
+                        'pekerjaanIbu' => $row['pekerjaan_ibu'] ?? null,
+                        'noHpAyah' => $row['no_hp_ayah'] ?? null,
+                        'noHpIbu' => $row['no_hp_ibu'] ?? null,
+                    ]);
+
+                    // Sinkronisasi milestone Sempro / TA / Wisuda bila terdeteksi dari kolom Semester
+                    foreach (['sempro', 'sidang_skripsi', 'wisuda'] as $jenisMs) {
+                        if (! empty($stage[$jenisMs])) {
+                            MilestoneAkademik::create([
+                                'idMahasiswa' => $m->idMahasiswa,
+                                'jenis' => $jenisMs,
+                                'tanggal_daftar' => now()->toDateString(),
+                                'status' => $stage[$jenisMs],
+                                'catatan_admin' => $stage['catatan'] ?? null,
+                            ]);
+                        }
+                    }
+
                     $berhasil++;
                 } catch (Throwable) {
                     $gagal++;
@@ -115,7 +214,7 @@ class ImportService
             }
 
             $errors = [];
-            $nim = trim((string) ($data['nim'] ?? ''));
+            $nim = ImportNormalizer::cleanNim($data['nim'] ?? null) ?? '';
             $semester = trim((string) ($data['semester'] ?? ''));
             $ipsRaw = str_replace(',', '.', trim((string) ($data['ips'] ?? '')));
             $ipkRaw = str_replace(',', '.', trim((string) ($data['ipk'] ?? '')));
@@ -187,9 +286,10 @@ class ImportService
             if (empty($row[0])) {
                 continue;
             }
-            $mahasiswa = Mahasiswa::where('nim', $row[0])->first();
+            $nim = ImportNormalizer::cleanNim($row[0]) ?? '';
+            $mahasiswa = $nim !== '' ? Mahasiswa::where('nim', $nim)->first() : null;
             $preview[] = [
-                'nim' => $row[0] ?? '', 'judul' => $row[1] ?? '', 'jenisLuaran' => $row[2] ?? '', 'tingkat' => $row[3] ?? '',
+                'nim' => $nim, 'judul' => $row[1] ?? '', 'jenisLuaran' => $row[2] ?? '', 'tingkat' => $row[3] ?? '',
                 'tahun' => $row[4] ?? '', 'deskripsi' => $row[5] ?? '', 'fileBukti' => $row[6] ?? '',
                 'valid' => (bool) $mahasiswa,
                 'duplicate' => $mahasiswa ? Luaran::where('idMahasiswa', $mahasiswa->idMahasiswa)->where('judul', $row[1] ?? '')->exists() : false,

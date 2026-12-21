@@ -11,6 +11,18 @@ class DisabilitasService
 {
     public const JENIS = ['Netra', 'Rungu', 'Daksa'];
 
+    public const ALL_JENIS = [
+        'Netra',
+        'Rungu',
+        'Wicara',
+        'Daksa',
+        'Grahita',
+        'Mental / Psikososial',
+        'Sensorik',
+        'Ganda / Multi',
+        'Lainnya',
+    ];
+
     public function normalize(?string $value): ?string
     {
         $value = trim((string) $value);
@@ -21,16 +33,39 @@ class DisabilitasService
 
         $lower = strtolower($value);
 
+        if (str_contains($lower, 'ganda') || str_contains($lower, 'multi')) {
+            return 'Ganda / Multi';
+        }
+
+        $matched = [];
         if (str_contains($lower, 'netra')) {
-            return 'Netra';
+            $matched[] = 'Netra';
         }
-
         if (str_contains($lower, 'rungu') || str_contains($lower, 'tuli')) {
-            return 'Rungu';
+            $matched[] = 'Rungu';
+        }
+        if (str_contains($lower, 'wicara')) {
+            $matched[] = 'Wicara';
+        }
+        if (str_contains($lower, 'daksa')) {
+            $matched[] = 'Daksa';
+        }
+        if (str_contains($lower, 'grahita')) {
+            $matched[] = 'Grahita';
+        }
+        if (str_contains($lower, 'mental') || str_contains($lower, 'psikososial') || str_contains($lower, 'autis')) {
+            $matched[] = 'Mental / Psikososial';
+        }
+        if (str_contains($lower, 'sensorik')) {
+            $matched[] = 'Sensorik';
         }
 
-        if (str_contains($lower, 'daksa')) {
-            return 'Daksa';
+        if (count($matched) >= 2) {
+            return 'Ganda / Multi';
+        }
+
+        if (count($matched) === 1) {
+            return $matched[0];
         }
 
         return $value;
@@ -46,7 +81,11 @@ class DisabilitasService
                 'Netra' => $q->where('disabilitas', 'LIKE', '%netra%'),
                 'Rungu' => $q->where('disabilitas', 'LIKE', '%rungu%')
                     ->orWhere('disabilitas', 'LIKE', '%tuli%'),
+                'Wicara' => $q->where('disabilitas', 'LIKE', '%wicara%'),
                 'Daksa' => $q->where('disabilitas', 'LIKE', '%daksa%'),
+                'Grahita' => $q->where('disabilitas', 'LIKE', '%grahita%'),
+                'Ganda / Multi' => $q->where('disabilitas', 'LIKE', '%ganda%')
+                    ->orWhere('disabilitas', 'LIKE', '%multi%'),
                 default => $q->where('disabilitas', $jenis),
             };
         });
