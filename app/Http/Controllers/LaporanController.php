@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Aktivitas;
 use App\Services\LaporanService;
+use App\Support\CsvSanitizer;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -132,7 +133,8 @@ class LaporanController extends Controller
                     if (preg_match('/^\d{8,}$/', $s)) {
                         return '="'.$s.'"';
                     }
-                    return $s;
+
+                    return CsvSanitizer::cell($s, '');
                 }, $row);
                 fputcsv($out, $formattedRow);
             }

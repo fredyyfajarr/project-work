@@ -7,6 +7,7 @@ use App\Models\Aktivitas;
 use App\Models\Beasiswa;
 use App\Models\Mahasiswa;
 use App\Models\PencairanDana;
+use App\Support\CsvSanitizer;
 use App\Support\PrivateStorage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
@@ -140,7 +141,7 @@ class PencairanDanaController extends Controller
             'idBeasiswa' => $beasiswa?->idBeasiswa,
             'kategori_dana' => $validated['kategori_dana'],
             'nama_program' => $validated['nama_program'],
-            'periode' => $validated['periode'] ?: $mhs->angkatan,
+            'periode' => ($validated['periode'] ?? null) ?: $mhs->angkatan,
             'tanggal_terima' => $validated['tanggal_terima'],
             'nominal' => (int) $validated['nominal'],
             'metode_pencairan' => $validated['metode_pencairan'],
@@ -223,16 +224,16 @@ class PencairanDanaController extends Controller
             foreach ($rows as $r) {
                 fputcsv($out, [
                     $r->tanggal_terima ? $r->tanggal_terima->format('Y-m-d') : '-',
-                    '="'.($r->mahasiswa?->nim ?? '-').'"',
-                    $r->mahasiswa?->nama ?? '-',
-                    $r->mahasiswa?->jurusan ?? '-',
-                    $r->kategori_dana,
-                    $r->nama_program,
-                    $r->periode ?? '-',
+                    CsvSanitizer::digits($r->mahasiswa?->nim),
+                    CsvSanitizer::cell($r->mahasiswa?->nama),
+                    CsvSanitizer::cell($r->mahasiswa?->jurusan),
+                    CsvSanitizer::cell($r->kategori_dana),
+                    CsvSanitizer::cell($r->nama_program),
+                    CsvSanitizer::cell($r->periode),
                     (int) $r->nominal,
-                    $r->metode_pencairan,
+                    CsvSanitizer::cell($r->metode_pencairan),
                     strtoupper((string) $r->status_verifikasi),
-                    $r->catatan ?? '-',
+                    CsvSanitizer::cell($r->catatan),
                 ]);
             }
             fclose($out);

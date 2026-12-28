@@ -177,18 +177,17 @@ export default function AccessibilityWidget() {
 
     return (
         <div className="acc-control-ignore">
-            {/* FLOATING TRIGGER BUTTON */}
+            {/* Tombol pemicu panel aksesibilitas */}
             <button
                 type="button"
                 onClick={() => setOpen(!open)}
-                className="acc-trigger-btn fixed bottom-5 right-5 z-40 flex h-12 w-12 sm:h-12.5 sm:w-12.5 items-center justify-center rounded-full bg-[#2196f3] hover:bg-[#1976d2] text-white shadow-xl shadow-blue-500/35 ring-4 ring-white dark:ring-slate-800 transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-[#90caf9]"
+                className="acc-trigger-btn fixed bottom-5 right-5 z-40 flex h-12 w-12 sm:h-12.5 sm:w-12.5 items-center justify-center rounded-full bg-[#1976d2] hover:bg-[#1565c0] text-white shadow-xl ring-4 ring-white dark:ring-slate-800 transition-all duration-200 hover:scale-105 active:scale-95 focus-visible:ring-4 focus-visible:ring-[#90caf9] cursor-pointer"
                 aria-label="Buka Menu Aksesibilitas Disabilitas (Pintasan: Alt + A)"
+                aria-expanded={open}
                 title="Pusat Aksesibilitas Ramah Disabilitas (Alt + A)"
             >
-                {/* Ikon Universal Access */}
-                <i className="bi bi-universal-access text-2xl font-bold leading-none" />
+                <i className="bi bi-universal-access text-2xl font-bold leading-none" aria-hidden="true" />
 
-                {/* Badge Penanda Fitur Aktif */}
                 {activeCount > 0 && (
                     <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[11px] font-black text-slate-900 shadow-md">
                         {activeCount}
@@ -196,7 +195,7 @@ export default function AccessibilityWidget() {
                 )}
             </button>
 
-            {/* FLOATING ACCESSIBILITY PANEL MODAL / DRAWER */}
+            {/* Panel kontrol aksesibilitas */}
             {open && (
                 <div
                     ref={panelRef}
@@ -204,15 +203,14 @@ export default function AccessibilityWidget() {
                     role="dialog"
                     aria-label="Panel Pengaturan Aksesibilitas"
                 >
-                    {/* Header */}
                     <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-white/10">
                         <div className="flex items-center gap-2.5">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#e3f2fd] text-[#1976d2] dark:bg-sky-500/20 dark:text-sky-300">
-                                <i className="bi bi-universal-access text-lg" />
+                            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#e3f2fd] text-[#1565c0] dark:bg-sky-500/20 dark:text-sky-300">
+                                <i className="bi bi-universal-access text-lg" aria-hidden="true" />
                             </div>
                             <div>
                                 <h4 className="text-sm font-bold text-slate-900 leading-tight dark:text-white">Pusat Aksesibilitas</h4>
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400">Fitur ramah disabilitas LLD</p>
+                                <p className="text-[11px] text-slate-600 dark:text-slate-400">Fitur ramah disabilitas LLD</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-1">
@@ -220,7 +218,7 @@ export default function AccessibilityWidget() {
                                 <button
                                     type="button"
                                     onClick={resetSettings}
-                                    className="rounded-lg px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                    className="rounded-lg px-2 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 transition cursor-pointer dark:text-rose-400 dark:hover:bg-rose-950/40"
                                     title="Kembalikan ke pengaturan awal"
                                 >
                                     Reset
@@ -229,22 +227,22 @@ export default function AccessibilityWidget() {
                             <button
                                 type="button"
                                 onClick={() => setOpen(false)}
-                                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition dark:hover:bg-white/10 dark:hover:text-white"
+                                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer dark:hover:bg-white/10 dark:hover:text-white"
                                 aria-label="Tutup Panel"
                             >
-                                <i className="bi bi-x-lg text-sm" />
+                                <i className="bi bi-x-lg text-sm" aria-hidden="true" />
                             </button>
                         </div>
                     </div>
 
-                    <div className="mt-3 max-h-[58vh] sm:max-h-[400px] space-y-3 overflow-y-auto pr-1 text-xs">
-                        {/* 1. PILIHAN TEMA UTAMA (DUAL THEME) */}
+                    <div className="mt-3 max-h-[58dvh] sm:max-h-[400px] space-y-3 overflow-y-auto pr-1 text-xs">
+                        {/* Pilihan tema utama */}
                         <div>
                             <div className="mb-2 flex items-center justify-between font-semibold text-slate-700 dark:text-slate-200">
                                 <span className="flex items-center gap-1.5">
-                                    <i className="bi bi-palette-fill text-[#2196f3] dark:text-sky-400" /> Tema Portal
+                                    <i className="bi bi-palette-fill text-[#1976d2] dark:text-sky-400" aria-hidden="true" /> Tema Portal
                                 </span>
-                                <span className="text-[11px] font-bold text-[#1976d2] dark:text-sky-300">
+                                <span className="text-[11px] font-bold text-[#1565c0] dark:text-sky-300">
                                     {isDark ? 'Dark Midnight' : 'Light Academic'}
                                 </span>
                             </div>
@@ -276,13 +274,13 @@ export default function AccessibilityWidget() {
                             </div>
                         </div>
 
-                        {/* 2. UKURAN TEKS */}
+                        {/* Ukuran teks */}
                         <div>
                             <div className="mb-2 flex items-center justify-between font-semibold text-slate-700 dark:text-slate-200">
                                 <span className="flex items-center gap-1.5">
-                                    <i className="bi bi-type text-[#2196f3] dark:text-sky-400" /> Ukuran Teks
+                                    <i className="bi bi-type text-[#1976d2] dark:text-sky-400" aria-hidden="true" /> Ukuran Teks
                                 </span>
-                                <span className="font-mono text-[#1976d2] dark:text-sky-300 font-bold">{settings.fontSize}%</span>
+                                <span className="font-mono text-[#1565c0] dark:text-sky-300 font-bold">{settings.fontSize}%</span>
                             </div>
                             <div className="grid grid-cols-4 gap-1.5">
                                 {[
@@ -297,7 +295,7 @@ export default function AccessibilityWidget() {
                                         onClick={() => setSettings((s) => ({ ...s, fontSize: item.val }))}
                                         className={`rounded-xl py-2 font-semibold transition cursor-pointer text-center ${
                                             settings.fontSize === item.val
-                                                ? 'bg-[#2196f3] text-white shadow-xs'
+                                                ? 'bg-[#1976d2] text-white shadow-xs'
                                                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800'
                                         }`}
                                     >
@@ -307,10 +305,10 @@ export default function AccessibilityWidget() {
                             </div>
                         </div>
 
-                        {/* 3. MODE KONTRAS & WARNA */}
+                        {/* Mode kontras dan warna */}
                         <div>
                             <div className="mb-2 font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                                <i className="bi bi-circle-half text-[#2196f3] dark:text-sky-400" /> Filter Kontras Disabilitas
+                                <i className="bi bi-circle-half text-[#1976d2] dark:text-sky-400" aria-hidden="true" /> Filter Kontras Disabilitas
                             </div>
                             <div className="grid grid-cols-2 gap-2">
                                 {[
@@ -336,10 +334,10 @@ export default function AccessibilityWidget() {
                             </div>
                         </div>
 
-                        {/* 4. ALAT BANTU BACA & NAVIGASI */}
+                        {/* Alat bantu baca dan navigasi */}
                         <div>
                             <div className="mb-2 font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                                <i className="bi bi-eye text-[#2196f3] dark:text-sky-400" /> Bantuan Visual & Baca
+                                <i className="bi bi-eye text-[#1976d2] dark:text-sky-400" aria-hidden="true" /> Bantuan Visual &amp; Baca
                             </div>
                             <div className="grid grid-cols-2 gap-2">
                                 <button
@@ -396,15 +394,15 @@ export default function AccessibilityWidget() {
                             </div>
                         </div>
 
-                        {/* 5. SUARA / TEXT-TO-SPEECH (Bantuan Disabilitas Netra) */}
+                        {/* Suara layar (Text-to-Speech) */}
                         <div className="rounded-2xl border border-sky-100 bg-sky-50/70 p-3 dark:border-white/10 dark:bg-slate-800/60">
                             <div className="mb-2 flex items-center justify-between font-semibold text-sky-900 dark:text-sky-300">
                                 <span className="flex items-center gap-1.5">
-                                    <i className="bi bi-megaphone-fill text-[#2196f3] dark:text-sky-400" /> Suara Layar (TTS)
+                                    <i className="bi bi-megaphone-fill text-[#1976d2] dark:text-sky-400" aria-hidden="true" /> Suara Layar (TTS)
                                 </span>
                                 {isSpeaking && (
-                                    <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 animate-pulse">
-                                        <span className="h-2 w-2 rounded-full bg-emerald-500" /> Sedang Membaca
+                                    <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 animate-pulse motion-reduce:animate-none">
+                                        <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" /> Sedang Membaca
                                     </span>
                                 )}
                             </div>
@@ -414,7 +412,7 @@ export default function AccessibilityWidget() {
                                     onClick={readSelectedText}
                                     className="flex items-center justify-center gap-2 rounded-xl bg-white p-2 text-slate-800 font-semibold shadow-xs hover:bg-sky-100/50 transition cursor-pointer border border-sky-200 dark:bg-slate-900 dark:border-white/10 dark:text-slate-100 dark:hover:bg-slate-800"
                                 >
-                                    <i className="bi bi-cursor-text text-[#2196f3] dark:text-sky-400" />
+                                    <i className="bi bi-cursor-text text-[#1976d2] dark:text-sky-400" aria-hidden="true" />
                                     <span>Baca Teks yang Disorot</span>
                                 </button>
                                 <div className="flex gap-1.5">
@@ -422,19 +420,19 @@ export default function AccessibilityWidget() {
                                         type="button"
                                         onClick={readPageContent}
                                         disabled={isSpeaking}
-                                        className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-[#2196f3] hover:bg-[#1976d2] p-2 text-white font-semibold transition cursor-pointer disabled:opacity-50"
+                                        className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-[#1976d2] hover:bg-[#1565c0] p-2 text-white font-semibold transition cursor-pointer disabled:opacity-50"
                                     >
-                                        <i className="bi bi-volume-up" />
+                                        <i className="bi bi-volume-up" aria-hidden="true" />
                                         <span>Baca Halaman</span>
                                     </button>
                                     {isSpeaking && (
                                         <button
                                             type="button"
                                             onClick={stopSpeaking}
-                                            className="flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3 py-2 text-white font-semibold hover:bg-rose-700 transition cursor-pointer"
+                                            className="flex items-center justify-center gap-1.5 rounded-xl bg-rose-700 px-3 py-2 text-white font-semibold hover:bg-rose-800 transition cursor-pointer"
                                             title="Hentikan Suara"
                                         >
-                                            <i className="bi bi-stop-fill" />
+                                            <i className="bi bi-stop-fill" aria-hidden="true" />
                                             <span>Stop</span>
                                         </button>
                                     )}
@@ -443,8 +441,7 @@ export default function AccessibilityWidget() {
                         </div>
                     </div>
 
-                    {/* Footer Info */}
-                    <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2 text-[10px] text-slate-400 dark:border-white/10 dark:text-slate-500">
+                    <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400">
                         <span>Pintasan Cepat: <b>Alt + A</b></span>
                         <span>LLD UNPAM Inklusif</span>
                     </div>

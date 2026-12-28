@@ -75,10 +75,10 @@ export default function DocumentUploader({
                 accept={accept}
                 disabled={disabled}
                 onChange={onChange}
-                className={`w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none transition file:mr-3 file:rounded-lg file:border-0 file:bg-[#2196f3] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-white hover:file:bg-[#1976d2] dark:border-white/10 dark:bg-slate-900/40 dark:text-slate-200 ${
+                className={`w-full rounded-xl border border-slate-200 px-3 py-2 text-xs transition file:mr-3 file:rounded-lg file:border-0 file:bg-[#1976d2] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-white hover:file:bg-[#1565c0] dark:border-white/10 dark:bg-slate-900/40 dark:text-slate-200 ${
                     disabled
-                        ? 'cursor-not-allowed bg-slate-100 text-slate-400 dark:bg-slate-800/60'
-                        : 'focus:border-[#2196f3] focus:ring-2 focus:ring-[#2196f3]/15'
+                        ? 'cursor-not-allowed bg-slate-100 text-slate-500 dark:bg-slate-800/60'
+                        : 'focus:border-[#1976d2] focus:ring-2 focus:ring-[#1976d2]/20'
                 } ${inputClassName}`}
             />
 

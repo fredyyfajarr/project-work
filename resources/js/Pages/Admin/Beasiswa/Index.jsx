@@ -226,7 +226,7 @@ export default function Index({ data, mahasiswaOptions = [], stats = {}, filters
             label: 'Informasi Rekening',
             render: (it) => (
                 <div>
-                    <div className="font-semibold text-slate-800 text-xs">{it.namaBank} — {it.noRekening}</div>
+                    <div className="font-semibold text-slate-800 text-xs">{it.namaBank} - {it.noRekening}</div>
                     <div className="text-xs text-slate-500">a.n. {it.atasNama}</div>
                     <div className="text-[11px] text-slate-400 mt-0.5">NIK: {it.nikKtp || it.mahasiswa?.nik || '-'}</div>
                 </div>
@@ -748,7 +748,7 @@ export default function Index({ data, mahasiswaOptions = [], stats = {}, filters
                     <form onSubmit={handleVerifySubmit} className="space-y-4">
                         <div className="rounded-xl bg-slate-50 p-3.5 text-xs">
                             <div className="font-bold text-slate-800">{verifyModal.item?.mahasiswa?.nama} ({verifyModal.item?.mahasiswa?.nim})</div>
-                            <div className="text-slate-500 mt-0.5">{verifyModal.item?.namaBank} — {verifyModal.item?.noRekening} (a.n. {verifyModal.item?.atasNama})</div>
+                            <div className="text-slate-500 mt-0.5">{verifyModal.item?.namaBank} - {verifyModal.item?.noRekening} (a.n. {verifyModal.item?.atasNama})</div>
                         </div>
 
                         <div>

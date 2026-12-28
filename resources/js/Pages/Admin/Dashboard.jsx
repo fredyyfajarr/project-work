@@ -46,40 +46,40 @@ export default function Dashboard({
     return (
         <AdminLayout title={roleTitle}>
             <div className="mb-6">
-                <h2 className="text-xl font-bold md:text-2xl text-slate-800">{roleTitle}</h2>
+                <h1 className="text-xl font-bold md:text-2xl text-slate-800">{roleTitle}</h1>
                 <p className="text-sm text-slate-500">{roleSubtitle}</p>
             </div>
 
-            {/* 1. Baris Metrik Utama Sesuai Spesifikasi KAK 8.1.1.a */}
+            {/* Baris metrik utama KAK 8.1.1.a */}
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
                 <StatCard
                     icon="bi-people-fill"
                     label="Mahasiswa Disabilitas"
                     value={`${mahasiswaAktif} Aktif`}
-                    color="bg-[#2196f3]"
+                    color="bg-[#1565c0]"
                 />
                 <StatCard
                     icon="bi-mortarboard-fill"
                     label="Jumlah Alumni"
                     value={`${totalAlumni} Lulusan`}
-                    color="bg-[#10b981]"
+                    color="bg-emerald-700"
                 />
                 <StatCard
                     icon="bi-trophy-fill"
                     label="Data Luaran Mahasiswa"
                     value={`${totalLuaran} Luaran`}
-                    color="bg-[#f59e0b]"
+                    color="bg-amber-700"
                 />
                 <StatCard
                     icon="bi-graph-up-arrow"
                     label="Monitoring Akademik"
-                    value={`IPK ${akademikStats?.rata_ipk ?? 3.33}`}
-                    color="bg-[#7c3aed]"
+                    value={akademikStats?.rata_ipk ? `IPK ${akademikStats.rata_ipk}` : 'Belum Ada Data'}
+                    color="bg-indigo-700"
                 />
             </div>
 
-            {/* 2. Rincian Kategori Hambatan Disabilitas */}
-            <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+            {/* Rincian kategori hambatan disabilitas */}
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
                 <div className="rounded-2xl bg-white p-2.5 sm:p-3.5 shadow-sm border border-slate-100 flex items-center justify-between min-w-0">
                     <div className="min-w-0">
                         <small className="text-slate-500 text-[10px] sm:text-xs font-semibold block truncate">Netra</small>
@@ -287,12 +287,12 @@ export default function Dashboard({
                     {/* Informasi Terbaru dari Sistem */}
                     <div className="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-xs text-slate-500">
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                            <span className="flex h-2 w-2 rounded-full bg-emerald-600 shrink-0" aria-hidden="true" />
                             <span className="font-medium text-slate-700">{informasiSistem?.semesterAktif || 'Semester Berjalan'}</span>
                             <span>•</span>
-                            <span className="text-emerald-600 font-semibold">{informasiSistem?.statusServer || 'Sistem Aktif'}</span>
+                            <span className="text-emerald-700 font-semibold">{informasiSistem?.statusServer || 'Sistem Aktif'}</span>
                         </div>
-                        <span className="text-[11px] text-slate-400 sm:text-slate-500">{informasiSistem?.waktuSistem}</span>
+                        <span className="text-[11px] text-slate-500">{informasiSistem?.waktuSistem}</span>
                     </div>
                 </div>
             </div>

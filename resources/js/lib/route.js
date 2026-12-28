@@ -1,4 +1,4 @@
-// Helper route() — fallback ke pattern route dinamis agar semua named route Laravel
+// Helper route(): fallback ke pattern route dinamis agar semua named route Laravel
 // menghasilkan URL yang 100% presisi (termasuk /{id}/edit, /{id}/reset, dsb).
 
 const ROUTE_PATTERNS = {

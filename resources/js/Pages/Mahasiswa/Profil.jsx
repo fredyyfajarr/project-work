@@ -150,8 +150,8 @@ export default function Profil({ mahasiswa = {} }) {
                                     </span>
                                 )}
                                 {m.fotoProfilStatus === 'pending' && (
-                                    <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 border border-amber-200 animate-pulse">
-                                        <i className="bi bi-clock-history text-amber-600" />
+                                    <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 border border-amber-200">
+                                        <i className="bi bi-clock-history text-amber-700" aria-hidden="true" />
                                         Menunggu ACC Pas Foto
                                     </span>
                                 )}
@@ -400,8 +400,8 @@ export default function Profil({ mahasiswa = {} }) {
                                                     </button>
                                                 </div>
                                             ) : (
-                                                <span className="mt-2.5 flex items-center gap-1.5 text-xs font-bold text-rose-600">
-                                                    <i className="bi bi-exclamation-circle-fill" /> Belum diunggah — silakan lengkapi di bawah
+                                                <span className="mt-2.5 flex items-center gap-1.5 text-xs font-bold text-rose-700">
+                                                    <i className="bi bi-exclamation-circle-fill" aria-hidden="true" /> Belum diunggah, silakan lengkapi di bawah
                                                 </span>
                                             )}
                                         </div>
@@ -562,7 +562,7 @@ export default function Profil({ mahasiswa = {} }) {
                                     </code>
                                     {m?.nim ? (
                                         <>
-                                            {' '}— untuk NIM Anda (<strong>{m.nim}</strong>), pola sandi bawaannya adalah{' '}
+                                            . Untuk NIM Anda (<strong>{m.nim}</strong>), pola sandi bawaannya adalah{' '}
                                             <code className="bg-white border border-amber-300 px-1.5 py-0.5 rounded font-mono font-bold text-amber-950">
                                                 lld#{String(m.nim).slice(-6)}
                                             </code>.

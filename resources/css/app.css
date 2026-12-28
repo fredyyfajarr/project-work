@@ -40,6 +40,60 @@ html.dark body {
     color: #f1f5f9;
 }
 
+@layer base {
+    a[href],
+    button:not(:disabled),
+    select:not(:disabled),
+    summary,
+    label[for],
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    [role='tab'] {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled,
+    textarea:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible,
+    [tabindex]:focus-visible {
+        outline: 2px solid #1565c0;
+        outline-offset: 2px;
+    }
+
+    html.dark a:focus-visible,
+    html.dark button:focus-visible,
+    html.dark input:focus-visible,
+    html.dark select:focus-visible,
+    html.dark textarea:focus-visible,
+    html.dark summary:focus-visible,
+    html.dark [tabindex]:focus-visible {
+        outline-color: #93c5fd;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 @import './accessibility.css';
 
 @keyframes shrinkToast {

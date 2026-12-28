@@ -49,6 +49,10 @@ Thumbs.db
 *.xls
 *.md
 !README.md
+!docs/
+!docs/*.md
+!anti-slop/
+!anti-slop/*.md
 /public/assets/salsa_cover*
 /public/assets/COVER_*
 /public/assets/logo_yumina*

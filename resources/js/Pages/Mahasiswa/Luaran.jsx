@@ -141,12 +141,6 @@ export default function Luaran({ mahasiswa = {}, luaran = [] }) {
         });
     };
 
-    const getFileUrl = (path) => {
-        if (!path) return null;
-        if (path.startsWith('http://') || path.startsWith('https://')) return path;
-        return `/storage/${path.replace(/^\/+/, '')}`;
-    };
-
     const applyPreset = (preset, targetForm = form) => {
         targetForm.setData((prev) => ({
             ...prev,
@@ -169,7 +163,7 @@ export default function Luaran({ mahasiswa = {}, luaran = [] }) {
             </div>
 
             {/* Metrik Status Validasi KAK 8.5.2.c */}
-            <div className="mb-4 grid grid-cols-3 gap-3">
+            <div className="mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-2xl border border-yellow-200/70 bg-yellow-50/80 p-3.5 text-center shadow-xs">
                     <span className="text-xs font-semibold uppercase tracking-wider text-yellow-800">Menunggu Validasi</span>
                     <div className="mt-1 text-2xl font-bold text-yellow-900">{pendingCount}</div>

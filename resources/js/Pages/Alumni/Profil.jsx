@@ -7,13 +7,14 @@ export default function Profil({ user = {}, mahasiswa = {} }) {
     const m = mahasiswa || {};
 
     const [avatarPreview, setAvatarPreview] = useState(
-        m?.fotoProfil ? `/storage/${m.fotoProfil}` : null
+        m?.fotoProfil && m?.idMahasiswa ? `/file/privat/profil/${m.idMahasiswa}/aktif` : null
     );
 
     const form = useForm({
         email: m?.email || u?.email || '',
         noHp: m?.noHp || '',
         alamat: m?.alamat || '',
+        current_password: '',
         password: '',
         password_confirmation: '',
         fotoProfil: null,
@@ -31,7 +32,7 @@ export default function Profil({ user = {}, mahasiswa = {} }) {
         e.preventDefault();
         form.post('/alumni/profil', {
             forceFormData: true,
-            onSuccess: () => form.reset('password', 'password_confirmation'),
+            onSuccess: () => form.reset('current_password', 'password', 'password_confirmation'),
         });
     };
 
@@ -147,12 +148,22 @@ export default function Profil({ user = {}, mahasiswa = {} }) {
                             {form.errors.alamat && <p className="mt-1 text-xs text-rose-500">{form.errors.alamat}</p>}
                         </div>
 
-                        {/* Ganti Password */}
                         <div className="border-t border-slate-100 dark:border-white/10 pt-4 mt-6">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
                                 Ganti Password Akun (Kosongkan jika tidak ingin mengubah)
                             </h4>
-                            <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="grid gap-4 sm:grid-cols-3">
+                                <div>
+                                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Password Saat Ini</label>
+                                    <input
+                                        type="password"
+                                        value={form.data.current_password}
+                                        onChange={(e) => form.setData('current_password', e.target.value)}
+                                        placeholder="Wajib jika ganti password"
+                                        className={`mt-1.5 ${inputClass}`}
+                                    />
+                                    {form.errors.current_password && <p className="mt-1 text-xs text-rose-700 dark:text-rose-400">{form.errors.current_password}</p>}
+                                </div>
                                 <div>
                                     <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Password Baru</label>
                                     <input
@@ -162,7 +173,7 @@ export default function Profil({ user = {}, mahasiswa = {} }) {
                                         placeholder="Minimal 8 karakter"
                                         className={`mt-1.5 ${inputClass}`}
                                     />
-                                    {form.errors.password && <p className="mt-1 text-xs text-rose-500">{form.errors.password}</p>}
+                                    {form.errors.password && <p className="mt-1 text-xs text-rose-700 dark:text-rose-400">{form.errors.password}</p>}
                                 </div>
                                 <div>
                                     <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Konfirmasi Password Baru</label>
@@ -181,7 +192,7 @@ export default function Profil({ user = {}, mahasiswa = {} }) {
                             <button
                                 type="submit"
                                 disabled={form.processing}
-                                className="inline-flex items-center gap-2 rounded-xl bg-[#2196f3] px-6 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1976d2] transition disabled:opacity-50 cursor-pointer"
+                                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#1976d2] px-6 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1565c0] transition disabled:opacity-50 cursor-pointer"
                             >
                                 <i className="bi bi-save" />
                                 <span>{form.processing ? 'Menyimpan...' : 'Simpan Perubahan'}</span>

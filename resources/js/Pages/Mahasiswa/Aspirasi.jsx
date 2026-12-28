@@ -100,7 +100,7 @@ export default function Aspirasi({ mahasiswa = {}, aspirasi = [] }) {
             </div>
 
             {/* Statistik Status Aspirasi KAK 8.5.2.e */}
-            <div className="mb-4 grid grid-cols-3 gap-3">
+            <div className="mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-2xl border border-blue-200/70 bg-blue-50/80 p-3.5 text-center shadow-xs">
                     <span className="text-xs font-semibold uppercase tracking-wider text-blue-800">Diajukan</span>
                     <div className="mt-1 text-2xl font-bold text-blue-900">{diajukanCount}</div>

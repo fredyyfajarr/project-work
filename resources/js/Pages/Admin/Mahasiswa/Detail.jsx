@@ -178,7 +178,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                 <div>
                                     <div className="flex flex-wrap items-center gap-2">
                                         <h4 className="font-bold text-amber-950 text-base">Permohonan Verifikasi Pas Foto Akademik</h4>
-                                        <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 animate-pulse">Menunggu ACC Admin</span>
+                                        <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-amber-950">Menunggu ACC Admin</span>
                                     </div>
                                     <p className="text-xs text-amber-800 mt-1 max-w-2xl leading-relaxed">
                                         Mahasiswa ini telah mengajukan pas foto profil resmi. Harap verifikasi apakah foto telah memenuhi standar akademik (jas almamater/kemeja rapi, background polos, wajah tampak jelas).
@@ -349,7 +349,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
 
                 {/* 3. Konten Masing-Masing Tab */}
 
-                {/* TAB 1: PROFIL & BERKAS IDENTITAS */}
+                {/* Tab 1: Profil dan berkas identitas */}
                 {activeTab === 'profil' && (
                     <div className="grid gap-6 md:grid-cols-3">
                         <div className="md:col-span-2 space-y-6">
@@ -512,7 +512,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                     </div>
                 )}
 
-                {/* TAB 2: AKADEMIK & KHS PER SEMESTER */}
+                {/* Tab 2: Akademik dan KHS per semester */}
                 {activeTab === 'akademik' && (
                     <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
                         <div className="flex items-center justify-between mb-4">
@@ -546,7 +546,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                     </div>
                 )}
 
-                {/* TAB 3: JADWAL KULIAH PER SEMESTER */}
+                {/* Tab 3: Jadwal kuliah per semester */}
                 {activeTab === 'jadwal' && (
                     <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
                         <div className="flex items-center justify-between mb-4">
@@ -588,7 +588,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                     </div>
                 )}
 
-                {/* TAB 4: MILESTONE KELULUSAN (SEMPRO, SIDANG, WISUDA) */}
+                {/* Tab 4: Milestone kelulusan (Sempro, Sidang, Wisuda) */}
                 {activeTab === 'milestone' && (
                     <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
                         <div className="flex items-center justify-between mb-4">
@@ -629,7 +629,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                     </div>
                 )}
 
-                {/* TAB 5: PERMOHONAN SURAT RESMI KE LLD */}
+                {/* Tab 5: Permohonan surat resmi ke LLD */}
                 {activeTab === 'surat' && (
                     <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
                         <div className="flex items-center justify-between mb-4">
@@ -641,10 +641,12 @@ export default function Detail({ m = null, mahasiswa = null }) {
                                     Permohonan surat keterangan aktif, surat rekomendasi beasiswa, dan surat pengantar magang.
                                 </p>
                             </div>
-                            <Link href="/admin/permohonan-surat" className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition">
-                                <i className="bi bi-envelope-check" />
-                                Proses Permohonan Surat
-                            </Link>
+                            {isAdmin && (
+                                <Link href="/admin/permohonan-surat" className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition">
+                                    <i className="bi bi-envelope-check" aria-hidden="true" />
+                                    Proses Permohonan Surat
+                                </Link>
+                            )}
                         </div>
                         <DataTable
                             searchable={false}
@@ -688,7 +690,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                     </div>
                 )}
 
-                {/* TAB 6: PRESTASI & BEASISWA */}
+                {/* Tab 6: Prestasi dan beasiswa */}
                 {activeTab === 'luaran' && (
                     <div className="space-y-6">
                         {/* Sub-tabel Luaran / Prestasi */}
@@ -756,7 +758,7 @@ export default function Detail({ m = null, mahasiswa = null }) {
                     </div>
                 )}
 
-                {/* TAB 7: LINIMASA AKTIVITAS MAHASISWA (CENTRALIZED AUDIT TRAIL) */}
+                {/* Tab 7: Linimasa aktivitas mahasiswa */}
                 {activeTab === 'aktivitas' && (
                     <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
                         <div className="flex items-center justify-between mb-6">

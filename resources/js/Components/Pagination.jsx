@@ -20,7 +20,9 @@ export default function Pagination({ links, paginator, from, to, total, page, to
                         const rawLabel = String(l?.label || '');
                         const isPrev = rawLabel.includes('Previous') || rawLabel.includes('&laquo;') || rawLabel.includes('‹');
                         const isNext = rawLabel.includes('Next') || rawLabel.includes('&raquo;') || rawLabel.includes('›');
-                        const labelText = isPrev ? '‹ Sebelumnya' : (isNext ? 'Berikutnya ›' : rawLabel);
+                        const labelText = isPrev
+                            ? '‹ Sebelumnya'
+                            : (isNext ? 'Berikutnya ›' : rawLabel.replace(/&laquo;/g, '«').replace(/&raquo;/g, '»').replace(/&hellip;/g, '...').replace(/<[^>]*>/g, ''));
 
                         return l.url ? (
                             <Link
@@ -28,18 +30,19 @@ export default function Pagination({ links, paginator, from, to, total, page, to
                                 href={l.url}
                                 className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                                     l.active
-                                        ? 'border-[#2563eb] bg-[#2563eb] text-white shadow-sm'
-                                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#2563eb]'
+                                        ? 'border-[#1976d2] bg-[#1976d2] text-white shadow-sm'
+                                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#1565c0]'
                                 }`}
                             >
-                                <span dangerouslySetInnerHTML={{ __html: labelText }} />
+                                <span>{labelText}</span>
                             </Link>
                         ) : (
                             <span
                                 key={i}
-                                className="rounded-xl border border-slate-100 bg-slate-50 px-3 py-1.5 text-xs text-slate-300 cursor-not-allowed"
-                                dangerouslySetInnerHTML={{ __html: labelText }}
-                            />
+                                className="rounded-xl border border-slate-100 bg-slate-50 px-3 py-1.5 text-xs text-slate-400 cursor-not-allowed"
+                            >
+                                {labelText}
+                            </span>
                         );
                     })}
                 </div>

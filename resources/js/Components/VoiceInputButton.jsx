@@ -237,11 +237,11 @@ export default function VoiceInputButton({ onTranscript, title = 'Dikte Suara', 
                 title={isListening ? 'Sedang mendengarkan... Klik untuk berhenti' : title}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-semibold transition cursor-pointer select-none ${
                     isListening
-                        ? 'bg-rose-500 text-white shadow-md animate-pulse ring-2 ring-rose-400/50'
-                        : 'bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200'
+                        ? 'bg-rose-700 text-white shadow-md animate-pulse motion-reduce:animate-none ring-2 ring-rose-400/50'
+                        : 'bg-sky-50 text-sky-800 hover:bg-sky-100 border border-sky-200'
                 } ${className}`}
             >
-                <i className={`bi ${isListening ? 'bi-mic-fill text-white animate-bounce' : 'bi-mic text-sky-600'}`} />
+                <i className={`bi ${isListening ? 'bi-mic-fill text-white animate-bounce motion-reduce:animate-none' : 'bi-mic text-sky-700'}`} aria-hidden="true" />
                 <span>{isListening ? 'Berhenti Dikte' : 'Dikte Suara'}</span>
             </button>
 
@@ -250,7 +250,7 @@ export default function VoiceInputButton({ onTranscript, title = 'Dikte Suara', 
                 <div className="mt-1.5 flex flex-col items-start gap-1 rounded-lg bg-rose-50 border border-rose-200 px-2.5 py-1.5 text-[11px] text-rose-700 animate-fadeIn shadow-2xs max-w-xs">
                     <div className="flex items-center gap-1.5 font-medium">
                         <span className="relative flex h-2 w-2">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                            <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
                             <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
                         </span>
                         <span>Mendengarkan... (Mode Anti-Titik Jeda Aktif)</span>

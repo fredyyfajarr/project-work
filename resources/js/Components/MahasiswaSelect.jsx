@@ -132,7 +132,7 @@ export default function MahasiswaSelect({
                         onKeyDown={handleKeyDown}
                         placeholder={selectedItem ? displayLabel : placeholder}
                         disabled={disabled}
-                        className="w-full rounded-xl border border-[#2563eb] ring-2 ring-[#2563eb]/15 bg-white pl-8 pr-8 py-2 text-xs text-slate-800 outline-none dark:bg-slate-950 dark:text-white"
+                        className="w-full rounded-xl border border-[#1976d2] ring-2 ring-[#1976d2]/20 focus:border-[#1565c0] focus:ring-2 focus:ring-[#1976d2]/35 bg-white pl-8 pr-8 py-2 text-xs text-slate-800 dark:bg-slate-950 dark:text-white"
                     />
                     {(query || selectedItem) && (
                         <button
@@ -152,8 +152,8 @@ export default function MahasiswaSelect({
                     tabIndex={disabled ? -1 : 0}
                     onClick={openDropdown}
                     onKeyDown={handleKeyDown}
-                    className={`flex items-center justify-between gap-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs transition outline-none dark:border-white/10 dark:bg-slate-950 ${
-                        disabled ? 'opacity-60 cursor-not-allowed bg-slate-50' : 'cursor-pointer hover:border-slate-300 focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/15'
+                    className={`flex items-center justify-between gap-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs transition dark:border-white/10 dark:bg-slate-950 ${
+                        disabled ? 'opacity-60 cursor-not-allowed bg-slate-50' : 'cursor-pointer hover:border-slate-300 focus:border-[#1976d2] focus:ring-2 focus:ring-[#1976d2]/25'
                     }`}
                 >
                     <span className={`truncate ${selectedItem ? 'text-slate-800 font-medium dark:text-white' : 'text-slate-400'}`}>

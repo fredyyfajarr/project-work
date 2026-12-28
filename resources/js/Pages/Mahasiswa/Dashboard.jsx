@@ -159,7 +159,7 @@ export default function Dashboard({
                         )}
 
                         <div className="min-w-0">
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                                 Portal Akademik Mahasiswa • LLD UNPAM
                             </span>
                             <div className="mt-0.5 flex flex-wrap items-center gap-2">
@@ -196,41 +196,40 @@ export default function Dashboard({
                         </Link>
                         <Link
                             href="/mahasiswa/luaran"
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2196f3] hover:bg-[#1976d2] px-3.5 py-2 text-xs font-bold text-white transition shadow-2xs"
+                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#1976d2] hover:bg-[#1565c0] px-3.5 py-2 text-xs font-bold text-white transition shadow-2xs"
                         >
-                            <i className="bi bi-plus-circle" /> Tambah Luaran
+                            <i className="bi bi-plus-circle" aria-hidden="true" /> Tambah Luaran
                         </Link>
                     </div>
                 </div>
 
-                {/* Grid Metadata Akademik Terstruktur (Tidak Memanjang Kesamping) */}
                 <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 lg:grid-cols-4 gap-3">
                     <div className="rounded-xl bg-slate-50/80 border border-slate-100 px-3.5 py-2.5">
-                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">NIM</span>
+                        <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">NIM</span>
                         <span className="mt-0.5 block text-xs sm:text-sm font-mono font-bold text-slate-800">{m.nim || '-'}</span>
                     </div>
                     <div className="rounded-xl bg-slate-50/80 border border-slate-100 px-3.5 py-2.5">
-                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Program Studi</span>
+                        <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Program Studi</span>
                         <span className="mt-0.5 block text-xs sm:text-sm font-bold text-slate-800 truncate" title={m.jurusan || '-'}>{m.jurusan || '-'}</span>
                     </div>
                     <div className="rounded-xl bg-slate-50/80 border border-slate-100 px-3.5 py-2.5">
-                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Angkatan (TS)</span>
+                        <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Angkatan (TS)</span>
                         <span className="mt-0.5 block text-xs sm:text-sm font-bold text-slate-800">{m.angkatan || '-'}</span>
                     </div>
                     <div className="rounded-xl bg-slate-50/80 border border-slate-100 px-3.5 py-2.5">
-                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Jalur Masuk</span>
+                        <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Jalur Masuk</span>
                         <span className="mt-0.5 block text-xs sm:text-sm font-bold text-slate-800 truncate" title={m.jalurMasuk || 'Reguler'}>{m.jalurMasuk || 'Reguler'}</span>
                     </div>
                 </div>
             </section>
 
-            {/* 1.1 Early Warning System (EWS) Akademik Interaktif LLD */}
+            {/* Peringatan dini akademik (EWS) */}
             {isPerluMonitoring && (
-                <div className="mt-4 rounded-3xl border-2 border-rose-300 bg-gradient-to-r from-rose-50 via-amber-50/70 to-white p-5 shadow-sm">
+                <div className="mt-4 rounded-2xl border-2 border-rose-300 bg-rose-50/80 p-5 shadow-xs">
                     <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                         <div className="flex items-start gap-3.5">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-600 text-white shadow-md shadow-rose-600/20 text-xl">
-                                <i className="bi bi-bell-fill animate-bounce" />
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-700 text-white shadow-xs text-xl">
+                                <i className="bi bi-bell-fill" aria-hidden="true" />
                             </div>
                             <div>
                                 <div className="flex flex-wrap items-center gap-2">
@@ -444,7 +443,7 @@ export default function Dashboard({
                                 Total {luaranCount}
                             </span>
                         </div>
-                        <div className="grid grid-cols-3 gap-2 text-center">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
                             <div className="rounded-xl bg-amber-50/80 p-2.5 border border-amber-100">
                                 <div className="text-[11px] font-semibold text-amber-800">Menunggu</div>
                                 <div className="text-xl font-black text-amber-700 mt-0.5">{luaranPending}</div>

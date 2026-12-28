@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'subjek',
     'kategori',
     'pesan',
+    'file_lampiran',
     'tanggal',
     'status',
     'tanggapan',

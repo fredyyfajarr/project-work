@@ -35,7 +35,7 @@ class SearchController extends Controller
         $results = $query === '' ? [] : $this->search($query);
 
         return Inertia::render('Public/Search', [
-            'pageTitle' => $query ? 'Hasil Pencarian: '.$query.' — LLD UNPAM' : 'Pencarian — LLD UNPAM',
+            'pageTitle' => $query ? 'Hasil Pencarian: '.$query.' | LLD UNPAM' : 'Pencarian | LLD UNPAM',
             'query' => $query,
             'results' => $results,
         ]);

@@ -492,7 +492,7 @@ export default function Index({
                                 </div>
                             </div>
 
-                            {/* PREVIEW VIEWER (Preview File Jadwal Tanpa Mengunduh) */}
+                            {/* Pratinjau file jadwal tanpa mengunduh */}
                             <div>
                                 <div className="flex items-center justify-between mb-2">
                                     <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">

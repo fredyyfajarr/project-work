@@ -141,12 +141,12 @@ class MahasiswaController extends Controller
             $m->update([
                 'fotoProfilPending' => null,
                 'fotoProfilStatus' => 'rejected',
-                'fotoProfilCatatan' => $validated['catatan'] ?: 'Foto tidak memenuhi kriteria pas foto resmi almamater UNPAM.',
+                'fotoProfilCatatan' => ($validated['catatan'] ?? null) ?: 'Foto tidak memenuhi kriteria pas foto resmi almamater UNPAM.',
             ]);
 
             Aktivitas::create([
                 'user_id' => $request->user()->idUser,
-                'aktivitas' => 'Menolak pengajuan pas foto profil mahasiswa "'.$m->nama.'" dengan catatan: '.($validated['catatan'] ?: '-'),
+                'aktivitas' => 'Menolak pengajuan pas foto profil mahasiswa "'.$m->nama.'" dengan catatan: '.(($validated['catatan'] ?? null) ?: '-'),
             ]);
 
             return back()->with('success', 'Pengajuan pas foto profil mahasiswa telah ditolak.');

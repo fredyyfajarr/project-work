@@ -237,11 +237,11 @@ export default function Akademik({ mahasiswa = {}, akademik = [], maxSemester = 
 
             {/* 1.1 Early Warning System (EWS) Akademik Interaktif LLD */}
             {isPerluMonitoring && (
-                <div className="mb-6 rounded-3xl border-2 border-rose-300 bg-gradient-to-r from-rose-50 via-amber-50/70 to-white p-5 shadow-sm">
+                <div className="mb-6 rounded-2xl border-2 border-rose-300 bg-rose-50/90 p-5 shadow-sm">
                     <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                         <div className="flex items-start gap-3.5">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-600 text-white shadow-md shadow-rose-600/20 text-xl">
-                                <i className="bi bi-bell-fill animate-bounce" />
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-700 text-white shadow-sm text-xl">
+                                <i className="bi bi-bell-fill" aria-hidden="true" />
                             </div>
                             <div>
                                 <div className="flex flex-wrap items-center gap-2">
@@ -779,7 +779,7 @@ export default function Akademik({ mahasiswa = {}, akademik = [], maxSemester = 
                                     <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                                         <i className="bi bi-file-earmark-arrow-up text-blue-600" />
                                         Unggah Bukti KHS Resmi MyUNPAM <span className="text-rose-500">*</span>
-                                        <span className="text-[11px] font-normal text-slate-400">(Wajib — Screenshot/PDF)</span>
+                                        <span className="text-[11px] font-normal text-slate-500">(Wajib: Screenshot atau PDF)</span>
                                     </label>
                                     {editingItem?.fileKhs && (
                                         <a

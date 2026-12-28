@@ -144,12 +144,6 @@ export default function Index({
         });
     };
 
-    const getFileUrl = (path) => {
-        if (!path) return null;
-        if (path.startsWith('http://') || path.startsWith('https://')) return path;
-        return `/storage/${path.replace(/^\/+/, '')}`;
-    };
-
     const totalSemuaLuaran = Number(totalPending || 0) + Number(totalDiterima || 0) + Number(totalDitolak || 0);
 
     return (
@@ -377,8 +371,7 @@ export default function Index({
                             sortable: false,
                             className: 'text-center',
                             render: (r) => {
-                                const url = getFileUrl(r?.fileBukti);
-                                if (!url) return <span className="text-xs text-slate-400 italic">Tanpa File</span>;
+                                if (!r?.fileBukti) return <span className="text-xs text-slate-400 italic">Tanpa File</span>;
                                 return (
                                     <button
                                         onClick={() => setDetailItem(r)}

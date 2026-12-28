@@ -6,6 +6,7 @@ use App\Models\Aktivitas;
 use App\Models\Beasiswa;
 use App\Models\Mahasiswa;
 use App\Models\PencairanDana;
+use App\Support\CsvSanitizer;
 use App\Support\PrivateStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -331,7 +332,7 @@ class BeasiswaController extends Controller
             'idBeasiswa' => $beasiswa?->idBeasiswa,
             'kategori_dana' => $validated['kategori_dana'],
             'nama_program' => $validated['nama_program'],
-            'periode' => $validated['periode'] ?: $mahasiswa->angkatan,
+            'periode' => ($validated['periode'] ?? null) ?: $mahasiswa->angkatan,
             'tanggal_terima' => $validated['tanggal_terima'],
             'nominal' => (int) $validated['nominal'],
             'metode_pencairan' => $validated['metode_pencairan'],
@@ -432,16 +433,16 @@ class BeasiswaController extends Controller
             foreach ($records as $b) {
                 fputcsv($handle, [
                     $b->idBeasiswa,
-                    $b->mahasiswa?->nim ?? '-',
-                    $b->mahasiswa?->nama ?? '-',
-                    $b->mahasiswa?->jurusan ?? '-',
-                    $b->mahasiswa?->disabilitas ?? '-',
-                    $b->namaBank,
-                    $b->noRekening,
-                    $b->atasNama,
-                    $b->jenisBeasiswa,
-                    $b->status,
-                    $b->catatan ?? '-',
+                    CsvSanitizer::digits($b->mahasiswa?->nim),
+                    CsvSanitizer::cell($b->mahasiswa?->nama),
+                    CsvSanitizer::cell($b->mahasiswa?->jurusan),
+                    CsvSanitizer::cell($b->mahasiswa?->disabilitas),
+                    CsvSanitizer::cell($b->namaBank),
+                    CsvSanitizer::digits($b->noRekening),
+                    CsvSanitizer::cell($b->atasNama),
+                    CsvSanitizer::cell($b->jenisBeasiswa),
+                    CsvSanitizer::cell($b->status),
+                    CsvSanitizer::cell($b->catatan),
                     $b->created_at ? $b->created_at->format('d/m/Y H:i') : '-',
                 ]);
             }

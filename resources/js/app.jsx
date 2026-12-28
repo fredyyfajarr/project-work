@@ -40,7 +40,7 @@ router.on('finish', () => {
 });
 
 createInertiaApp({
-    title: (title) => (title ? `${title} — LLD UNPAM` : 'LLD UNPAM'),
+    title: (title) => (title ? `${title} | LLD UNPAM` : 'LLD UNPAM'),
     defaults: {
         prefetch: {
             cacheFor: '60s',

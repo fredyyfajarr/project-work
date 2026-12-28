@@ -19,9 +19,7 @@ class ExcelDataSyncSeeder extends Seeder
         $disabilitasService = app(DisabilitasService::class);
         $accountService = app(StudentAccountService::class);
 
-        // ==========================================
-        // 1. IMPORT DATA MAHASISWA DISABILITAS AKTIF
-        // ==========================================
+        // Import data mahasiswa disabilitas aktif
         $fileAktif = base_path('Data Mahasiswa Disabilitas Aktif.xlsx');
         if (file_exists($fileAktif)) {
             $this->command?->info("Membaca file: Data Mahasiswa Disabilitas Aktif.xlsx...");
@@ -87,9 +85,7 @@ class ExcelDataSyncSeeder extends Seeder
             $this->command?->info("Mahasiswa Aktif: {$countAktifCreated} baru, {$countAktifUpdated} diperbarui.");
         }
 
-        // ==========================================
-        // 2. IMPORT DATA ALUMNI DISABILITAS
-        // ==========================================
+        // Import data alumni disabilitas
         $fileAlumni = base_path('DATA ALUMNI MAHASISWA DISABILITAS UNPAM Terbaru.xlsx');
         if (file_exists($fileAlumni)) {
             $this->command?->info("Membaca file: DATA ALUMNI MAHASISWA DISABILITAS UNPAM Terbaru.xlsx...");

@@ -12,7 +12,7 @@ class CmsContentService
 {
     private static ?bool $schemaReadyRuntime = null;
     public const SECTIONS = [
-        // 1. BERANDA
+        // Beranda
         'beranda-hero' => [
             'kategori' => 'beranda',
             'nama_menu' => 'Halaman Beranda',
@@ -27,7 +27,7 @@ class CmsContentService
             ],
         ],
 
-        // 2. TENTANG
+        // Tentang
         'tentang-sejarah' => ['kategori' => 'tentang', 'nama_menu' => 'Sejarah LLD', 'default_judul' => 'Sejarah Lembaga Layanan Disabilitas UNPAM', 'default_deskripsi' => 'LLD UNPAM bermula dari Pusat Layanan Disabilitas (PLD) yang didirikan tahun 2017 untuk memfasilitasi mahasiswa berkebutuhan khusus menempuh pendidikan tinggi secara mandiri dan bermartabat.', 'default_gambar' => 'assets/sejarah.png', 'allow_link' => false, 'urutan' => 1],
         'tentang-legalitas' => ['kategori' => 'tentang', 'nama_menu' => 'Legalitas & SK Lembaga', 'default_judul' => 'Landasan Hukum & Legalitas Lembaga', 'default_deskripsi' => 'Dasar hukum kelembagaan LLD berlandaskan SK Rektor Universitas Pamulang serta komitmen undang-undang disabilitas dalam menjamin kesetaraan akses perkuliahan.', 'default_gambar' => 'assets/Logo LLD.png', 'allow_link' => false, 'urutan' => 2],
         'tentang-sambutan' => [
@@ -46,12 +46,12 @@ class CmsContentService
         'tentang-visi-misi' => ['kategori' => 'tentang', 'nama_menu' => 'Visi & Misi LLD', 'default_judul' => 'Visi & Misi Layanan Inklusif', 'default_deskripsi' => 'Menjadi pusat layanan disabilitas terdepan di tingkat nasional yang humanis, religius, dan berkeadilan bagi seluruh civitas akademika berkebutuhan khusus.', 'default_gambar' => 'assets/BG UNPAM.jpg', 'allow_link' => false, 'urutan' => 4],
         'tentang-struktur' => ['kategori' => 'tentang', 'nama_menu' => 'Struktur Organisasi', 'default_judul' => 'Struktur Organisasi & Tata Kelola LLD', 'default_deskripsi' => 'Susunan pimpinan, staf pendamping akademik, tim juru bahasa isyarat, dan koordinator volunteer kampus Viktor dan kampus Serang.', 'default_gambar' => 'assets/struktur.jpg', 'allow_link' => false, 'urutan' => 5],
 
-        // 3. LUARAN
+        // Luaran
         'berita-acara' => ['kategori' => 'luaran', 'nama_menu' => 'Berita Acara', 'default_judul' => 'Berita Acara LLD UNPAM', 'default_deskripsi' => 'Dokumentasi kegiatan, informasi, dan berita acara Lembaga Layanan Disabilitas Universitas Pamulang.', 'default_gambar' => 'assets/implementasi1.jpg', 'allow_link' => true, 'urutan' => 6],
         'implementasi-kerja-sama' => ['kategori' => 'luaran', 'nama_menu' => 'Implementasi Kerja Sama', 'default_judul' => 'Implementasi Kerja Sama Mitra', 'default_deskripsi' => 'Universitas Pamulang melalui LLD menjalin kerja sama dengan berbagai institusi dalam penguatan layanan disabilitas yang inklusif.', 'default_gambar' => 'assets/implementasi1.jpg', 'allow_link' => true, 'urutan' => 7],
         'pelatihan-juru-bahasa-isyarat' => ['kategori' => 'luaran', 'nama_menu' => 'Pelatihan Juru Bahasa Isyarat', 'default_judul' => 'Pelatihan Juru Bahasa Isyarat', 'default_deskripsi' => 'Pelatihan Juru Bahasa Isyarat untuk volunteer pendamping mahasiswa Tuli.', 'default_gambar' => 'assets/pelatihan1.jpg', 'allow_link' => true, 'urutan' => 8],
 
-        // 4. LAYANAN
+        // Layanan
         'layanan-pmb' => [
             'kategori' => 'layanan',
             'nama_menu' => 'PMB Mahasiswa Disabilitas',
@@ -117,7 +117,7 @@ class CmsContentService
         ],
         'kalender-akademik' => ['kategori' => 'layanan', 'nama_menu' => 'Kalender Akademik', 'default_judul' => 'Semester Genap 2025/2026', 'default_deskripsi' => 'Kalender akademik layanan mahasiswa disabilitas Universitas Pamulang.', 'default_gambar' => 'assets/kalenderakademik.png', 'allow_link' => false, 'urutan' => 11],
 
-        // 5. PROGRAM KERJA (PROKER RESMI LLD)
+        // Program kerja resmi LLD
         'proker-pmb' => [
             'kategori' => 'program',
             'nama_menu' => '1. PMB Disabilitas & Inclusive Promotion',

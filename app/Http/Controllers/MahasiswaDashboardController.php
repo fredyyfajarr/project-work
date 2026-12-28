@@ -732,7 +732,7 @@ class MahasiswaDashboardController extends Controller
             return back()->with('error', 'Jadwal untuk semester tersebut sudah ada. Silakan edit file jadwal yang sudah diunggah.');
         }
         $file = $request->file('file_jadwal');
-        JadwalMahasiswa::create(['idMahasiswa' => $mahasiswa->idMahasiswa, 'semester' => $data['semester'], 'judul_jadwal' => $data['judul_jadwal'] ?: 'Jadwal Kuliah Semester '.$data['semester'], 'file_jadwal' => PrivateStorage::store($file, 'jadwal'), 'nama_file' => $file->getClientOriginalName(), 'tipe_file' => $file->getClientMimeType(), 'ukuran_file' => $file->getSize(), 'keterangan' => $data['keterangan'] ?? null, 'status' => 'aktif']);
+        JadwalMahasiswa::create(['idMahasiswa' => $mahasiswa->idMahasiswa, 'semester' => $data['semester'], 'judul_jadwal' => ($data['judul_jadwal'] ?? null) ?: 'Jadwal Kuliah Semester '.$data['semester'], 'file_jadwal' => PrivateStorage::store($file, 'jadwal'), 'nama_file' => $file->getClientOriginalName(), 'tipe_file' => $file->getClientMimeType(), 'ukuran_file' => $file->getSize(), 'keterangan' => $data['keterangan'] ?? null, 'status' => 'aktif']);
 
         Aktivitas::create([
             'user_id' => Auth::user()->idUser,
@@ -751,7 +751,7 @@ class MahasiswaDashboardController extends Controller
         if ($duplikat) {
             return back()->with('error', 'Semester tersebut sudah memiliki file jadwal.');
         }
-        $payload = ['semester' => $data['semester'], 'judul_jadwal' => $data['judul_jadwal'] ?: 'Jadwal Kuliah Semester '.$data['semester'], 'keterangan' => $data['keterangan'] ?? null];
+        $payload = ['semester' => $data['semester'], 'judul_jadwal' => ($data['judul_jadwal'] ?? null) ?: 'Jadwal Kuliah Semester '.$data['semester'], 'keterangan' => $data['keterangan'] ?? null];
         if ($request->hasFile('file_jadwal')) {
             $file = $request->file('file_jadwal');
             $payload += ['file_jadwal' => $this->uploadFile($request, 'file_jadwal', $jadwal->file_jadwal), 'nama_file' => $file->getClientOriginalName(), 'tipe_file' => $file->getClientMimeType(), 'ukuran_file' => $file->getSize()];

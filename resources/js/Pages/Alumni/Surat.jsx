@@ -105,7 +105,7 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
                             <button
                                 type="submit"
                                 disabled={form.processing}
-                                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#2196f3] px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1976d2] transition disabled:opacity-50 cursor-pointer"
+                                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#1976d2] px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1565c0] transition disabled:opacity-50 cursor-pointer"
                             >
                                 <i className="bi bi-send" />
                                 <span>{form.processing ? 'Mengirim...' : 'Kirim Permohonan Surat'}</span>
@@ -158,12 +158,12 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
                                             {s.file_lampiran && (
                                                 <div className="mt-1">
                                                     <a
-                                                        href={`/storage/${s.file_lampiran}`}
+                                                        href={`/file/privat/surat/${s.id}/lampiran-0`}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2196f3] hover:underline"
+                                                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1565c0] hover:underline"
                                                     >
-                                                        <i className="bi bi-paperclip" /> Lampiran Anda
+                                                        <i className="bi bi-paperclip" aria-hidden="true" /> Lampiran Anda
                                                     </a>
                                                 </div>
                                             )}
@@ -187,18 +187,18 @@ export default function Surat({ mahasiswa = {}, suratList = [], templates = [] }
                                 {
                                     key: 'unduh',
                                     label: 'Surat Jadi',
-                                    render: (s) => s.file_surat_selesai ? (
+                                    render: (s) => (s.file_surat_jadi || s.file_surat_selesai) ? (
                                         <a
-                                            href={`/storage/${s.file_surat_selesai}`}
+                                            href={`/file/privat/surat/${s.id}/${s.file_surat_jadi ? 'jadi' : 'selesai'}?download=1`}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition"
+                                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
                                         >
-                                            <i className="bi bi-file-earmark-check-fill" />
+                                            <i className="bi bi-file-earmark-check-fill" aria-hidden="true" />
                                             Unduh Surat
                                         </a>
                                     ) : (
-                                        <span className="text-[11px] text-slate-400 italic">Belum terbit</span>
+                                        <span className="text-[11px] text-slate-500 italic">Belum terbit</span>
                                     ),
                                 },
                             ]}

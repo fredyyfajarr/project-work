@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { router, useForm } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import PageHeader from '../../../Components/PageHeader';
 import DataTable from '../../../Components/DataTable';
@@ -7,6 +7,8 @@ import Badge from '../../../Components/Badge';
 import Modal from '../../../Components/Modal';
 
 export default function Index({ milestones = [], filters = {}, stats = {} }) {
+    const { auth } = usePage().props;
+    const isAdmin = auth?.user?.role === 'admin';
     const data = Array.isArray(milestones) ? milestones : (Array.isArray(milestones?.data) ? milestones.data : []);
     const [selected, setSelected] = useState(null);
 
@@ -130,12 +132,14 @@ export default function Index({ milestones = [], filters = {}, stats = {} }) {
                                             <i className="bi bi-file-earmark-pdf" /> Bukti
                                         </a>
                                     )}
-                                    <button
-                                        onClick={() => openModal(it)}
-                                        className="inline-flex items-center gap-1 rounded-xl bg-slate-800 hover:bg-slate-900 px-3 py-1.5 text-xs font-bold text-white transition shadow-xs cursor-pointer"
-                                    >
-                                        <i className="bi bi-pencil-square" /> Verifikasi
-                                    </button>
+                                    {isAdmin && (
+                                        <button
+                                            onClick={() => openModal(it)}
+                                            className="inline-flex items-center gap-1 rounded-xl bg-slate-800 hover:bg-slate-900 px-3 py-1.5 text-xs font-bold text-white transition shadow-xs cursor-pointer"
+                                        >
+                                            <i className="bi bi-pencil-square" aria-hidden="true" /> Verifikasi
+                                        </button>
+                                    )}
                                 </div>
                             ),
                         },

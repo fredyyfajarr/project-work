@@ -120,7 +120,7 @@ class PermohonanSuratController extends Controller
                 [
                     'idMahasiswa' => $surat->idMahasiswa,
                     'kategori_dana' => $kategoriDana,
-                    'nama_program' => $surat->jenis_surat.($surat->keterangan_dana ? ' — '.$surat->keterangan_dana : ''),
+                    'nama_program' => $surat->jenis_surat.($surat->keterangan_dana ? ' - '.$surat->keterangan_dana : ''),
                     'periode' => $surat->mahasiswa?->angkatan ?? null,
                     'tanggal_terima' => $surat->tanggal_penyerahan_uang ?? now()->toDateString(),
                     'nominal' => $finalNominal,

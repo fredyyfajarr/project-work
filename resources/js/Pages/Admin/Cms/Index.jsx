@@ -660,7 +660,7 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                 </div>
             </div>
 
-            {/* TABEL DATA MODE */}
+            {/* Mode tabel data */}
             {viewMode === 'table' && (
                 <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-slate-900">
                     <div className="flex items-center justify-between gap-3 mb-4">
@@ -749,7 +749,7 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                 </div>
             )}
 
-            {/* VISUAL BUILDER MODE */}
+            {/* Mode visual builder */}
             {viewMode === 'builder' && (
                 <div className="space-y-6">
                     {/* 2. Visual Sitemap Hierarchy Bar (Peta Navigasi Halaman) */}
@@ -1547,13 +1547,12 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                     </div>
                                 </div>
 
-                                {/* Active Editing Indicator Banner */}
-                                <div className="mb-3 px-3 py-1.5 rounded-xl bg-blue-50/80 border border-blue-200/70 text-[11px] font-bold text-[#1976d2] flex items-center justify-between dark:bg-sky-500/15 dark:border-sky-400/30 dark:text-sky-300">
+                                <div className="mb-3 px-3 py-1.5 rounded-xl bg-blue-50/80 border border-blue-200/70 text-[11px] font-bold text-[#1565c0] flex items-center justify-between dark:bg-sky-500/15 dark:border-sky-400/30 dark:text-sky-300">
                                     <span className="flex items-center gap-1.5">
-                                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                                        <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
                                         <span>Sorotan Blok: <strong>{activeSectionMeta.typeName}</strong></span>
                                     </span>
-                                    <span className="text-[10px] font-mono text-slate-500 uppercase">{activePage.title}</span>
+                                    <span className="text-[10px] font-mono text-slate-600 dark:text-slate-300 uppercase">{activePage.title}</span>
                                 </div>
 
                                 {/* Canvas Viewport Container */}
@@ -1580,9 +1579,9 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                                 </span>
                                             </div>
 
-                                            {/* RENDERED VISUAL PER TYPE */}
+                                            {/* Pratinjau visual berdasarkan tipe section */}
                                             {activeSectionMeta.type === 'hero' ? (
-                                                /* 1. HERO BANNER MOCKUP */
+                                                /* Pratinjau hero banner */
                                                 <div className="relative p-5 sm:p-6 text-white overflow-hidden bg-slate-900">
                                                     {imagePreview && (
                                                         <img
@@ -1609,7 +1608,7 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                                     </div>
                                                 </div>
                                             ) : activeSectionMeta.type === 'program' ? (
-                                                /* 2. PROGRAM CARD MOCKUP */
+                                                /* Pratinjau kartu program kerja */
                                                 <div className="p-4 bg-slate-50 dark:bg-slate-900/60">
                                                     <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-slate-900">
                                                         <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -1658,7 +1657,7 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                                     </div>
                                                 </div>
                                             ) : activeSectionMeta.type === 'contact' ? (
-                                                /* 3. KONTAK & LOKASI MOCKUP */
+                                                /* Pratinjau kontak dan lokasi */
                                                 <div className="p-4 bg-slate-50 dark:bg-slate-900/60">
                                                     <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-slate-900">
                                                         <div className="flex items-center gap-2.5 mb-2.5">
@@ -1760,7 +1759,7 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                                         <p className="text-[10.5px] text-slate-600 dark:text-slate-300 line-clamp-2">
                                                             {form.data.deskripsi}
                                                         </p>
-                                                        <div className="grid grid-cols-3 gap-1.5 text-center text-[9px]">
+                                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-center text-[9px]">
                                                             <div className="rounded-lg bg-blue-50/70 p-2 dark:bg-slate-800">
                                                                 <span className="font-bold text-[#1976d2] block text-xs">{(form.data.meta?.syarat || []).filter(Boolean).length}</span>
                                                                 <span className="text-slate-500">Syarat</span>
@@ -1777,7 +1776,7 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                                     </div>
                                                 </div>
                                             ) : activeSectionMeta.type === 'vision' || selectedSlug === 'tentang-visi-misi' ? (
-                                                /* 4. VISI & MISI DUAL-CARD MOCKUP */
+                                                /* Pratinjau kartu ganda visi dan misi */
                                                 (() => {
                                                     const isEditingMisi = (form.data.judul || '').toLowerCase().includes('misi') || form.data.urutan === 2;
                                                     const visiEntry = currentSlugItems.find((it) => (it.judul || '').toLowerCase().includes('visi')) || currentSlugItems[0];
@@ -1846,7 +1845,7 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                                                     );
                                                 })()
                                             ) : (
-                                                /* 5. NEWS & GENERAL CONTENT MOCKUP */
+                                                /* Pratinjau berita dan konten umum */
                                                 <div className="p-4 bg-slate-50 dark:bg-slate-900/60">
                                                     <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs dark:border-white/10 dark:bg-slate-900">
                                                         {imagePreview && (
@@ -1895,7 +1894,7 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                         </div>
                     </div>
 
-                    {/* DOKUMEN LEGALITAS SK REKTOR & REGULASI DINAMIS */}
+                    {/* Dokumen legalitas SK Rektor dan regulasi dinamis */}
                     {selectedSlug === 'tentang-legalitas' && (
                         <div className="mt-8 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-slate-900">
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-white/10 mb-6">
@@ -2010,7 +2009,7 @@ export default function Index({ items = {}, definitions = {}, urlMap = {}, legal
                 </div>
             )}
 
-            {/* MODAL UNGGAH / EDIT DOKUMEN SK LEGALITAS */}
+            {/* Modal unggah atau edit dokumen SK legalitas */}
             <Modal
                 open={legalitasModalOpen}
                 show={legalitasModalOpen}

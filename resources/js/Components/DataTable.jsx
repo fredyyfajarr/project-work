@@ -247,7 +247,8 @@ export default function DataTable({
                             <select
                                 value={pageSize}
                                 onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}
-                                className="rounded-lg border border-slate-200 px-2 py-1 text-xs outline-none"
+                                aria-label="Jumlah data per halaman"
+                                className="rounded-lg border border-slate-300 px-2 py-1 text-xs focus:border-[#1976d2] focus:ring-2 focus:ring-[#1976d2]/25"
                             >
                                 <option value={10}>10</option>
                                 <option value={25}>25</option>
@@ -282,9 +283,9 @@ export default function DataTable({
                                                 onClick={() => handleToggleSort(colIndex)}
                                                 title={
                                                     dir === 'asc'
-                                                        ? `Diurutkan Ascending (${c.label}) — klik untuk Descending`
+                                                        ? `Diurutkan Ascending (${c.label}), klik untuk Descending`
                                                         : dir === 'desc'
-                                                            ? `Diurutkan Descending (${c.label}) — klik untuk reset`
+                                                            ? `Diurutkan Descending (${c.label}), klik untuk reset`
                                                             : `Urutkan ${c.label} (Ascending / Descending)`
                                                 }
                                                 className={`group/th inline-flex w-full items-center gap-1.5 font-semibold transition cursor-pointer select-none ${alignClass} ${

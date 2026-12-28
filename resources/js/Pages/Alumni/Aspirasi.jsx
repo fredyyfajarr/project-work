@@ -93,11 +93,23 @@ export default function Aspirasi({ mahasiswa = {}, aspirasi = [] }) {
                                     <div>
                                         <div className="text-xs font-bold text-slate-800">{it.kategori}</div>
                                         <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{it.pesan}</p>
+                                        {it?.file_lampiran && (
+                                            <div className="mt-1.5">
+                                                <a
+                                                    href={`/file/privat/aspirasi/${it.id}`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1565c0] hover:underline"
+                                                >
+                                                    <i className="bi bi-paperclip" aria-hidden="true" /> Lihat Lampiran
+                                                </a>
+                                            </div>
+                                        )}
                                         {it?.tanggapan && (
                                             <div className="mt-2.5 rounded-xl border border-blue-200 bg-blue-50/70 p-3 text-xs text-blue-900 dark:border-blue-800/50 dark:bg-blue-950/40 dark:text-blue-200">
                                                 <div className="font-bold flex items-center gap-1 mb-1">
-                                                    <i className="bi bi-chat-left-dots-fill text-blue-600 dark:text-blue-400"></i>
-                                                    Tanggapan Layanan Layanan Disabilitas:
+                                                    <i className="bi bi-chat-left-dots-fill text-blue-600 dark:text-blue-400" aria-hidden="true"></i>
+                                                    Tanggapan Lembaga Layanan Disabilitas:
                                                 </div>
                                                 <p className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap">{it.tanggapan}</p>
                                             </div>

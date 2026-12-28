@@ -223,11 +223,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::get('/monitoring-jadwal', [JadwalMonitoringController::class, 'index'])->name('monitoring.jadwal');
             Route::get('/monitoring-aspirasi', [AspirasiMonitoringController::class, 'index'])->name('monitoring.aspirasi');
-            Route::post('/monitoring-aspirasi/{id}/tanggapi', [AspirasiMonitoringController::class, 'updateStatus'])->name('monitoring.aspirasi.tanggapi');
+            Route::post('/monitoring-aspirasi/{id}/tanggapi', [AspirasiMonitoringController::class, 'updateStatus'])
+                ->middleware('role:admin|staff|staff_serang')
+                ->name('monitoring.aspirasi.tanggapi');
 
             Route::prefix('milestone')->name('milestone.')->group(function () {
                 Route::get('/', [\App\Http\Controllers\Admin\MilestoneController::class, 'index'])->name('index');
-                Route::post('/{id}/status', [\App\Http\Controllers\Admin\MilestoneController::class, 'updateStatus'])->name('status');
+                Route::post('/{id}/status', [\App\Http\Controllers\Admin\MilestoneController::class, 'updateStatus'])
+                    ->middleware('role:admin')
+                    ->name('status');
             });
 
             Route::prefix('pemantauan-akademik')->name('pemantauan-akademik.')->group(function () {

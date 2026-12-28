@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Aktivitas;
 use App\Models\Mahasiswa;
 use App\Models\MilestoneAkademik;
+use App\Support\CsvSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -310,16 +311,16 @@ class PemantauanAkademikController extends Controller
 
             foreach ($payload['rows'] as $row) {
                 fputcsv($out, [
-                    '="'.$row['nim'].'"',
-                    $row['nama'],
-                    $row['jurusan'] ?? '-',
-                    $row['angkatan'] ?? '-',
+                    CsvSanitizer::digits($row['nim']),
+                    CsvSanitizer::cell($row['nama']),
+                    CsvSanitizer::cell($row['jurusan'] ?? null),
+                    CsvSanitizer::cell($row['angkatan'] ?? null),
                     $row['semester'] ? 'Semester '.$row['semester'] : '-',
                     $row['ipk'] !== null ? number_format($row['ipk'], 2) : '-',
-                    $row['semproLabel'],
-                    $row['semproTanggal'] ?? '-',
-                    $row['taLabel'],
-                    $row['taTanggal'] ?? '-',
+                    CsvSanitizer::cell($row['semproLabel'] ?? null),
+                    CsvSanitizer::cell($row['semproTanggal'] ?? null),
+                    CsvSanitizer::cell($row['taLabel'] ?? null),
+                    CsvSanitizer::cell($row['taTanggal'] ?? null),
                     strtoupper((string) ($row['statusMahasiswa'] ?? 'aktif')),
                 ]);
             }

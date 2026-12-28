@@ -87,8 +87,8 @@ export default function TextToSpeechButton({ text = '', label = 'Dengarkan', tit
             aria-label={isSpeaking ? 'Hentikan pembacaan teks' : 'Dengarkan pembacaan teks'}
             className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-semibold transition cursor-pointer select-none ${
                 isSpeaking
-                    ? 'bg-rose-100 text-rose-700 animate-pulse border border-rose-300 ring-2 ring-rose-400/20'
-                    : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
+                    ? 'bg-rose-100 text-rose-800 animate-pulse motion-reduce:animate-none border border-rose-300 ring-2 ring-rose-400/20'
+                    : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'
             } ${className}`}
         >
             <i className={`bi ${isSpeaking ? 'bi-stop-circle-fill text-rose-600' : 'bi-volume-up-fill text-emerald-600'}`} />

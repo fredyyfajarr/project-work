@@ -165,7 +165,7 @@ export default function Index({
                                 title="Baru / Diajukan"
                             />
                         </div>
-                        <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+                        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
                             <div className="p-2 rounded-xl bg-rose-50 border border-rose-100">
                                 <span className="block text-slate-500 font-medium text-[11px]">Baru</span>
                                 <strong className="text-rose-700 text-sm">{stats?.baru ?? 0}</strong>

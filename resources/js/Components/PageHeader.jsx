@@ -4,7 +4,7 @@ export default function PageHeader({ title, subtitle, actions, action, children 
     return (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 className="text-xl font-bold text-slate-800 md:text-2xl">{title}</h2>
+                <h1 className="text-xl font-bold text-slate-800 md:text-2xl">{title}</h1>
                 {subtitle && <p className="mb-0 text-sm text-slate-500">{subtitle}</p>}
             </div>
             <div className="flex flex-wrap items-center gap-2">

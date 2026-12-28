@@ -67,11 +67,12 @@ class UserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'role' => ['required', 'string'],
+            'role' => ['required', 'string', 'in:admin,ketua,staff,staff_serang,mahasiswa,alumni'],
             'username' => ['required_unless:role,mahasiswa', 'string', 'max:50', 'unique:user,username'],
             'email' => ['nullable', 'email', 'max:100'],
             'idMahasiswa' => ['nullable', 'exists:mahasiswa,idMahasiswa'],
         ], [
+            'role.in' => 'Role yang dipilih tidak valid.',
             'username.required_unless' => 'Username wajib diisi untuk role non-mahasiswa.',
             'username.unique' => 'Username sudah dipakai.',
             'email.email' => 'Format alamat email tidak valid.',
@@ -102,6 +103,10 @@ class UserController extends Controller
                 'role' => $data['role'],
                 'status' => 'aktif',
             ]);
+            try {
+                $user->syncRoles([$data['role']]);
+            } catch (\Throwable) {
+            }
         }
 
         Aktivitas::create(['user_id' => $request->user()->idUser, 'aktivitas' => 'Menambahkan user "'.$user->username.'" dengan role '.strtoupper($user->role)]);
@@ -123,16 +128,21 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
         $data = $request->validate([
-            'role' => ['required', 'string'],
+            'role' => ['required', 'string', 'in:admin,ketua,staff,staff_serang,mahasiswa,alumni'],
             'username' => ['required_unless:role,mahasiswa', 'string', 'max:50', 'unique:user,username,'.$user->idUser.',idUser'],
             'email' => ['nullable', 'email', 'max:100'],
             'status' => ['required', 'string', 'in:aktif,nonaktif'],
             'idMahasiswa' => ['nullable', 'exists:mahasiswa,idMahasiswa'],
             'password' => ['nullable', 'string', 'min:8'],
         ], [
+            'role.in' => 'Role yang dipilih tidak valid.',
             'status.in' => 'Status harus aktif atau nonaktif.',
             'email.email' => 'Format alamat email tidak valid.',
         ]);
+
+        if ((int) $user->idUser === (int) $request->user()->idUser && ($data['status'] !== 'aktif' || $data['role'] !== 'admin')) {
+            return back()->with('error', 'Anda tidak dapat menonaktifkan atau menurunkan role akun Anda sendiri.');
+        }
 
         if ($data['role'] === 'mahasiswa') {
             $request->validate(['idMahasiswa' => ['required', 'exists:mahasiswa,idMahasiswa']], ['idMahasiswa.required' => 'Mahasiswa wajib dipilih.']);
@@ -161,6 +171,10 @@ class UserController extends Controller
             $user->password = Hash::make($data['password']);
         }
         $user->save();
+        try {
+            $user->syncRoles([$user->role]);
+        } catch (\Throwable) {
+        }
 
         Aktivitas::create(['user_id' => $request->user()->idUser, 'aktivitas' => 'Mengubah data user "'.$user->username.'"']);
 
@@ -170,6 +184,9 @@ class UserController extends Controller
     public function destroy(Request $request, int $id): RedirectResponse
     {
         $user = User::findOrFail($id);
+        if ((int) $user->idUser === (int) $request->user()->idUser) {
+            return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
         $username = $user->username;
         $user->delete();
         Aktivitas::create(['user_id' => $request->user()->idUser, 'aktivitas' => 'Menghapus user "'.$username.'"']);

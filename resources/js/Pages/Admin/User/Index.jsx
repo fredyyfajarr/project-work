@@ -110,7 +110,7 @@ export default function Index({ data = [], syncInfo = {}, totalMahasiswa = 0, ak
             </div>
             {(syncInfo?.created || syncInfo?.updated || syncInfo?.skipped) && (
                 <p className="mb-3 text-xs text-slate-500">
-                    Sinkron terakhir — dibuat: {syncInfo.created ?? 0}, diperbarui: {syncInfo.updated ?? 0}, dilewati: {syncInfo.skipped ?? 0}.{' '}
+                    Sinkron terakhir: dibuat {syncInfo.created ?? 0}, diperbarui {syncInfo.updated ?? 0}, dilewati {syncInfo.skipped ?? 0}.{' '}
                     <button onClick={sync} className="font-semibold text-[#2563eb] hover:underline cursor-pointer">
                         Jalankan sinkronisasi
                     </button>

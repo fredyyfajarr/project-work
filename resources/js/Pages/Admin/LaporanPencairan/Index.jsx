@@ -508,7 +508,7 @@ export default function Index({
                         <button type="button" onClick={() => setCreateOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 cursor-pointer">
                             Batal
                         </button>
-                        <button type="submit" disabled={form.processing} className="rounded-xl bg-[#2196f3] px-5 py-2 text-xs font-bold text-white hover:bg-[#1976d2] cursor-pointer">
+                        <button type="submit" disabled={form.processing} className="rounded-xl bg-[#1976d2] px-5 py-2 text-xs font-bold text-white hover:bg-[#1565c0] cursor-pointer">
                             {form.processing ? 'Menyimpan...' : 'Simpan Pencairan'}
                         </button>
                     </div>
@@ -521,7 +521,7 @@ export default function Index({
                     <form onSubmit={submitVerify} className="space-y-4">
                         <div className="rounded-xl bg-slate-50 p-3 text-xs">
                             <div className="font-bold text-slate-800">{verifyTarget.mahasiswa?.nama} ({verifyTarget.mahasiswa?.nim})</div>
-                            <div className="text-slate-600">{verifyTarget.kategori_dana} — {verifyTarget.nama_program}</div>
+                            <div className="text-slate-600">{verifyTarget.kategori_dana} - {verifyTarget.nama_program}</div>
                         </div>
                         <div className="grid sm:grid-cols-2 gap-3">
                             <div>

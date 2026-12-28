@@ -9,6 +9,8 @@ use App\Models\PermohonanSurat;
 use App\Models\TemplateSurat;
 use App\Models\TracerStudy;
 use App\Models\User;
+use App\Support\CsvSanitizer;
+use App\Support\PrivateStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,12 +33,12 @@ class AlumniController extends Controller
 
         $baseYear = preg_match('/(\d{4})/', (string) $mahasiswa?->angkatan, $matches) ? (int) $matches[1] : null;
         $tahunLulus = $tracer?->tahunMulai ?? ($baseYear ? ($baseYear + 4) : (int) date('Y'));
-        if ($mahasiswa) {
-            $mahasiswa->tahunLulus = $tahunLulus;
-        }
+        $mahasiswaPayload = $mahasiswa
+            ? array_merge($mahasiswa->toArray(), ['tahunLulus' => $tahunLulus])
+            : null;
 
         return Inertia::render('Alumni/Dashboard', [
-            'mahasiswa' => $mahasiswa,
+            'mahasiswa' => $mahasiswaPayload,
             'tracer' => $tracer,
             'stats' => [
                 'hasFilledTracer' => (bool) $tracer,
@@ -118,13 +120,13 @@ class AlumniController extends Controller
         $tracer = $mahasiswa ? TracerStudy::where('idMahasiswa', $mahasiswa->idMahasiswa)->latest()->first() : null;
         $baseYear = preg_match('/(\d{4})/', (string) $mahasiswa?->angkatan, $matches) ? (int) $matches[1] : null;
         $tahunLulus = $tracer?->tahunMulai ?? ($baseYear ? ($baseYear + 4) : (int) date('Y'));
-        if ($mahasiswa) {
-            $mahasiswa->tahunLulus = $tahunLulus;
-        }
+        $mahasiswaPayload = $mahasiswa
+            ? array_merge($mahasiswa->toArray(), ['tahunLulus' => $tahunLulus])
+            : null;
 
         return Inertia::render('Alumni/Profil', [
             'user' => $user,
-            'mahasiswa' => $mahasiswa,
+            'mahasiswa' => $mahasiswaPayload,
         ]);
     }
 
@@ -138,9 +140,16 @@ class AlumniController extends Controller
             'email' => ['nullable', 'email', 'max:100'],
             'noHp' => ['nullable', 'string', 'max:20'],
             'alamat' => ['nullable', 'string', 'max:500'],
+            'current_password' => ['required_with:password', 'nullable', 'string'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'fotoProfil' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:2048'],
+        ], [
+            'current_password.required_with' => 'Kata sandi saat ini wajib diisi untuk mengganti kata sandi.',
         ]);
+
+        if (! empty($validated['password']) && ! Hash::check((string) ($validated['current_password'] ?? ''), $user->password)) {
+            return back()->withErrors(['current_password' => 'Kata sandi saat ini tidak cocok.']);
+        }
 
         if ($mahasiswa) {
             $mahasiswa->email = $validated['email'] ?? $mahasiswa->email;
@@ -148,7 +157,11 @@ class AlumniController extends Controller
             $mahasiswa->alamat = $validated['alamat'] ?? $mahasiswa->alamat;
 
             if ($request->hasFile('fotoProfil')) {
-                $mahasiswa->fotoProfil = $request->file('fotoProfil')->store('avatars', 'public');
+                $oldFoto = $mahasiswa->fotoProfil;
+                $mahasiswa->fotoProfil = PrivateStorage::store($request->file('fotoProfil'), 'profil');
+                if ($oldFoto) {
+                    PrivateStorage::delete($oldFoto);
+                }
             }
 
             $mahasiswa->save();
@@ -157,6 +170,7 @@ class AlumniController extends Controller
         if (! empty($validated['password'])) {
             $user->password = Hash::make($validated['password']);
             $user->save();
+            $request->session()->regenerate();
         }
 
         Aktivitas::create([
@@ -195,14 +209,16 @@ class AlumniController extends Controller
 
         $filePath = null;
         if ($request->hasFile('file_lampiran')) {
-            $filePath = $request->file('file_lampiran')->store('aspirasi', 'public');
+            $filePath = PrivateStorage::store($request->file('file_lampiran'), 'aspirasi');
         }
 
         Aspirasi::create([
             'mahasiswa_id' => $mahasiswa->idMahasiswa,
+            'subjek' => '[ALUMNI] '.$validated['kategori'],
             'kategori' => '[ALUMNI] '.$validated['kategori'],
             'pesan' => $validated['pesan'],
             'file_lampiran' => $filePath,
+            'tanggal' => now()->format('Y-m-d'),
             'status' => 'Diajukan',
         ]);
 
@@ -272,14 +288,16 @@ class AlumniController extends Controller
 
         $fileLampiran = null;
         if ($request->hasFile('file_lampiran')) {
-            $fileLampiran = $request->file('file_lampiran')->store('surat/lampiran', 'public');
+            $fileLampiran = PrivateStorage::store($request->file('file_lampiran'), 'surat/lampiran');
         }
 
         PermohonanSurat::create([
             'idMahasiswa' => $mahasiswa->idMahasiswa,
             'jenis_surat' => '[ALUMNI] '.$validated['jenis_surat'],
             'keperluan' => $validated['keperluan'],
+            'tanggal_pengajuan' => now()->toDateString(),
             'file_lampiran' => $fileLampiran,
+            'lampiran_pendukung' => $fileLampiran ? [$fileLampiran] : null,
             'status' => 'diajukan',
         ]);
 
@@ -369,19 +387,19 @@ class AlumniController extends Controller
             foreach ($records as $m) {
                 $t = $m->tracerTerbaru;
                 fputcsv($handle, [
-                    $m->nim ? '="'.$m->nim.'"' : '-',
-                    $m->nama ?? '-',
-                    $m->jurusan ?? '-',
-                    $m->angkatan ?? '-',
-                    $m->disabilitas ?? '-',
-                    $t?->statusPekerjaan ?? 'Belum Mengisi Tracer',
-                    $t?->namaInstansi ?? '-',
-                    $t?->jabatan ?? '-',
-                    $t?->bidangPekerjaan ?? '-',
+                    CsvSanitizer::digits($m->nim),
+                    CsvSanitizer::cell($m->nama),
+                    CsvSanitizer::cell($m->jurusan),
+                    CsvSanitizer::cell($m->angkatan),
+                    CsvSanitizer::cell($m->disabilitas),
+                    CsvSanitizer::cell($t?->statusPekerjaan, 'Belum Mengisi Tracer'),
+                    CsvSanitizer::cell($t?->namaInstansi),
+                    CsvSanitizer::cell($t?->jabatan),
+                    CsvSanitizer::cell($t?->bidangPekerjaan),
                     $t?->masaTungguBulan !== null ? $t->masaTungguBulan.' Bulan' : '-',
-                    $t?->kesesuaianBidang ?? '-',
-                    $m->noHp ? '="'.$m->noHp.'"' : '-',
-                    $m->email ?? '-',
+                    CsvSanitizer::cell($t?->kesesuaianBidang),
+                    CsvSanitizer::digits($m->noHp),
+                    CsvSanitizer::cell($m->email),
                 ]);
             }
             fclose($handle);

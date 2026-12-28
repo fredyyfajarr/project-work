@@ -57,7 +57,7 @@ export default function Create({ mahasiswa = [] }) {
                     />
                     {form.errors.email && <p className="mt-1 text-xs text-rose-500">{form.errors.email}</p>}
                 </div>
-                <div className="mb-3 rounded-xl bg-blue-50 p-3 text-sm"><strong>Password Default:</strong><ul className="ml-4 list-disc"><li>Admin — <b>lld#staff</b></li><li>Kabid Viktor — <b>lld#viktor</b></li><li>Kabid Serang — <b>lld#serang</b></li><li>Kepala Lembaga — <b>lld#kalem</b></li><li>Mahasiswa — <b>lld#6digitakhirNIM</b></li></ul></div>
+                <div className="mb-3 rounded-xl bg-blue-50 p-3 text-sm"><strong>Password Default:</strong><ul className="ml-4 list-disc"><li>Admin: <b>lld#staff</b></li><li>Kabid Viktor: <b>lld#viktor</b></li><li>Kabid Serang: <b>lld#serang</b></li><li>Kepala Lembaga: <b>lld#kalem</b></li><li>Mahasiswa: <b>lld#6digitakhirNIM</b></li></ul></div>
                 <div className="flex gap-2"><button className="rounded-xl bg-[#2563eb] px-5 py-2.5 text-sm font-semibold text-white"><i className="bi bi-check-circle mr-1" />Simpan</button><Link href={route('user.index')} className="rounded-xl bg-slate-200 px-5 py-2.5 text-sm font-semibold">Kembali</Link></div>
             </form>
         </AdminLayout>

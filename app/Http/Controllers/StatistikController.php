@@ -16,7 +16,7 @@ class StatistikController extends Controller
     public function index(): Response
     {
         return Inertia::render('Public/Statistik', [
-            'pageTitle' => 'Statistik Lengkap — LLD UNPAM',
+            'pageTitle' => 'Statistik Lengkap | LLD UNPAM',
             'statistik' => $this->statistik->detail(),
         ]);
     }
